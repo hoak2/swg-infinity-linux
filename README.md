@@ -198,8 +198,9 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
   und die feste WebView2-Runtime aus
   [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (MIT-Lizenz). Ohne diese Arbeit würde der Launcher nur einen weißen
-  Bildschirm zeigen. Der Runner wird hier unverändert bis auf die Umbenennung
-  in `SWG-Proton-11.0-13-patched` weiterverteilt.
+  Bildschirm zeigen. Runner und Runtime werden hier als Release-Dateien weiterverteilt;
+  der Runner unverändert bis auf die Umbenennung in
+  `SWG-Proton-11.0-13-patched`.
 - Die Community-Anleitung im SWG-Infinity-Discord für die Ausgangskonfiguration
   (GE-Proton, deaktiviertes Fsync, WebView2).
 - Valve (Proton), GloriousEggroll, Lutris und das Wine-Projekt.

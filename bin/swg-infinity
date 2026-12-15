@@ -162,7 +162,7 @@ install_webview2() {
   require_command curl
 
   log "Lade die feste WebView2-Runtime herunter ..."
-  download_release_parts "${SWG_WEBVIEW2_RELEASE_BASE}" "webview" "${SWG_WEBVIEW2_CACHE}"
+  download_file "${SWG_WEBVIEW2_URL}" "${SWG_WEBVIEW2_CACHE}"
   printf '%s  %s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" "${SWG_WEBVIEW2_CACHE}" | sha256sum --check -
 
   rm -rf -- "${SWG_WEBVIEW2_DIR}"

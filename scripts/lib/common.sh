@@ -68,23 +68,6 @@ download_file() {
   mv "${temporary}" "${destination}"
 }
 
-download_release_parts() {
-  local base_url="$1"
-  local prefix="$2"
-  local destination="$3"
-  local part
-  local temporary="${destination}.parts"
-
-  rm -f "${temporary}"
-  mkdir -p "$(dirname "${destination}")"
-  for part in 00 01 02 03 04 05; do
-    download_file "${base_url}/${prefix}.part.${part}" "${temporary}.${part}"
-    cat "${temporary}.${part}" >> "${temporary}"
-  done
-  mv "${temporary}" "${destination}"
-  rm -f "${temporary}".*
-}
-
 wine_environment() {
   export WINEPREFIX="${SWG_PREFIX}"
   export WINEARCH=win64
