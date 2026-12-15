@@ -2,6 +2,7 @@
 """Add (or update) a non-Steam shortcut in every Steam user's shortcuts.vdf."""
 
 import argparse
+import hashlib
 import shutil
 import struct
 import sys
@@ -91,7 +92,8 @@ GRID_SUFFIXES = (".png", "p.png", "_hero.png", "_logo.png", "_icon.png", ".jpg",
 def fetch_icon(url: str, target: str) -> str:
     if not url or not target:
         return ""
-    path = Path(target)
+    base = Path(target)
+    path = base.with_name(f"{base.stem}-{hashlib.sha1(url.encode()).hexdigest()[:8]}{base.suffix}")
     try:
         if not path.is_file():
             path.parent.mkdir(parents=True, exist_ok=True)
