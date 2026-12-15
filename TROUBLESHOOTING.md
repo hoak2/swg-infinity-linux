@@ -98,8 +98,10 @@ Skalierung eingeführt und getestet wurde, wurden 1.8 bis 2.0 als gut lesbar get
 Fenster sehr groß. Läuft der Launcher beim Ändern noch, gilt der Wert erst
 nach dem nächsten Start.
 
-## Spiel startet nicht / Probleme auf 4K- oder HiDPI-Displays
+## Spiel zu klein oder zu groß (Zoom im Spiel)
 
-Im Launcher unter **Settings → QoL Settings → Display & Scaling** die Option
+Auf 4K- oder HiDPI-Displays beeinflusst der Launcher die Darstellungsgröße im
+Spiel. Unter **Settings → QoL Settings → Display & Scaling** die Option
 **Fullscreen downscale (4K monitor / TV)** prüfen. Ist sie eingeschaltet,
-ausschalten und das Spiel erneut starten.
+ausschalten und das Spiel erneut starten. Zusammen mit `./bin/swg-infinity scale`
+(siehe oben) lässt sich die Größe so anpassen.

@@ -180,7 +180,7 @@ Einführung der Skalierung und alle Tests dazu liefen auf dieser Auflösung:
 Kompromiss. Auf Displays mit normaler Auflösung (z. B. 1920×1080) brauchst du
 sie in der Regel nicht.
 
-Bei Problemen auf HiDPI-Displays zusätzlich im Launcher unter **Settings → QoL
+Ist das Spiel zu klein oder zu groß, zusätzlich im Launcher unter **Settings → QoL
 Settings → Display & Scaling** die Option **Fullscreen downscale (4K monitor /
 TV)** ausschalten (siehe [TROUBLESHOOTING.md](TROUBLESHOOTING.md)).
 
