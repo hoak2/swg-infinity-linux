@@ -1,0 +1,26 @@
+name: Release latest
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag und Release "latest" auf den aktuellen Stand setzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f latest "${GITHUB_SHA}"
+          git push -f origin refs/tags/latest
+          notes="Immer der aktuelle Stand von main (${GITHUB_SHA::7}). Stabile Versionen: siehe die übrigen Releases. Runner und WebView2 liegen unter v1.0.1."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "latest (aktueller Stand)" --notes "${notes}" --latest
+          else
+            gh release create latest --title "latest (aktueller Stand)" --notes "${notes}" --latest --verify-tag
+          fi
