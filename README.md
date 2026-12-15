@@ -1,16 +1,23 @@
 # SWG Infinity unter Fedora KDE Plasma
 
 Dieses Repository richtet SWG Infinity auf Fedora 45 KDE Plasma mit Lutris ein.
-Es verwendet den gepinnten, für SWG Infinity gepatchten `SWG-Proton-11.0-13-patched`-
-Runner sowie eine feste WebView2-Runtime. Diese Kombination behebt den
-bekannten weißen Launcher-Bildschirm.
+Der Infinity Launcher ist ein Windows-Programm und läuft hier unter Wine/Proton.
+Drei Bausteine machen das zuverlässig möglich:
+
+1. **Gepatchter Runner:** der gepinnte `SWG-Proton-11.0-13-patched`, der für
+   SWG Infinity angepasst ist.
+2. **Feste WebView2-Runtime:** statt der Evergreen-Installation. Zusammen mit
+   dem Runner behebt das den bekannten weißen Launcher-Bildschirm.
+3. **Lokaler TLS-Proxy:** damit kann der Launcher unter Proton selbst
+   Manifest, Updates und Spiel-Dateien laden (siehe [Netzwerk-Fix](#netzwerk-fix)).
+   Ohne ihn scheitern die Downloads im Launcher mit `CDN_UNAVAILABLE`.
 
 ## Ziel
 
-Nach dem ersten Befehl ist der Launcher installiert, die Spiel-Dateien sind
-vollständig synchronisiert und der Eintrag ist in Lutris registriert. Der
-Download umfasst etwa 6.86 GB und kann je nach Verbindung mehrere Stunden
-dauern.
+Nach dem ersten Befehl sind Runner, Wine-Prefix, Launcher und WebView2
+eingerichtet und das Spiel ist in Lutris registriert. Danach genügt
+`./bin/swg-infinity start`. Das Setup ist auf möglichst wenig manuelle
+Schritte ausgelegt und soll auf weiteren Rechnern identisch laufen.
 
 ## Voraussetzungen
 
@@ -37,7 +44,9 @@ Das Setup führt diese Schritte aus:
 5. Extrahiert die offiziellen Launcher-/Anti-Cheat-Dateien nach `C:\SWGInfinity`.
 6. Lädt die feste WebView2-Runtime herunter und prüft ihre SHA-256-Summe.
 7. Stellt die Runtime unter `~/.local/share/swg-infinity/webview2-fixed` bereit.
-8. Lädt alle 51 SWG-Live-Dateien über Linux `curl` herunter und prüft deren MD5.
+8. Lädt die SWG-Live-Dateien vorab über Linux `curl` und prüft sie per MD5
+   (optional, siehe [Netzwerk-Fix](#netzwerk-fix); der Launcher kann das
+   über den Proxy auch selbst).
 9. Registriert SWG Infinity in Lutris mit den getesteten Einstellungen.
 
 Die Dateien liegen standardmäßig hier:
@@ -51,9 +60,9 @@ Die Dateien liegen standardmäßig hier:
 ## Nutzung
 
 ```bash
-./bin/swg-infinity start     # über Lutris starten
+./bin/swg-infinity start     # Proxy starten und Launcher über Lutris öffnen
 ./bin/swg-infinity update    # Runner, Launcher, WebView2 und Spiel-Dateien aktualisieren
-./bin/swg-infinity sync      # Spiel-Dateien herunterladen oder prüfen
+./bin/swg-infinity sync      # Spiel-Dateien per curl prüfen/nachladen (Fallback)
 ./bin/swg-infinity doctor    # Installation prüfen
 ./bin/swg-infinity check     # nur Voraussetzungen prüfen
 ```
@@ -99,8 +108,9 @@ $EDITOR config/local.env
 - `MouseWarpOverride: disable`
 - Feste WebView2-Runtime über `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
 - WebView2 mit `--disable-gpu`, `--disable-gpu-compositing` und ohne Vulkan
-- Native Synchronisation der Spiel-Dateien über Linux `curl` statt des
-  Launcher-internen Windows-/Reqwest-Downloads
+- Lokaler TLS-Proxy mit eigener CA für die Launcher-Downloads (siehe
+  [Netzwerk-Fix](#netzwerk-fix))
+- Optional: native Dateisynchronisation über Linux `curl` als Fallback
 
 Die GPU-Deaktivierung reduziert unter WebView2 bekannte Maus-/Rendering-Probleme.
 Wenn die Maus weiterhin versetzt ist, prüfe zuerst die KDE-Skalierung und
@@ -122,21 +132,33 @@ zweiter Start ist weiterhin der bekannte Workaround.
 
 ## Netzwerk-Fix
 
-Der Infinity Launcher verwendet für seine Download-Anfragen eine
-Windows-/Reqwest-HTTPS-Schicht, die unter Proton direkt nicht zuverlässig
-Verbindungen zum SWG-CDN aufbauen kann. `./bin/swg-infinity start` erzeugt
-daher automatisch eine lokale, vertrauenswürdige HTTPS-Strecke:
+**Problem:** Der Infinity Launcher lädt über eine Windows-/Reqwest-HTTPS-Schicht.
+Unter Proton baut sie keine Verbindung zum SWG-CDN auf. Der Launcher meldet
+Download-Fehler (`CDN_UNAVAILABLE`), obwohl die Server erreichbar sind und
+`curl` unter Linux problemlos funktioniert.
 
-- Eine lokale Zertifizierungsstelle wird im Wine-Prefix als vertrauenswürdig
-  eingetragen.
-- Der Launcher verwendet den lokalen Proxy über die Windows-Systemproxy-
-  Einstellungen.
-- Manifest und Spiel-Dateien werden über diesen Proxy zuverlässig bedient.
-- Der Proxy läuft nur während des Launcher-Prozesses und wird danach beendet.
+**Lösung:** `./bin/swg-infinity start` startet einen lokalen Proxy
+([scripts/tls-proxy.py](./scripts/tls-proxy.py)) und leitet den Launcher darüber:
 
-`setup` synchronisiert die Dateien zusätzlich über Linux `curl`, und `doctor`
-prüft sie anschließend. Der native Sync bleibt als deterministischer
-Fallback für unterbrochene oder manuelle Updates verfügbar.
+1. Eine lokale Zertifizierungsstelle (CA) wird erzeugt und im Wine-Prefix als
+   vertrauenswürdig eingetragen
+   ([scripts/prepare-tls-proxy.py](./scripts/prepare-tls-proxy.py)). Der
+   private Schlüssel bleibt lokal in `~/.local/state/swg-infinity-linux/tls`.
+2. Die Windows-Systemproxy-Einstellungen im Prefix zeigen auf
+   `127.0.0.1:18080`.
+3. Der Proxy fängt nur die Hosts `updater.swginfinity.com`,
+   `api2.swginfinity.com` und `repo.steampowered.com` ab. Alles andere wird
+   unverändert weitergeleitet.
+4. Manifest und Spiel-Dateien lädt der Proxy mit Linux `curl` (mit Resume und
+   MD5-Prüfung) und reicht sie an den Launcher weiter. Der Launcher sieht
+   einen normalen, funktionierenden Download.
+5. Der Proxy läuft nur, solange der Launcher läuft, und wird danach beendet.
+
+Dadurch funktionieren auch Updates direkt im Launcher. `sync` und `update`
+bleiben als Fallback, z. B. für unterbrochene Downloads oder zum Vorabladen.
+
+**Sicherheit:** Die CA gilt nur in diesem Wine-Prefix und auf diesem Rechner,
+nicht im Linux-System oder Browser.
 
 Weitere Details stehen in [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
 
@@ -165,12 +187,7 @@ Der Setup-Prozess ist idempotent: Bereits installierte Komponenten werden
    geänderte Dateien erneut herunter.
 6. Aktualisiert die Lutris-Konfiguration und prüft die gesamte Installation.
 
-Der Launcher kann Updates nun über den lokalen TLS-Proxy selbst herunterladen.
+Der Launcher kann Updates über den lokalen TLS-Proxy selbst herunterladen.
 Für eine vollständige Aktualisierung aller Komponenten bleibt
-`./bin/swg-infinity update` der vorgesehene Prozess.
-
-Für reine Spiel-Updates genügt:
-
-```bash
-./bin/swg-infinity sync
-```
+`./bin/swg-infinity update` der vorgesehene Prozess. Reine Spiel-Updates
+lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.

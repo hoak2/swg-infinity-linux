@@ -25,7 +25,7 @@ Launcher nutzt diesen Proxy über die Windows-Systemproxy-Einstellungen. Der
 Proxy beendet sich automatisch mit dem Launcher.
 
 **Fallback:** `./bin/swg-infinity sync` lädt das aktuelle Manifest und alle
-51 benötigten Dateien über Linux `curl` herunter. Jede Datei wird mit der im
+benötigten Dateien über Linux `curl` herunter. Jede Datei wird mit der im
 Manifest angegebenen MD5-Summe geprüft. Bereits gültige Dateien werden
 übersprungen; unvollständige Dateien werden mit Resume fortgesetzt.
 
@@ -77,10 +77,5 @@ Für einen vollständigen Updatelauf einschließlich Launcher und Runtime ist
 
 ## Verifizierung
 
-Die folgenden Werte wurden mit dem aktuellen Manifest geprüft:
-
-- 51 benötigte Dateien
-- 6.860.555.512 Bytes
-- 0 fehlende Dateien
-- 0 Dateien mit falscher Größe
-- MD5 aller Dateien stimmt
+`./bin/swg-infinity doctor` prüft anhand des aktuellen Manifests, dass keine
+Datei fehlt und Größe sowie MD5 aller Dateien stimmen.
