@@ -27,6 +27,7 @@ Befehle:
   setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2, Spiel-Dateien und Lutris einrichten
   update     Launcher und Lutris-Konfiguration aktualisieren
   start      SWG Infinity über Lutris starten
+  steam-add  SWG Infinity als Non-Steam-Spiel in Steam eintragen (Steam vorher beenden)
   sync       SWG Live-Dateien über Linux curl synchronisieren
   doctor     Installation und Konfiguration prüfen
   check      Nur Voraussetzungen prüfen, ohne Änderungen
@@ -350,6 +351,19 @@ check_prerequisites() {
   log "Voraussetzungen sind erfüllt."
 }
 
+steam_add() {
+  require_command python3
+  if pgrep -x steam >/dev/null; then
+    die "Steam läuft noch. Bitte Steam vollständig beenden und den Befehl erneut ausführen."
+  fi
+  python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" \
+    --name "SWG Infinity" \
+    --exe "${SWG_PROJECT_DIR}/bin/swg-infinity" \
+    --start-dir "${SWG_PROJECT_DIR}" \
+    --launch-options "start"
+  log "Fertig. Steam starten: SWG Infinity ist in der Bibliothek (ggf. 'Nicht-Steam' / Alle Spiele)."
+}
+
 case "${1:-help}" in
   setup)
     setup
@@ -362,6 +376,9 @@ case "${1:-help}" in
     ;;
   start)
     start
+    ;;
+  steam-add)
+    steam_add
     ;;
   doctor)
     doctor

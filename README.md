@@ -58,6 +58,17 @@ Die Dateien liegen standardmäßig hier:
 ./bin/swg-infinity check     # nur Voraussetzungen prüfen
 ```
 
+### Steam-Integration
+
+```bash
+./bin/swg-infinity steam-add   # Steam vorher komplett beenden
+```
+
+Trägt SWG Infinity als Non-Steam-Spiel ein (`bin/swg-infinity start`). Proton
+läuft weiterhin über Lutris, Steam startet nur das Skript. Eine Sicherung von
+`shortcuts.vdf` wird angelegt. Ein erneuter Aufruf aktualisiert den Eintrag.
+Das Repo darf danach nicht verschoben werden.
+
 Alternativ stehen dieselben Befehle über `make` bereit:
 
 ```bash
