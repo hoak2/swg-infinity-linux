@@ -219,7 +219,9 @@ weil der Launcher die WebView2-Argumente selbst setzt.
 - `WINEFSYNC=0`
 - `MouseWarpOverride: disable`
 - Feste WebView2-Runtime über `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
-- WebView2 mit `--disable-gpu`, `--disable-gpu-compositing` und ohne Vulkan
+- Launcher-Oberfläche (WebView2) mit `--disable-gpu`, `--disable-gpu-compositing`
+  und deaktiviertem Vulkan nur für den eingebetteten Browser des Launchers; das
+  Spiel selbst nutzt weiterhin Vulkan über DXVK
 - Lokaler TLS-Proxy mit eigener CA für die Launcher-Downloads (siehe
   [Netzwerk-Fix](#netzwerk-fix))
 - Optional: native Dateisynchronisation über Linux `curl` als Fallback
