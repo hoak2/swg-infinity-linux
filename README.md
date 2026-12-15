@@ -93,6 +93,10 @@ Workstation (GNOME/Wayland).
 
 ### Update-Abfrage beim Start
 
+![Update-Dialog beim Start über Steam](docs/update-dialog.png)
+
+*Beispiel: Update-Dialog beim Start über Steam (GNOME/Wayland).*
+
 `start` prüft kurz (max. 8 Sekunden), ob das Repository neuere Änderungen hat,
 und fragt dann nach, ob aktualisiert werden soll. Das funktioniert auch als
 Steam-Verknüpfung: Ohne Terminal erscheint ein Dialog (`zenity` unter GNOME). Ohne Netz, mit lokalen Änderungen am Repo oder ohne
