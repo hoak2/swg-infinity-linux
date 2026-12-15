@@ -1,11 +1,11 @@
-# SWG Infinity unter Fedora (GNOME und KDE Plasma)
+# SWG Infinity unter Fedora (GNOME)
 
 > **English:** Install script to run the **SWG Infinity** launcher and game
 > (Star Wars Galaxies emulator) on **Linux / Fedora** with **Lutris**, **Proton**
 > and **WebView2**. Fixes the white launcher screen and the launcher download
 > errors (`CDN_UNAVAILABLE`). Run `./bin/swg-infinity setup`.
 
-Dieses Repository richtet SWG Infinity auf Fedora 45 (GNOME oder KDE Plasma) mit Lutris ein.
+Dieses Repository richtet SWG Infinity auf Fedora 45 (GNOME) mit Lutris ein.
 Der Infinity Launcher ist ein Windows-Programm und läuft hier unter Wine/Proton.
 Drei Bausteine machen das zuverlässig möglich:
 
@@ -30,7 +30,7 @@ Schritte ausgelegt und soll auf weiteren Rechnern identisch laufen.
 
 ## Voraussetzungen
 
-- Fedora 45 (Workstation/GNOME oder KDE Plasma), x86_64
+- Fedora 45 Workstation (GNOME), x86_64 (KDE Plasma ist noch nicht getestet)
 - Internetzugang
 - Administrationsrechte über Polkit (`pkexec`)
 - Eine unterstützte GPU mit Vulkan-Treiber
@@ -92,8 +92,7 @@ Das Repo darf danach nicht verschoben werden.
 
 `start` prüft kurz (max. 8 Sekunden), ob das Repository neuere Änderungen hat,
 und fragt dann nach, ob aktualisiert werden soll. Das funktioniert auch als
-Steam-Verknüpfung: Ohne Terminal erscheint ein Dialog (`zenity` unter GNOME,
-`kdialog` unter KDE). Ohne Netz, mit lokalen Änderungen am Repo oder ohne
+Steam-Verknüpfung: Ohne Terminal erscheint ein Dialog (`zenity` unter GNOME). Ohne Netz, mit lokalen Änderungen am Repo oder ohne
 Dialogmöglichkeit wird die Abfrage übersprungen und normal gestartet. Abschalten in
 `config/local.env` mit `SWG_AUTO_UPDATE_CHECK=false`. Nach einem Update ggf.
 `./bin/swg-infinity update` ausführen, wenn Runner- oder Launcher-Versionen
@@ -177,7 +176,7 @@ weil der Launcher die WebView2-Argumente selbst setzt.
 - Optional: native Dateisynchronisation über Linux `curl` als Fallback
 
 Die GPU-Deaktivierung reduziert unter WebView2 bekannte Maus-/Rendering-Probleme.
-Wenn die Maus weiterhin versetzt ist, prüfe zuerst die Skalierung des Desktops (GNOME/KDE) und
+Wenn die Maus weiterhin versetzt ist, prüfe zuerst die Skalierung des Desktops (GNOME) und
 verwende im Lutris-Spielprofil die Option `Mouse Warp Override = disable`.
 
 ## Fehleranalyse
