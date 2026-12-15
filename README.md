@@ -52,7 +52,7 @@ Die Dateien liegen standardmäßig hier:
 
 ```bash
 ./bin/swg-infinity start     # über Lutris starten
-./bin/swg-infinity update    # Launcher aktualisieren
+./bin/swg-infinity update    # Runner, Launcher, WebView2 und Spiel-Dateien aktualisieren
 ./bin/swg-infinity sync      # Spiel-Dateien herunterladen oder prüfen
 ./bin/swg-infinity doctor    # Installation prüfen
 ./bin/swg-infinity check     # nur Voraussetzungen prüfen
@@ -134,3 +134,29 @@ Weitere Details stehen in [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
 
 Der Setup-Prozess ist idempotent: Bereits installierte Komponenten werden
 übersprungen, der Launcher wird nur bei geändertem Download neu installiert.
+
+## Updateablauf
+
+`./bin/swg-infinity update` führt diese Schritte aus:
+
+1. Prüft und aktualisiert den gepatchten `SWG-Proton-1-test1`-Runner.
+2. Lädt den aktuellen Infinity Launcher herunter; eine neue Datei ersetzt
+   nur die vorhandene Launcher-Installation.
+3. Prüft die feste WebView2-Runtime und aktualisiert sie bei einer
+   Versionsänderung.
+4. Lädt das aktuelle SWG-Manifest über Linux `curl` herunter.
+5. Prüft alle Spiel-Dateien anhand von Größe und MD5 und lädt nur neue oder
+   geänderte Dateien erneut herunter.
+6. Aktualisiert die Lutris-Konfiguration und prüft die gesamte Installation.
+
+Wenn der Launcher selbst im UI eine Aktualisierung anzeigt, kann dessen
+interner Download wegen der bekannten Reqwest-/TLS-Begrenzung fehlschlagen.
+In diesem Fall ist `./bin/swg-infinity update` der vorgesehene Prozess:
+Dieser Download läuft über Linux `curl`, wird geprüft und anschließend in
+denselben Prefix installiert.
+
+Für reine Spiel-Updates genügt:
+
+```bash
+./bin/swg-infinity sync
+```

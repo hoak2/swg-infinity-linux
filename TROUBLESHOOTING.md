@@ -44,6 +44,32 @@ Der Sync umgeht nur den defekten Downloadpfad des Launchers. Er ersetzt keine
 zukünftige Korrektur in der Launcher-/Reqwest-Implementierung. Bei einer neuen
 Manifest-Version muss `sync` erneut ausgeführt werden.
 
+## Updates
+
+Der vorgesehene Update-Prozess ist nicht der interne Downloader des
+Launchers, sondern:
+
+```bash
+./bin/swg-infinity update
+```
+
+Dabei werden Runner, Launcher, feste WebView2-Runtime und Spiel-Dateien
+aktualisiert. Der Spiel-Sync lädt das aktuelle Manifest über Linux `curl`,
+vergleicht Größe und MD5 jeder Datei und lädt ausschließlich neue oder
+geänderte Dateien erneut herunter.
+
+Wenn der Launcher im UI einen Spiel-Update startet und dabei einen
+CDN-/Netzwerkfehler meldet, darf der interne Vorgang nicht als
+Installationsnachweis verwendet werden. Stattdessen:
+
+1. Den Launcher schließen.
+2. `./bin/swg-infinity sync` ausführen.
+3. `./bin/swg-infinity doctor` ausführen.
+4. Den Launcher erneut über `./bin/swg-infinity start` öffnen.
+
+Für einen vollständigen Updatelauf einschließlich Launcher und Runtime ist
+`./bin/swg-infinity update` der richtige Befehl.
+
 ## Verifizierung
 
 Die folgenden Werte wurden mit dem aktuellen Manifest geprüft:
