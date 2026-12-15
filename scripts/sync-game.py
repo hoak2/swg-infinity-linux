@@ -45,6 +45,10 @@ def download(url: str, destination: Path) -> None:
     temporary.replace(destination)
 
 
+def megabytes(size: int) -> str:
+    return f"{size / 1_000_000:.1f} MB"
+
+
 def md5sum(path: Path) -> str:
     digest = hashlib.md5()
     with path.open("rb") as file:
@@ -105,7 +109,8 @@ def main() -> None:
                 f"erwartet {expected_md5}, erhalten {actual_md5}"
             )
         downloaded += int(entry["size"])
-        print(f"  geprüft ({downloaded}/{total} Bytes)")
+        percent = round(100 * downloaded / total) if total else 100
+        print(f"  geprüft – Gesamt {percent} % ({megabytes(downloaded)} von {megabytes(total)})")
 
     if args.check_only:
         print(f"SWG Live vollständig geprüft: {len(entries)} Dateien.")

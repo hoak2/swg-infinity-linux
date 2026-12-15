@@ -198,27 +198,29 @@ configure_lutris() {
 }
 
 setup() {
+  STEP_TOTAL=9
   ensure_dirs
-  install_packages
-  install_proton
-  initialize_prefix
-  download_launcher
-  install_launcher
-  install_webview2
-  sync_game
-  configure_lutris
-  doctor
+  run_step "Fedora-Pakete installieren" install_packages
+  run_step "Proton-Runner bereitstellen" install_proton
+  run_step "Wine-Prefix anlegen" initialize_prefix
+  run_step "Infinity Launcher herunterladen" download_launcher
+  run_step "Infinity Launcher installieren" install_launcher
+  run_step "WebView2-Runtime bereitstellen" install_webview2
+  run_step "SWG-Spieldateien synchronisieren" sync_game
+  run_step "Lutris-Eintrag anlegen" configure_lutris
+  run_step "Installation prüfen" doctor
 }
 
 update() {
+  STEP_TOTAL=7
   ensure_dirs
-  install_proton
-  initialize_prefix
-  download_launcher
-  install_launcher
-  install_webview2
-  sync_game
-  configure_lutris
+  run_step "Proton-Runner prüfen" install_proton
+  run_step "Wine-Prefix prüfen" initialize_prefix
+  run_step "Infinity Launcher herunterladen" download_launcher
+  run_step "Infinity Launcher installieren" install_launcher
+  run_step "WebView2-Runtime prüfen" install_webview2
+  run_step "SWG-Spieldateien synchronisieren" sync_game
+  run_step "Lutris-Eintrag aktualisieren" configure_lutris
   log "Update abgeschlossen."
 }
 

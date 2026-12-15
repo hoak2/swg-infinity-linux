@@ -33,6 +33,18 @@ log() {
   printf '[swg-infinity] %s\n' "$*"
 }
 
+STEP_TOTAL=0
+STEP_CURRENT=0
+
+# Führt eine Funktion als nummerierten Schritt aus: run_step "Titel" funktion
+run_step() {
+  local title="$1"
+  shift
+  STEP_CURRENT=$((STEP_CURRENT + 1))
+  log "[Schritt ${STEP_CURRENT}/${STEP_TOTAL}] ${title}"
+  "$@"
+}
+
 warn() {
   printf '[swg-infinity] WARN: %s\n' "$*" >&2
 }
