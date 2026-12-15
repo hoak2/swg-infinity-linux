@@ -100,8 +100,19 @@ nach dem nächsten Start.
 
 ## Spiel zu klein oder zu groß (Zoom im Spiel)
 
-Auf 4K- oder HiDPI-Displays beeinflusst der Launcher die Darstellungsgröße im
-Spiel. Unter **Settings → QoL Settings → Display & Scaling** die Option
-**Fullscreen downscale (4K monitor / TV)** prüfen. Ist sie eingeschaltet,
-ausschalten und das Spiel erneut starten. Zusammen mit `./bin/swg-infinity scale`
-(siehe oben) lässt sich die Größe so anpassen.
+![Launcher: Settings, Quality of Life, Display & Scaling](docs/launcher-display-settings.png)
+
+Der Launcher hat dafür eigene Einstellungen unter **Settings → Quality of Life →
+Display & Scaling**:
+
+- **Fullscreen downscale (4K monitor / TV):** Das Spiel rendert in halber
+  Auflösung und wird auf den Bildschirm hochskaliert. Die Oberfläche wirkt
+  dadurch etwa doppelt so groß, die Mauskoordinaten werden automatisch
+  umgerechnet. Empfohlen für 4K-Displays, funktioniert mit DXVK. Ausschalten
+  stellt den vorherigen Zustand wieder her.
+- **Fullscreen downscale factor:** Teiler für die Auflösung. 2.0 halbiert sie
+  exakt (schärfstes Ergebnis), 1.5 vergrößert weniger, 2.5 oder 3.0 mehr.
+
+Änderungen werden sofort gespeichert und gelten beim nächsten Spielstart.
+Zusammen mit `./bin/swg-infinity scale` (siehe oben) lässt sich die Größe
+anpassen.

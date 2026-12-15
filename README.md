@@ -180,9 +180,9 @@ Einführung der Skalierung und alle Tests dazu liefen auf dieser Auflösung:
 Kompromiss. Auf Displays mit normaler Auflösung (z. B. 1920×1080) brauchst du
 sie in der Regel nicht.
 
-Ist das Spiel zu klein oder zu groß, zusätzlich im Launcher unter **Settings → QoL
-Settings → Display & Scaling** die Option **Fullscreen downscale (4K monitor /
-TV)** ausschalten (siehe [TROUBLESHOOTING.md](TROUBLESHOOTING.md)).
+Ist das Spiel zu klein oder zu groß, zusätzlich im Launcher unter **Settings → Quality
+of Life → Display & Scaling** die Optionen **Fullscreen downscale (4K monitor /
+TV)** und **Fullscreen downscale factor** anpassen (siehe [TROUBLESHOOTING.md](TROUBLESHOOTING.md)).
 
 Der Befehl speichert den Wert als `SWG_LAUNCHER_SCALE` in `config/local.env`
 (das lässt sich auch von Hand bearbeiten). `start` zeigt den aktiven Wert beim
