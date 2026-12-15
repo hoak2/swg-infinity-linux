@@ -139,13 +139,20 @@ $EDITOR config/local.env
 
 Der Launcher ist eine WebView2-(Chromium-)Anwendung. Strg + Mausrad ändert
 den Zoom nur für die laufende Sitzung. Dauerhaft stellst du die Größe über den
-Wine-DPI-Wert ein, dem der Launcher folgt. In `config/local.env`:
+Wine-DPI-Wert ein, dem der Launcher folgt. Die Skalierung ist standardmäßig
+**nicht** gesetzt (Standard = 1.0) und lässt sich jederzeit ändern:
 
 ```bash
-SWG_LAUNCHER_SCALE=2.0   # 1.0 = Standard (96 DPI), z. B. 1.25, 1.5 oder 2.0 für HiDPI
+./bin/swg-infinity scale          # aktuellen Wert anzeigen
+./bin/swg-infinity scale 1.5      # z. B. 1.25, 1.5 oder 2.0 für HiDPI-Displays
+./bin/swg-infinity scale reset    # zurück auf Standard (1.0)
 ```
 
-`./bin/swg-infinity start` schreibt den Wert beim Start in den Wine-Prefix
+Der Befehl speichert den Wert als `SWG_LAUNCHER_SCALE` in `config/local.env`
+(das lässt sich auch von Hand bearbeiten). `start` zeigt den aktiven Wert beim
+Starten an.
+
+`start` schreibt den Wert beim Start in den Wine-Prefix
 (`LogPixels` = 96 × Skalierung). Ohne den Eintrag bleibt die Einstellung
 unverändert; zum Zurücksetzen `SWG_LAUNCHER_SCALE=1.0` setzen und einmal
 starten. Die Chromium-Option `--force-device-scale-factor` wirkt hier nicht,

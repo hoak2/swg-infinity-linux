@@ -27,6 +27,7 @@ Befehle:
   setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2, Spiel-Dateien und Lutris einrichten
   update     Launcher und Lutris-Konfiguration aktualisieren
   start      SWG Infinity über Lutris starten
+  scale      Darstellungsgröße des Launchers anzeigen/ändern (z. B. scale 1.5, scale reset)
   self-update Dieses Tool per git pull aktualisieren
   uninstall  Alles entfernen (Optionen: --yes, --keep-prefix, --keep-cache)
   steam-add  SWG Infinity als Non-Steam-Spiel in Steam eintragen (Steam vorher beenden)
@@ -287,6 +288,7 @@ start() {
   [[ "${#tls_files[@]}" -eq 3 ]] || die "TLS-Proxydaten konnten nicht erzeugt werden."
   if [[ -n "${SWG_LAUNCHER_SCALE:-}" ]]; then
     python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${SWG_LAUNCHER_SCALE}"
+    log "Launcher-Skalierung: ${SWG_LAUNCHER_SCALE} (ändern: ./bin/swg-infinity scale <Wert>)"
   fi
   export SSL_CERT_FILE="${tls_dir}/ca.crt"
   export REQUESTS_CA_BUNDLE="${tls_dir}/ca.crt"
@@ -486,6 +488,44 @@ self_update() {
   exit 0
 }
 
+scale() {
+  local value="${1:-}"
+  local env_file="${SWG_PROJECT_DIR}/config/local.env"
+
+  if [[ -z "${value}" ]]; then
+    if [[ -n "${SWG_LAUNCHER_SCALE:-}" ]]; then
+      log "Aktuelle Launcher-Skalierung: ${SWG_LAUNCHER_SCALE}"
+    else
+      log "Keine Skalierung gesetzt (Standard, 1.0)."
+    fi
+    log "Ändern:      ./bin/swg-infinity scale 1.5   (z. B. 1.25, 1.5, 2.0)"
+    log "Zurücksetzen: ./bin/swg-infinity scale reset"
+    return
+  fi
+
+  if [[ "${value}" == reset ]]; then
+    value="1.0"
+  fi
+  [[ "${value}" =~ ^[0-9]+(\.[0-9]+)?$ ]] \
+    || die "Ungültiger Wert '${value}'. Beispiel: ./bin/swg-infinity scale 1.5"
+  python3 -c "import sys; v=float(sys.argv[1]); sys.exit(0 if 1.0 <= v <= 5.0 else 1)" "${value}" \
+    || die "Der Wert muss zwischen 1.0 und 5.0 liegen."
+
+  touch "${env_file}"
+  if grep -q '^SWG_LAUNCHER_SCALE=' "${env_file}"; then
+    sed -i "s/^SWG_LAUNCHER_SCALE=.*/SWG_LAUNCHER_SCALE=${value}/" "${env_file}"
+  else
+    printf 'SWG_LAUNCHER_SCALE=%s\n' "${value}" >> "${env_file}"
+  fi
+
+  if [[ -d "${SWG_PREFIX}" ]] && ! pgrep -f 'infinity-launcher|wineserver' >/dev/null; then
+    python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${value}"
+  else
+    log "Der Wert wird beim nächsten Start übernommen."
+  fi
+  log "Launcher-Skalierung ist jetzt ${value}. Gespeichert in config/local.env."
+}
+
 case "${1:-help}" in
   setup)
     setup
@@ -498,6 +538,10 @@ case "${1:-help}" in
     ;;
   start)
     start
+    ;;
+  scale)
+    shift
+    scale "$@"
     ;;
   self-update)
     self_update
