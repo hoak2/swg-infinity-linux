@@ -11,10 +11,11 @@ This repository sets up SWG Infinity on Fedora 45 (GNOME) with Lutris. The
 Infinity Launcher is a Windows program and runs here under Wine/Proton. Three
 building blocks make this work reliably:
 
-1. **Patched runner:** the pinned `SWG-Proton-11.0-13-patched`, adapted for
-   SWG Infinity.
-2. **Fixed WebView2 runtime:** instead of the Evergreen installation. Together
-   with the runner it fixes the well-known white launcher screen.
+1. **Patched runner:** the pinned `SWG-Proton-11.0-13-patched` (dwproton
+   11.0-13 with a Wine ole32 patch). The patch stops the launcher from
+   crashing when its window is closed (`RevokeDragDrop`).
+2. **Fixed WebView2 runtime:** instead of the Evergreen installation. This
+   fixes the well-known white launcher screen.
 3. **Local TLS proxy:** lets the launcher download its manifest, updates and
    game files itself under Proton (see [Network fix](#network-fix)). Without
    it, downloads in the launcher fail with `CDN_UNAVAILABLE`.
@@ -307,9 +308,10 @@ intended process. Pure game updates can be caught up with
 - **[Einharr](https://github.com/Einharr)** – for the patched Proton runner and
   the fixed WebView2 runtime from
   [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
-  (MIT license). Without this work the launcher would only show a white
+  (MIT license). Without the fixed WebView2 runtime the launcher would only show a white
   screen. Runner and runtime are redistributed here as release files; the
-  runner is unchanged except for the rename to `SWG-Proton-11.0-13-patched`.
+  runner is Einharr's build `SWG-Proton-1-test1`, renamed to
+  `SWG-Proton-11.0-13-patched`.
 - **SWG Infinity** – [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – for the emulator project and its community:
   [swgemu.com](https://www.swgemu.com)

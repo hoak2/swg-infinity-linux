@@ -7,9 +7,12 @@
 **Ursache:** Die Evergreen-WebView2-Installation aus Winetricks funktioniert
 mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
 
-**Lösung:** Das Projekt verwendet den gepatchten Runner
-`SWG-Proton-11.0-13-patched` und eine feste WebView2-Runtime. Der Pfad wird über
+**Lösung:** Das Projekt verwendet eine feste WebView2-Runtime. Der Pfad wird über
 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` an den Launcher übergeben.
+
+Der gepatchte Runner `SWG-Proton-11.0-13-patched` ist ein eigener Fix: Er enthält
+einen Wine-ole32-Patch (keine Referenz auf das registrierte Drop-Target), der
+einen Absturz in `RevokeDragDrop` beim Schließen des Launcher-Fensters verhindert.
 
 ## Launcher meldet CDN-Fehler beim Spiel-Download
 

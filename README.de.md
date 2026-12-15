@@ -6,10 +6,11 @@ Dieses Repository richtet SWG Infinity auf Fedora 45 (GNOME) mit Lutris ein.
 Der Infinity Launcher ist ein Windows-Programm und läuft hier unter Wine/Proton.
 Drei Bausteine machen das zuverlässig möglich:
 
-1. **Gepatchter Runner:** der gepinnte `SWG-Proton-11.0-13-patched`, der für
-   SWG Infinity angepasst ist.
-2. **Feste WebView2-Runtime:** statt der Evergreen-Installation. Zusammen mit
-   dem Runner behebt das den bekannten weißen Launcher-Bildschirm.
+1. **Gepatchter Runner:** der gepinnte `SWG-Proton-11.0-13-patched` (dwproton
+   11.0-13 mit einem Wine-ole32-Patch). Der Patch verhindert einen Absturz des
+   Launchers beim Schließen des Fensters (`RevokeDragDrop`).
+2. **Feste WebView2-Runtime:** statt der Evergreen-Installation. Das behebt den
+   bekannten weißen Launcher-Bildschirm.
 3. **Lokaler TLS-Proxy:** damit kann der Launcher unter Proton selbst
    Manifest, Updates und Spiel-Dateien laden (siehe [Netzwerk-Fix](#netzwerk-fix)).
    Ohne ihn scheitern die Downloads im Launcher mit `CDN_UNAVAILABLE`.
@@ -303,10 +304,10 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
 - **[Einharr](https://github.com/Einharr)** – für den gepatchten Proton-Runner
   und die feste WebView2-Runtime aus
   [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
-  (MIT-Lizenz). Ohne diese Arbeit würde der Launcher nur einen weißen
-  Bildschirm zeigen. Runner und Runtime werden hier als Release-Dateien weiterverteilt;
-  der Runner unverändert bis auf die Umbenennung in
-  `SWG-Proton-11.0-13-patched`.
+  (MIT-Lizenz). Ohne die feste WebView2-Runtime würde der Launcher nur
+  einen weißen Bildschirm zeigen. Runner und Runtime werden hier als
+  Release-Dateien weiterverteilt; der Runner ist Einharrs Build
+  `SWG-Proton-1-test1`, umbenannt in `SWG-Proton-11.0-13-patched`.
 - **SWG Infinity** –
   [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – für das Emulator-Projekt und seine Community:
