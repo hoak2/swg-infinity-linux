@@ -184,6 +184,8 @@ Ist das Spiel zu klein oder zu groß, zusätzlich im Launcher unter **Settings �
 of Life → Display & Scaling** die Optionen **Fullscreen downscale (4K monitor /
 TV)** und **Fullscreen downscale factor** anpassen (siehe [TROUBLESHOOTING.md](TROUBLESHOOTING.md)).
 
+![Launcher: Settings, Quality of Life, Display & Scaling](docs/launcher-display-settings.png)
+
 Der Befehl speichert den Wert als `SWG_LAUNCHER_SCALE` in `config/local.env`
 (das lässt sich auch von Hand bearbeiten). `start` zeigt den aktiven Wert beim
 Starten an.
