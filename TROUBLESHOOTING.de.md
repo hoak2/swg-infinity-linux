@@ -1,0 +1,120 @@
+[English](TROUBLESHOOTING.md) | **Deutsch**
+
+# Fehleranalyse
+
+## Weiße Launcher-Oberfläche
+
+**Ursache:** Die Evergreen-WebView2-Installation aus Winetricks funktioniert
+mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
+
+**Lösung:** Das Projekt verwendet den gepatchten Runner
+`SWG-Proton-11.0-13-patched` und eine feste WebView2-Runtime. Der Pfad wird über
+`WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` an den Launcher übergeben.
+
+## Launcher meldet CDN-Fehler beim Spiel-Download
+
+**Beobachtung:** Der Launcher meldet wiederholt
+`CDN_UNAVAILABLE` beziehungsweise unterbrochene Downloads. Gleichzeitig
+erreichen Linux `curl`, DNS und die SWG-CDN-Endpunkte den Server korrekt.
+
+**Ursache:** Die Windows-/reqwest-HTTPS-Schicht des Launchers baut unter
+Proton nicht zuverlässig direkte Verbindungen zum SWG-CDN auf. Dies ist kein
+Schreib-, Prefix- oder Speicherplatzproblem.
+
+**Fix:** `./bin/swg-infinity start` erstellt eine lokale Zertifizierungsstelle,
+vertraut ihr im Wine-Prefix und startet einen lokalen HTTPS-Proxy. Der
+Launcher nutzt diesen Proxy über die Windows-Systemproxy-Einstellungen. Der
+Proxy beendet sich automatisch mit dem Launcher.
+
+**Fallback:** `./bin/swg-infinity sync` lädt das aktuelle Manifest und alle
+benötigten Dateien über Linux `curl` herunter. Jede Datei wird mit der im
+Manifest angegebenen MD5-Summe geprüft. Bereits gültige Dateien werden
+übersprungen; unvollständige Dateien werden mit Resume fortgesetzt.
+
+Der Befehl wird auch automatisch von `setup` und `update` ausgeführt:
+
+```bash
+./bin/swg-infinity sync
+./bin/swg-infinity doctor
+```
+
+Die Dateien liegen unter:
+
+```text
+~/Games/swg-infinity/drive_c/SWG Infinity/Live
+```
+
+## Grenzen des TLS-Fixes
+
+Der lokale Proxy behebt die direkte Windows-/reqwest-Verbindung zum SWG-CDN.
+Er ersetzt keine zukünftige Korrektur in der Launcher-/reqwest-Implementierung.
+Der native Sync bleibt für Reparaturen und automatisierte Installationen
+verfügbar.
+
+## Updates
+
+Der vorgesehene Update-Prozess ist:
+
+```bash
+./bin/swg-infinity update
+```
+
+Dabei werden Runner, Launcher, feste WebView2-Runtime und Spiel-Dateien
+aktualisiert. Der Spiel-Sync lädt das aktuelle Manifest über Linux `curl`,
+vergleicht Größe und MD5 jeder Datei und lädt ausschließlich neue oder
+geänderte Dateien erneut herunter. Der Launcher selbst kann Updates über den
+lokalen TLS-Proxy herunterladen.
+
+Wenn der Launcher im UI einen Spiel-Update startet und dabei einen
+CDN-/Netzwerkfehler meldet, darf der interne Vorgang nicht als
+Installationsnachweis verwendet werden. Stattdessen:
+
+1. Den Launcher schließen.
+2. `./bin/swg-infinity sync` ausführen.
+3. `./bin/swg-infinity doctor` ausführen.
+4. Den Launcher erneut über `./bin/swg-infinity start` öffnen.
+
+Für einen vollständigen Updatelauf einschließlich Launcher und Runtime ist
+`./bin/swg-infinity update` der richtige Befehl.
+
+## Verifizierung
+
+`./bin/swg-infinity doctor` prüft anhand des aktuellen Manifests, dass keine
+Datei fehlt und Größe sowie MD5 aller Dateien stimmen.
+
+## Launcher zu klein / Skalierung
+
+Strg + Mausrad zoomt den Launcher nur für die laufende Sitzung. Die
+WebView2-Option `--force-device-scale-factor` wirkt nicht, weil der Launcher die
+WebView2-Argumente selbst setzt. Dauerhaft hilft der Wine-DPI-Wert:
+
+```bash
+./bin/swg-infinity scale 1.8
+./bin/swg-infinity scale reset
+```
+
+Der Wert (`LogPixels` im Wine-Prefix) gilt für Launcher und Spiel gemeinsam
+und vergrößert auch die Fenster. Eine Trennung ist nicht umgesetzt. Auf einem
+Surface Pro 9 (13"-Display, 2880×1920, Desktop-Skalierung 2x), auf dem die
+Skalierung eingeführt und getestet wurde, wurden 1.8 bis 2.0 als gut lesbar getestet; bei 2.0 war das
+Fenster sehr groß. Läuft der Launcher beim Ändern noch, gilt der Wert erst
+nach dem nächsten Start.
+
+## Spiel zu klein oder zu groß (Zoom im Spiel)
+
+![Launcher: Settings, Quality of Life, Display & Scaling](docs/launcher-display-settings.png)
+
+Der Launcher hat dafür eigene Einstellungen unter **Settings → Quality of Life →
+Display & Scaling**:
+
+- **Fullscreen downscale (4K monitor / TV):** Das Spiel rendert in halber
+  Auflösung und wird auf den Bildschirm hochskaliert. Die Oberfläche wirkt
+  dadurch etwa doppelt so groß, die Mauskoordinaten werden automatisch
+  umgerechnet. Empfohlen für 4K-Displays, funktioniert mit DXVK. Ausschalten
+  stellt den vorherigen Zustand wieder her.
+- **Fullscreen downscale factor:** Teiler für die Auflösung. 2.0 halbiert sie
+  exakt (schärfstes Ergebnis), 1.5 vergrößert weniger, 2.5 oder 3.0 mehr.
+
+Änderungen werden sofort gespeichert und gelten beim nächsten Spielstart.
+Zusammen mit `./bin/swg-infinity scale` (siehe oben) lässt sich die Größe
+anpassen.
