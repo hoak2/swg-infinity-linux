@@ -97,3 +97,9 @@ Surface Pro 9 (13"-Display, 2880×1920, Desktop-Skalierung 2x), auf dem die
 Skalierung eingeführt und getestet wurde, wurden 1.8 bis 2.0 als gut lesbar getestet; bei 2.0 war das
 Fenster sehr groß. Läuft der Launcher beim Ändern noch, gilt der Wert erst
 nach dem nächsten Start.
+
+## Spiel startet nicht / Probleme auf 4K- oder HiDPI-Displays
+
+Im Launcher unter **Settings → QoL Settings → Display & Scaling** die Option
+**Fullscreen downscale (4K monitor / TV)** prüfen. Ist sie eingeschaltet,
+ausschalten und das Spiel erneut starten.
