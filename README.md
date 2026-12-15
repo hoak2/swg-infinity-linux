@@ -148,6 +148,12 @@ Wine-DPI-Wert ein, dem der Launcher folgt. Die Skalierung ist standardmäßig
 ./bin/swg-infinity scale reset    # zurück auf Standard (1.0)
 ```
 
+> **Hinweis:** Der Wert gilt für den gesamten Wine-Prefix. Er vergrößert daher
+> **Launcher und Spiel** gemeinsam, auch die Fenstergrößen. Eine Skalierung
+> nur für den Launcher ist nicht vorgesehen. Wer das Spiel klein halten will,
+> setzt den Wert zurück (`scale reset`) und passt Auflösung und Oberfläche in
+> den Spieloptionen an.
+
 Der Befehl speichert den Wert als `SWG_LAUNCHER_SCALE` in `config/local.env`
 (das lässt sich auch von Hand bearbeiten). `start` zeigt den aktiven Wert beim
 Starten an.

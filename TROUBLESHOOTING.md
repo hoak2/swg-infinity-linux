@@ -79,3 +79,20 @@ Für einen vollständigen Updatelauf einschließlich Launcher und Runtime ist
 
 `./bin/swg-infinity doctor` prüft anhand des aktuellen Manifests, dass keine
 Datei fehlt und Größe sowie MD5 aller Dateien stimmen.
+
+## Launcher zu klein / Skalierung
+
+Strg + Mausrad zoomt den Launcher nur für die laufende Sitzung. Die
+WebView2-Option `--force-device-scale-factor` wirkt nicht, weil der Launcher die
+WebView2-Argumente selbst setzt. Dauerhaft hilft der Wine-DPI-Wert:
+
+```bash
+./bin/swg-infinity scale 1.8
+./bin/swg-infinity scale reset
+```
+
+Der Wert (`LogPixels` im Wine-Prefix) gilt für Launcher und Spiel gemeinsam
+und vergrößert auch die Fenster. Eine Trennung ist nicht umgesetzt. Auf einem
+Surface Pro 9 wurden 1.8 bis 2.0 als gut lesbar getestet; bei 2.0 war das
+Fenster sehr groß. Läuft der Launcher beim Ändern noch, gilt der Wert erst
+nach dem nächsten Start.
