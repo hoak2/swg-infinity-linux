@@ -191,3 +191,8 @@ Der Launcher kann Updates über den lokalen TLS-Proxy selbst herunterladen.
 Für eine vollständige Aktualisierung aller Komponenten bleibt
 `./bin/swg-infinity update` der vorgesehene Prozess. Reine Spiel-Updates
 lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
+
+## Entstehung
+
+Dieses Projekt wurde mit Hilfe von GitHub Copilot erstellt. Es ist ein inoffizielles
+Community-Projekt und steht in keiner Verbindung zu SWG Infinity.
