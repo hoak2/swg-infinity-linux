@@ -70,7 +70,7 @@ def load(path: Path) -> dict:
     data = path.read_bytes()
     if not data.startswith(b"\x00"):
         raise ValueError("shortcuts.vdf hat ein unerwartetes Format")
-    root, _ = parse_object(data[1:], 0)
+    root, _ = parse_object(data, 0)
     root.setdefault("shortcuts", {})
     return root
 
@@ -126,7 +126,7 @@ def main() -> None:
             shortcuts[str(len(shortcuts))] = entry
         if path.exists():
             shutil.copy2(path, path.with_name(f"shortcuts.vdf.bak-{int(time.time())}"))
-        path.write_bytes(b"\x00" + write_object(root))
+        path.write_bytes(write_object(root))
         print(f"Steam-Verknüpfung eingetragen: {path}")
 
 
