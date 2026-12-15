@@ -59,6 +59,7 @@ install_packages() {
     curl
     jq
     python3
+    python3-pillow
     coreutils
     file
     tar
@@ -417,7 +418,10 @@ steam_add() {
     --name "SWG Infinity" \
     --exe "${SWG_PROJECT_DIR}/bin/swg-infinity" \
     --start-dir "${SWG_PROJECT_DIR}" \
-    --launch-options "start"
+    --launch-options "start" \
+    --icon-url "${SWG_STEAM_ICON_URL}" \
+    --icon-cache "${SWG_STATE_DIR}/steam-icon.png" \
+    --artwork "${SWG_PROJECT_DIR}/docs/steam-artwork.png"
   log "Fertig. Steam starten: SWG Infinity ist in der Bibliothek (ggf. 'Nicht-Steam' / Alle Spiele)."
 }
 

@@ -6,6 +6,7 @@ import shutil
 import struct
 import sys
 import time
+import urllib.request
 import zlib
 from pathlib import Path
 
@@ -23,6 +24,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--start-dir", required=True)
     parser.add_argument("--launch-options", default="start")
     parser.add_argument("--icon", default="")
+    parser.add_argument("--icon-url", default="", help="Icon, das heruntergeladen wird")
+    parser.add_argument("--icon-cache", default="", help="Zieldatei für das Icon")
+    parser.add_argument("--artwork", default="", help="Bild für Cover, Banner und Logo")
     parser.add_argument("--remove", action="store_true", help="Verknüpfung entfernen")
     return parser.parse_args()
 
@@ -81,6 +85,57 @@ def app_id(exe: str, name: str) -> int:
     return struct.unpack("<i", struct.pack("<I", value))[0]
 
 
+GRID_SUFFIXES = (".png", "p.png", "_hero.png", "_logo.png", "_icon.png", ".jpg", "_hero.jpg")
+
+
+def fetch_icon(url: str, target: str) -> str:
+    if not url or not target:
+        return ""
+    path = Path(target)
+    try:
+        if not path.is_file():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            request = urllib.request.Request(url, headers={"User-Agent": "swg-infinity-linux"})
+            with urllib.request.urlopen(request, timeout=15) as response:
+                path.write_bytes(response.read())
+    except OSError as error:
+        print(f"Warnung: Icon konnte nicht geladen werden: {error}", file=sys.stderr)
+        return ""
+    return str(path)
+
+
+def cover(image, size: tuple[int, int]):
+    from PIL import Image
+
+    scale = max(size[0] / image.width, size[1] / image.height)
+    resized = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
+    left, top = (resized.width - size[0]) // 2, (resized.height - size[1]) // 2
+    return resized.crop((left, top, left + size[0], top + size[1]))
+
+
+def write_artwork(userdir: Path, grid_id: int, source: str) -> None:
+    if not source or not Path(source).is_file():
+        return
+    try:
+        from PIL import Image
+    except ImportError:
+        print("Warnung: python3-pillow fehlt, Artwork übersprungen.", file=sys.stderr)
+        return
+    grid = userdir / "config" / "grid"
+    grid.mkdir(parents=True, exist_ok=True)
+    for old in remove_artwork_files(grid, grid_id):
+        old.unlink()
+    image = Image.open(source).convert("RGB")
+    cover(image, (920, 430)).save(grid / f"{grid_id}.png")
+    cover(image, (600, 900)).save(grid / f"{grid_id}p.png")
+    cover(image, (1920, 620)).save(grid / f"{grid_id}_hero.png")
+    print(f"Steam-Artwork geschrieben: {grid}")
+
+
+def remove_artwork_files(grid: Path, grid_id: int) -> list[Path]:
+    return [grid / f"{grid_id}{suffix}" for suffix in GRID_SUFFIXES if (grid / f"{grid_id}{suffix}").exists()]
+
+
 def find_userdirs() -> list[Path]:
     userdirs: list[Path] = []
     for root in STEAM_ROOTS:
@@ -97,6 +152,12 @@ def remove_shortcut(name: str) -> None:
         if not path.exists():
             continue
         root = load(path)
+        for value in root["shortcuts"].values():
+            if value.get("AppName") == name:
+                for old in remove_artwork_files(
+                    userdir / "config" / "grid", value["appid"] & 0xFFFFFFFF
+                ):
+                    old.unlink()
         remaining = [v for v in root["shortcuts"].values() if v.get("AppName") != name]
         if len(remaining) == len(root["shortcuts"]):
             continue
@@ -112,12 +173,13 @@ def main() -> None:
         remove_shortcut(args.name)
         return
     exe = f'"{args.exe}"'
+    icon = args.icon or fetch_icon(args.icon_url, args.icon_cache)
     entry = {
         "appid": app_id(exe, args.name),
         "AppName": args.name,
         "Exe": exe,
         "StartDir": f'"{args.start_dir}"',
-        "icon": args.icon,
+        "icon": icon,
         "ShortcutPath": "",
         "LaunchOptions": args.launch_options,
         "IsHidden": 0,
@@ -151,6 +213,7 @@ def main() -> None:
             shutil.copy2(path, path.with_name(f"shortcuts.vdf.bak-{int(time.time())}"))
         path.write_bytes(write_object(root))
         print(f"Steam-Verknüpfung eingetragen: {path}")
+        write_artwork(userdir, entry["appid"] & 0xFFFFFFFF, args.artwork)
 
 
 if __name__ == "__main__":
