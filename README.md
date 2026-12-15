@@ -138,17 +138,18 @@ $EDITOR config/local.env
 ### Darstellungsgröße des Launchers
 
 Der Launcher ist eine WebView2-(Chromium-)Anwendung. Strg + Mausrad ändert
-den Zoom nur für die laufende Sitzung. Dauerhaft stellst du eine Größe in
-`config/local.env` ein:
+den Zoom nur für die laufende Sitzung. Dauerhaft stellst du die Größe über den
+Wine-DPI-Wert ein, dem der Launcher folgt. In `config/local.env`:
 
 ```bash
-SWG_LAUNCHER_SCALE=1.25   # 1.0 = Standard, z. B. 1.25 oder 1.5 für HiDPI-Displays
+SWG_LAUNCHER_SCALE=2.0   # 1.0 = Standard (96 DPI), z. B. 1.25, 1.5 oder 2.0 für HiDPI
 ```
 
-Danach `./bin/swg-infinity start` ausführen. Die Einstellung wird beim Start in
-die Lutris-Konfiguration übernommen (Chromium-Option
-`--force-device-scale-factor`). Wenn die Maus dadurch versetzt ist, den Wert
-wieder entfernen und stattdessen mit Strg + Mausrad zoomen.
+`./bin/swg-infinity start` schreibt den Wert beim Start in den Wine-Prefix
+(`LogPixels` = 96 × Skalierung). Ohne den Eintrag bleibt die Einstellung
+unverändert; zum Zurücksetzen `SWG_LAUNCHER_SCALE=1.0` setzen und einmal
+starten. Die Chromium-Option `--force-device-scale-factor` wirkt hier nicht,
+weil der Launcher die WebView2-Argumente selbst setzt.
 
 ## Verwendete Workarounds
 

@@ -188,8 +188,7 @@ configure_lutris() {
     "${SWG_XDG_DATA_HOME}/lutris/games" \
     "${SWG_LUTRIS_GAME_SLUG}" \
     "${SWG_PREFIX}" \
-    "${SWG_WEBVIEW2_DIR}" \
-    "${SWG_LAUNCHER_SCALE:-}"
+    "${SWG_WEBVIEW2_DIR}"
 
   lutris --list-games --json 2>/dev/null \
     | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \
@@ -286,6 +285,9 @@ start() {
       "${SWG_PREFIX}"
   )
   [[ "${#tls_files[@]}" -eq 3 ]] || die "TLS-Proxydaten konnten nicht erzeugt werden."
+  if [[ -n "${SWG_LAUNCHER_SCALE:-}" ]]; then
+    python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${SWG_LAUNCHER_SCALE}"
+  fi
   export SSL_CERT_FILE="${tls_dir}/ca.crt"
   export REQUESTS_CA_BUNDLE="${tls_dir}/ca.crt"
   export CURL_CA_BUNDLE="${tls_dir}/ca.crt"

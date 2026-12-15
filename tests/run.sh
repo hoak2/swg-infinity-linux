@@ -21,6 +21,7 @@ compile(Path("scripts/sync-game.py").read_text(encoding="utf-8"), "sync-game.py"
 compile(Path("scripts/prepare-tls-proxy.py").read_text(encoding="utf-8"), "prepare-tls-proxy.py", "exec")
 compile(Path("scripts/tls-proxy.py").read_text(encoding="utf-8"), "tls-proxy.py", "exec")
 compile(Path("scripts/steam-add.py").read_text(encoding="utf-8"), "steam-add.py", "exec")
+compile(Path("scripts/set-dpi.py").read_text(encoding="utf-8"), "set-dpi.py", "exec")
 compile(Path("scripts/unregister-lutris.py").read_text(encoding="utf-8"), "unregister-lutris.py", "exec")
 
 with tempfile.TemporaryDirectory() as temporary:
@@ -60,7 +61,6 @@ with tempfile.TemporaryDirectory() as temporary:
             "swg-infinity",
             str(prefix),
             str(temporary_path / "webview2"),
-            "1.25",
         ],
         check=True,
     )
@@ -76,9 +76,15 @@ with tempfile.TemporaryDirectory() as temporary:
     assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == (
         "Z:" + str(temporary_path / "webview2").replace("/", "\\")
     )
-    assert config["system"]["env"]["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"].endswith(
-        "--force-device-scale-factor=1.25"
+    dpi_prefix = temporary_path / "dpi"
+    dpi_prefix.mkdir()
+    (dpi_prefix / "user.reg").write_text(
+        '[Software\\\\Wine\\\\Fonts] 1\n"Codepages"="1252,850"\n"LogPixels"=dword:00000060\n\n[Other] 1\n"A"="b"\n',
+        encoding="utf-8",
     )
+    subprocess.run(["python3", "scripts/set-dpi.py", str(dpi_prefix), "2.0"], check=True)
+    dpi_text = (dpi_prefix / "user.reg").read_text(encoding="utf-8")
+    assert '"LogPixels"=dword:000000c0' in dpi_text and '"A"="b"' in dpi_text
 PY
 
 python3 - "${ROOT}" <<'PY'
