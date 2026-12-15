@@ -15,7 +15,7 @@ Die einzigen erwarteten manuellen Schritte sind gegebenenfalls der
 
 - Fedora 45 KDE Plasma, x86_64
 - Internetzugang
-- `sudo`-Rechte
+- Administrationsrechte über Polkit (`pkexec`)
 - Eine unterstützte GPU mit Vulkan-Treiber
 
 ## Installation

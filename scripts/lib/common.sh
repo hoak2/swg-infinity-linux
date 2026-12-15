@@ -48,10 +48,10 @@ require_command() {
 run_as_root() {
   if [[ "${EUID}" -eq 0 ]]; then
     "$@"
-  elif command -v sudo >/dev/null 2>&1; then
-    sudo -A "$@"
+  elif command -v pkexec >/dev/null 2>&1; then
+    pkexec "$@"
   else
-    die "sudo wird für die Paketinstallation benötigt."
+    die "pkexec wird für die Paketinstallation benötigt."
   fi
 }
 
