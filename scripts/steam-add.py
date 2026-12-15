@@ -128,6 +128,9 @@ def write_artwork(userdir: Path, grid_id: int, source: str) -> None:
     for old in remove_artwork_files(grid, grid_id):
         old.unlink()
     image = Image.open(source).convert("RGB")
+    # Nur das Motiv des Launcher-Screenshots, ohne Menü, Titelleiste und Infoboxen.
+    width, height = image.size
+    image = image.crop((round(width * 0.18), round(height * 0.07), width, round(height * 0.68)))
     cover(image, (920, 430)).save(grid / f"{grid_id}.png")
     cover(image, (600, 900)).save(grid / f"{grid_id}p.png")
     cover(image, (1920, 620)).save(grid / f"{grid_id}_hero.png")
