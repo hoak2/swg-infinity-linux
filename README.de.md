@@ -301,6 +301,8 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
 
 ## Danksagung
 
+Lizenztexte und Hinweise zu Drittsoftware: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 - **[Einharr](https://github.com/Einharr)** – für den gepatchten Proton-Runner
   (ein [dwproton](https://github.com/dawn-winery/dwproton-mirror)-Build mit dem
   Wine-ole32-Patch) und für das verkleinerte Paket der WebView2-Runtime aus

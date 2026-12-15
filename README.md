@@ -305,6 +305,8 @@ intended process. Pure game updates can be caught up with
 
 ## Credits
 
+License texts and third-party notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 - **[Einharr](https://github.com/Einharr)** – for the patched Proton runner
   (a [dwproton](https://github.com/dawn-winery/dwproton-mirror) build with the
   Wine ole32 patch) and for the trimmed package of the WebView2 runtime, from
