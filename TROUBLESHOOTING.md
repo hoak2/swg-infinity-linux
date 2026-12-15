@@ -15,7 +15,7 @@ mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
 `CDN_UNAVAILABLE` beziehungsweise unterbrochene Downloads. Gleichzeitig
 erreichen Linux `curl`, DNS und die SWG-CDN-Endpunkte den Server korrekt.
 
-**Ursache:** Die Windows-/Reqwest-HTTPS-Schicht des Launchers baut unter
+**Ursache:** Die Windows-/reqwest-HTTPS-Schicht des Launchers baut unter
 Proton nicht zuverlässig direkte Verbindungen zum SWG-CDN auf. Dies ist kein
 Schreib-, Prefix- oder Speicherplatzproblem.
 
@@ -44,8 +44,8 @@ Die Dateien liegen unter:
 
 ## Grenzen des TLS-Fixes
 
-Der lokale Proxy behebt die direkte Windows-/Reqwest-Verbindung zum SWG-CDN.
-Er ersetzt keine zukünftige Korrektur in der Launcher-/Reqwest-Implementierung.
+Der lokale Proxy behebt die direkte Windows-/reqwest-Verbindung zum SWG-CDN.
+Er ersetzt keine zukünftige Korrektur in der Launcher-/reqwest-Implementierung.
 Der native Sync bleibt für Reparaturen und automatisierte Installationen
 verfügbar.
 

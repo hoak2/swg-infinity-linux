@@ -226,7 +226,7 @@ zweiter Start ist weiterhin der bekannte Workaround.
 
 ## Netzwerk-Fix
 
-**Problem:** Der Infinity Launcher lädt über eine Windows-/Reqwest-HTTPS-Schicht.
+**Problem:** Der Infinity Launcher lädt über eine Windows-/reqwest-HTTPS-Schicht.
 Unter Proton baut sie keine Verbindung zum SWG-CDN auf. Der Launcher meldet
 Download-Fehler (`CDN_UNAVAILABLE`), obwohl die Server erreichbar sind und
 `curl` unter Linux problemlos funktioniert.
