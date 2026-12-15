@@ -5,7 +5,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
-for script in bin/swg-infinity scripts/lib/common.sh tests/run.sh; do
+for script in bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh; do
   bash -n "${script}"
 done
 python3 - <<'PY'

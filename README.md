@@ -37,6 +37,16 @@ Schritte ausgelegt und soll auf weiteren Rechnern identisch laufen.
 
 ## Installation
 
+Alles in einem Befehl (klont das Repository nach `~/swg-infinity-linux` und startet
+das Setup; zum Installieren der Pakete erscheint eine Passwortabfrage):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
+```
+
+Einen anderen Zielordner wählst du mit `SWG_INSTALL_DIR=/pfad`. Wer das Skript vor
+dem Ausführen lesen möchte, findet es in [install.sh](install.sh). Alternativ von Hand:
+
 ```bash
 git clone https://github.com/hoak2/swg-infinity-linux.git
 cd swg-infinity-linux
