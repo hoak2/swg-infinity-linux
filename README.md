@@ -88,13 +88,18 @@ läuft weiterhin über Lutris, Steam startet nur das Skript. Eine Sicherung von
 `shortcuts.vdf` wird angelegt. Ein erneuter Aufruf aktualisiert den Eintrag.
 Das Repo darf danach nicht verschoben werden.
 
-`steam-add` setzt außerdem Icon und Bilder: Das Icon (Profilbild von
-`github.com/swginfinity`) wird beim Eintragen von GitHub geladen und unter `SWG_STATE_DIR` abgelegt. Cover, Kachel
-und Banner entstehen aus [docs/steam-artwork.png](docs/steam-artwork.png) und
-landen in `userdata/<id>/config/grid/`. Die Quelle des Icons lässt sich mit
-`SWG_STEAM_ICON_URL` ändern. Steam muss dafür beendet sein. Eine Beschreibung
-kann Steam bei Nicht-Steam-Spielen nicht anzeigen. Die Bilder stammen aus dem
-Launcher bzw. von SWG Infinity und gehören den jeweiligen Rechteinhabern.
+`steam-add` setzt außerdem Icon und Bilder:
+
+- **Icon:** Profilbild von `github.com/swginfinity`, wird beim Eintragen geladen
+  und unter `SWG_STATE_DIR` abgelegt. Die Quelle lässt sich mit
+  `SWG_STEAM_ICON_URL` ändern.
+- **Cover, Kachel, Banner:** entstehen aus [docs/steam-artwork.png](docs/steam-artwork.png)
+  (nur das Motiv, ohne Launcher-Menü) und landen in `userdata/<id>/config/grid/`.
+  Dafür wird `python3-pillow` benötigt (kommt mit `setup`).
+
+Steam muss dafür beendet sein. Eine Beschreibung kann Steam bei Nicht-Steam-Spielen
+nicht anzeigen. Die Bilder stammen aus dem Launcher bzw. von SWG Infinity und
+gehören den jeweiligen Rechteinhabern.
 
 Getestet: Der Start über die Steam-Verknüpfung funktioniert unter Fedora 45
 Workstation (GNOME/Wayland).
