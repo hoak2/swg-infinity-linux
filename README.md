@@ -292,8 +292,7 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
   der Runner unverändert bis auf die Umbenennung in
   `SWG-Proton-11.0-13-patched`.
 - **SWG Infinity** –
-  [swginfinity.com](https://swginfinity.com) ·
-  [github.com/swginfinity](https://github.com/swginfinity)
+  [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – für das Emulator-Projekt und seine Community:
   [swgemu.com](https://www.swgemu.com) ·
   [github.com/swgemu](https://github.com/swgemu)
