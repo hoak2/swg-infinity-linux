@@ -21,6 +21,7 @@ compile(Path("scripts/sync-game.py").read_text(encoding="utf-8"), "sync-game.py"
 compile(Path("scripts/prepare-tls-proxy.py").read_text(encoding="utf-8"), "prepare-tls-proxy.py", "exec")
 compile(Path("scripts/tls-proxy.py").read_text(encoding="utf-8"), "tls-proxy.py", "exec")
 compile(Path("scripts/steam-add.py").read_text(encoding="utf-8"), "steam-add.py", "exec")
+compile(Path("scripts/unregister-lutris.py").read_text(encoding="utf-8"), "unregister-lutris.py", "exec")
 
 with tempfile.TemporaryDirectory() as temporary:
     temporary_path = Path(temporary)

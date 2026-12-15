@@ -83,6 +83,20 @@ läuft weiterhin über Lutris, Steam startet nur das Skript. Eine Sicherung von
 `shortcuts.vdf` wird angelegt. Ein erneuter Aufruf aktualisiert den Eintrag.
 Das Repo darf danach nicht verschoben werden.
 
+### Deinstallation
+
+```bash
+./bin/swg-infinity uninstall                # fragt vorher nach
+./bin/swg-infinity uninstall --yes          # ohne Rückfrage
+./bin/swg-infinity uninstall --keep-prefix  # Prefix inkl. Spiel-Dateien behalten
+./bin/swg-infinity uninstall --keep-cache   # Download-Cache behalten
+```
+
+Entfernt den Lutris-Eintrag, die Steam-Verknüpfung (Steam muss beendet sein),
+Runner, WebView2-Runtime, Status inkl. lokaler TLS-Zertifikate, den Wine-Prefix
+mit den Spiel-Dateien und den Download-Cache. Das Repository, `config/local.env`
+und installierte Fedora-Pakete bleiben erhalten.
+
 Alternativ stehen dieselben Befehle über `make` bereit:
 
 ```bash

@@ -27,6 +27,7 @@ Befehle:
   setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2, Spiel-Dateien und Lutris einrichten
   update     Launcher und Lutris-Konfiguration aktualisieren
   start      SWG Infinity über Lutris starten
+  uninstall  Alles entfernen (Optionen: --yes, --keep-prefix, --keep-cache)
   steam-add  SWG Infinity als Non-Steam-Spiel in Steam eintragen (Steam vorher beenden)
   sync       SWG Live-Dateien über Linux curl synchronisieren
   doctor     Installation und Konfiguration prüfen
@@ -360,6 +361,57 @@ steam_add() {
   log "Fertig. Steam starten: SWG Infinity ist in der Bibliothek (ggf. 'Nicht-Steam' / Alle Spiele)."
 }
 
+uninstall() {
+  local assume_yes=false keep_prefix=false keep_cache=false arg
+  for arg in "$@"; do
+    case "${arg}" in
+      --yes|-y) assume_yes=true ;;
+      --keep-prefix) keep_prefix=true ;;
+      --keep-cache) keep_cache=true ;;
+      *) die "Unbekannte Option: ${arg}" ;;
+    esac
+  done
+
+  log "Folgendes wird entfernt:"
+  log "  - Lutris-Eintrag und Konfiguration (${SWG_LUTRIS_GAME_SLUG})"
+  log "  - Steam-Verknüpfung \"SWG Infinity\""
+  log "  - Runner: ${SWG_RUNNER_DIR}"
+  log "  - WebView2-Runtime: ${SWG_WEBVIEW2_DIR}"
+  log "  - Status und lokale TLS-Zertifikate: ${SWG_STATE_DIR}"
+  [[ "${keep_prefix}" == true ]] \
+    || log "  - Wine-Prefix inkl. Spiel-Dateien: ${SWG_PREFIX}"
+  [[ "${keep_cache}" == true ]] \
+    || log "  - Download-Cache: ${SWG_CACHE_DIR}"
+  log "Dieses Repository und config/local.env bleiben erhalten."
+
+  if [[ "${assume_yes}" != true ]]; then
+    local answer
+    read -r -p "Fortfahren? [j/N] " answer
+    [[ "${answer}" =~ ^[jJyY]$ ]] || { log "Abgebrochen."; return; }
+  fi
+
+  if [[ -x "${SWG_WINESERVER_BIN}" && -d "${SWG_PREFIX}" ]]; then
+    WINEPREFIX="${SWG_PREFIX}" "${SWG_WINESERVER_BIN}" -k 2>/dev/null || true
+  fi
+
+  python3 "${SWG_PROJECT_DIR}/scripts/unregister-lutris.py" \
+    "${SWG_XDG_DATA_HOME}/lutris/pga.db" \
+    "${SWG_XDG_DATA_HOME}/lutris/games" \
+    "${SWG_LUTRIS_GAME_SLUG}"
+
+  if pgrep -x steam >/dev/null; then
+    warn "Steam läuft: Verknüpfung nicht entfernt. Steam beenden und './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache' wiederholen."
+  else
+    python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" \
+      --exe "" --start-dir "" --remove
+  fi
+
+  rm -rf -- "${SWG_RUNNER_DIR}" "${SWG_WEBVIEW2_DIR}" "${SWG_STATE_DIR}"
+  [[ "${keep_prefix}" == true ]] || rm -rf -- "${SWG_PREFIX}"
+  [[ "${keep_cache}" == true ]] || rm -rf -- "${SWG_CACHE_DIR}"
+  log "Deinstallation abgeschlossen. Fedora-Pakete (Lutris usw.) bleiben installiert."
+}
+
 case "${1:-help}" in
   setup)
     setup
@@ -372,6 +424,10 @@ case "${1:-help}" in
     ;;
   start)
     start
+    ;;
+  uninstall)
+    shift
+    uninstall "$@"
     ;;
   steam-add)
     steam_add

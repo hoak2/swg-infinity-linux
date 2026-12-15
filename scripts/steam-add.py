@@ -23,6 +23,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--start-dir", required=True)
     parser.add_argument("--launch-options", default="start")
     parser.add_argument("--icon", default="")
+    parser.add_argument("--remove", action="store_true", help="Verknüpfung entfernen")
     return parser.parse_args()
 
 
@@ -80,8 +81,36 @@ def app_id(exe: str, name: str) -> int:
     return struct.unpack("<i", struct.pack("<I", value))[0]
 
 
+def find_userdirs() -> list[Path]:
+    userdirs: list[Path] = []
+    for root in STEAM_ROOTS:
+        base = root / "userdata"
+        if base.is_dir():
+            userdirs += [p for p in base.iterdir() if p.name.isdigit() and p.name != "0"]
+    seen: set[Path] = set()
+    return [p for p in userdirs if not (p.resolve() in seen or seen.add(p.resolve()))]
+
+
+def remove_shortcut(name: str) -> None:
+    for userdir in find_userdirs():
+        path = userdir / "config" / "shortcuts.vdf"
+        if not path.exists():
+            continue
+        root = load(path)
+        remaining = [v for v in root["shortcuts"].values() if v.get("AppName") != name]
+        if len(remaining) == len(root["shortcuts"]):
+            continue
+        shutil.copy2(path, path.with_name(f"shortcuts.vdf.bak-{int(time.time())}"))
+        root["shortcuts"] = {str(i): v for i, v in enumerate(remaining)}
+        path.write_bytes(write_object(root))
+        print(f"Steam-Verknüpfung entfernt: {path}")
+
+
 def main() -> None:
     args = parse_args()
+    if args.remove:
+        remove_shortcut(args.name)
+        return
     exe = f'"{args.exe}"'
     entry = {
         "appid": app_id(exe, args.name),
@@ -103,13 +132,7 @@ def main() -> None:
         "tags": {},
     }
 
-    userdirs: list[Path] = []
-    for root in STEAM_ROOTS:
-        base = root / "userdata"
-        if base.is_dir():
-            userdirs += [p for p in base.iterdir() if p.name.isdigit() and p.name != "0"]
-    seen: set[Path] = set()
-    userdirs = [p for p in userdirs if not (p.resolve() in seen or seen.add(p.resolve()))]
+    userdirs = find_userdirs()
     if not userdirs:
         sys.exit("Kein Steam-Benutzerverzeichnis gefunden. Steam einmal starten und anmelden.")
 
