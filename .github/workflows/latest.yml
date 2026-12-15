@@ -19,8 +19,6 @@ jobs:
           git tag -f latest "${GITHUB_SHA}"
           git push -f origin refs/tags/latest
           notes="Always the current state of main (${GITHUB_SHA::7}). For stable versions, see the other releases. Runner and WebView2 are available in v1.0.1."
-          if gh release view latest >/dev/null 2>&1; then
-            gh release edit latest --title "latest (current state)" --notes "${notes}" --latest
-          else
-            gh release create latest --title "latest (current state)" --notes "${notes}" --latest --verify-tag
-          fi
+          # Recreate the release so its date matches the current state
+          gh release delete latest --yes >/dev/null 2>&1 || true
+          gh release create latest --title "latest (current state)" --notes "${notes}" --latest --verify-tag
