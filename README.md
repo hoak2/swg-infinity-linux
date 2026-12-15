@@ -295,7 +295,8 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
   [swginfinity.com](https://swginfinity.com) ·
   [github.com/swginfinity](https://github.com/swginfinity) (Icon für die
   Steam-Verknüpfung, Launcher-Motiv im Screenshot und Steam-Artwork).
-- **SWGEmu** – für das Star-Wars-Galaxies-Emulator-Projekt und seine Community:
+- **SWGEmu** – für das Emulator-Projekt und seine Community. SWG Infinity baut auf SWGEmu
+  auf und nutzt dessen Server-Software (Core3) und Engine:
   [swgemu.com](https://www.swgemu.com) ·
   [github.com/swgemu](https://github.com/swgemu).
 - Star Wars Galaxies ist eine Marke der jeweiligen Rechteinhaber. Dieses Projekt ist
