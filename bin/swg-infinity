@@ -87,17 +87,13 @@ install_proton() {
   local extraction="${TMP_DIR}/proton"
 
   log "Lade ${SWG_WINE_VERSION} herunter ..."
-  download_release_parts "${SWG_PROTON_RELEASE_BASE}" "runner" "${archive}"
+  download_file "${SWG_PROTON_URL}" "${archive}"
   printf '%s  %s\n' "${SWG_PROTON_ARCHIVE_SHA256}" "${archive}" | sha256sum --check -
 
   mkdir -p "${extraction}" "${SWG_RUNNER_DIR}"
   tar -xJf "${archive}" -C "${extraction}" --strip-components=1
   rm -rf -- "${SWG_RUNNER_DIR}"
   mv "${extraction}" "${SWG_RUNNER_DIR}"
-  sed -i \
-    -e 's/SWG-Proton-1-test1/SWG-Proton-11.0-13-patched/g' \
-    "${SWG_RUNNER_DIR}/compatibilitytool.vdf" \
-    "${SWG_RUNNER_DIR}/version"
 
   [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
     || die "${SWG_WINE_VERSION} wurde nicht vollständig installiert."

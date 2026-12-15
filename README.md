@@ -192,6 +192,18 @@ Für eine vollständige Aktualisierung aller Komponenten bleibt
 `./bin/swg-infinity update` der vorgesehene Prozess. Reine Spiel-Updates
 lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
 
+## Danksagung
+
+- **[Einharr](https://github.com/Einharr)** – für den gepatchten Proton-Runner
+  und die feste WebView2-Runtime aus
+  [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
+  (MIT-Lizenz). Ohne diese Arbeit würde der Launcher nur einen weißen
+  Bildschirm zeigen. Der Runner wird hier unverändert bis auf die Umbenennung
+  in `SWG-Proton-11.0-13-patched` weiterverteilt.
+- Die Community-Anleitung im SWG-Infinity-Discord für die Ausgangskonfiguration
+  (GE-Proton, deaktiviertes Fsync, WebView2).
+- Valve (Proton), GloriousEggroll, Lutris und das Wine-Projekt.
+
 ## Entstehung
 
 Dieses Projekt wurde mit Hilfe von GitHub Copilot erstellt. Es ist ein inoffizielles
