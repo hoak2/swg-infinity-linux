@@ -77,33 +77,9 @@ install_packages() {
   run_as_root dnf -y install "${packages[@]}"
 }
 
-steam_root() {
-  local root
-  for root in "${HOME}/.steam/root" "${SWG_XDG_DATA_HOME}/Steam"; do
-    [[ -d "${root}" ]] && { readlink -f "${root}"; return; }
-  done
-  return 1
-}
-
-# Offer the runner to Steam as a compatibility tool (symlink, no extra disk space)
-link_runner_into_steam() {
-  local root tools link
-  root="$(steam_root)" || return 0
-  tools="${root}/compatibilitytools.d"
-  link="${tools}/${SWG_WINE_VERSION}"
-  if [[ -e "${link}" && ! -L "${link}" ]]; then
-    warn "${link} already exists and is not a link; leaving it unchanged."
-    return 0
-  fi
-  mkdir -p "${tools}"
-  ln -sfn "${SWG_RUNNER_DIR}" "${link}"
-  log "Runner is available to Steam as compatibility tool ${SWG_WINE_VERSION} (restart Steam to see it)."
-}
-
 install_proton() {
   if [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]; then
     log "${SWG_WINE_VERSION} is already installed."
-    link_runner_into_steam
     return
   fi
 
@@ -126,7 +102,6 @@ install_proton() {
   [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
     || die "${SWG_WINE_VERSION} was not fully installed."
   log "${SWG_WINE_VERSION} is installed."
-  link_runner_into_steam
 }
 
 initialize_prefix() {
@@ -490,7 +465,7 @@ uninstall() {
 
   log "The following will be removed:"
   log "  - Lutris entry and configuration (${SWG_LUTRIS_GAME_SLUG})"
-  log "  - Steam shortcut \"SWG Infinity\" and the runner link in Steam (Steam is closed and restarted)"
+  log "  - Steam shortcut \"SWG Infinity\" (Steam is closed and restarted)"
   log "  - Runner: ${SWG_RUNNER_DIR}"
   log "  - WebView2-Runtime: ${SWG_WEBVIEW2_DIR}"
   log "  - State and local TLS certificates: ${SWG_STATE_DIR}"
@@ -521,11 +496,6 @@ uninstall() {
     restart_steam
   else
     warn "Steam could not be closed: shortcut not removed. Exit Steam and repeat './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache'."
-  fi
-
-  local steam_dir
-  if steam_dir="$(steam_root)" && [[ -L "${steam_dir}/compatibilitytools.d/${SWG_WINE_VERSION}" ]]; then
-    rm -f -- "${steam_dir}/compatibilitytools.d/${SWG_WINE_VERSION}"
   fi
 
   rm -rf -- "${SWG_RUNNER_DIR}" "${SWG_WEBVIEW2_DIR}" "${SWG_STATE_DIR}"

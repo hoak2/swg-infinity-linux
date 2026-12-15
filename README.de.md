@@ -148,11 +148,6 @@ Runner, WebView2-Runtime, Status inkl. lokaler TLS-Zertifikate, den Wine-Prefix
 mit den Spiel-Dateien und den Download-Cache. Das Repository, `config/local.env`
 und installierte Fedora-Pakete bleiben erhalten.
 
-`setup` verknüpft den Runner außerdem in Steams `compatibilitytools.d` (ein
-Symlink, kein zusätzlicher Speicherplatz), sodass Steam
-`SWG-Proton-11.0-13-patched` als Kompatibilitätstool anbietet. `uninstall`
-entfernt die Verknüpfung wieder.
-
 Alternativ stehen dieselben Befehle über `make` bereit:
 
 ```bash

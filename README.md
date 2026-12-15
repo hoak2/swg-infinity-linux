@@ -154,10 +154,6 @@ WebView2 runtime, state incl. local TLS certificates, the Wine prefix with the
 game files and the download cache. The repository, `config/local.env` and
 installed Fedora packages are kept.
 
-`setup` also links the runner into Steam's `compatibilitytools.d` (a symlink,
-no extra disk space), so Steam offers `SWG-Proton-11.0-13-patched` as a
-compatibility tool. `uninstall` removes the link again.
-
 The same commands are also available through `make`:
 
 ```bash
