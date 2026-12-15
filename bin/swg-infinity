@@ -1,0 +1,306 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../scripts/lib/common.sh
+source "${SCRIPT_DIR}/../scripts/lib/common.sh"
+
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/swg-infinity.XXXXXX")"
+readonly TMP_DIR
+
+cleanup() {
+  rm -rf -- "${TMP_DIR}"
+}
+trap cleanup EXIT
+
+usage() {
+  cat <<'EOF'
+Verwendung: ./bin/swg-infinity <Befehl>
+
+Befehle:
+  setup      Fedora-Pakete, GE-Proton, Prefix, Launcher, WebView2 und Lutris einrichten
+  update     Launcher und Lutris-Konfiguration aktualisieren
+  start      SWG Infinity über Lutris starten
+  doctor     Installation und Konfiguration prüfen
+  check      Nur Voraussetzungen prüfen, ohne Änderungen
+  help       Diese Hilfe anzeigen
+
+Umgebungsvariablen können in config/local.env überschrieben werden.
+EOF
+}
+
+check_fedora() {
+  [[ -r /etc/os-release ]] || die "/etc/os-release ist nicht lesbar."
+  # shellcheck disable=SC1091
+  source /etc/os-release
+  [[ "${ID:-}" == "fedora" ]] || die "Dieses Setup ist für Fedora."
+  if [[ "${VERSION_ID:-}" != "45" ]]; then
+    warn "Getestet ist Fedora 45; erkannt wurde Fedora ${VERSION_ID:-unbekannt}."
+  fi
+}
+
+install_packages() {
+  check_fedora
+  require_command dnf
+
+  local packages=(
+    lutris
+    winetricks
+    curl
+    jq
+    python3
+    coreutils
+    file
+    tar
+    xz
+    7zip
+    cabextract
+    unzip
+    mesa-dri-drivers
+    mesa-vulkan-drivers
+    vulkan-loader
+    kdialog
+  )
+
+  log "Installiere Fedora-Pakete ..."
+  run_as_root dnf -y install "${packages[@]}"
+}
+
+install_proton() {
+  if [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]; then
+    log "GE-Proton ${SWG_WINE_VERSION} ist bereits installiert."
+    return
+  fi
+
+  require_command curl
+  require_command tar
+  require_command sha512sum
+
+  local archive="${SWG_CACHE_DIR}/${SWG_WINE_VERSION}.tar.gz"
+  local checksum="${SWG_CACHE_DIR}/${SWG_WINE_VERSION}.sha512sum"
+  local extraction="${TMP_DIR}/proton"
+
+  log "Lade GE-Proton ${SWG_WINE_VERSION} herunter ..."
+  download_file "${SWG_PROTON_ARCHIVE_URL}" "${archive}"
+  download_file "${SWG_PROTON_CHECKSUM_URL}" "${checksum}"
+
+  local expected
+  expected="$(awk 'NF { print $1; exit }' "${checksum}")"
+  [[ "${expected}" =~ ^[[:xdigit:]]{128}$ ]] || die "Ungültige SHA-512-Prüfsumme."
+  printf '%s  %s\n' "${expected}" "${archive}" | sha512sum --check -
+
+  mkdir -p "${extraction}" "${SWG_RUNNER_DIR}"
+  tar -xzf "${archive}" -C "${extraction}" --strip-components=1
+  rm -rf -- "${SWG_RUNNER_DIR}"
+  mv "${extraction}" "${SWG_RUNNER_DIR}"
+
+  [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
+    || die "GE-Proton wurde nicht vollständig installiert."
+  log "GE-Proton ${SWG_WINE_VERSION} ist installiert."
+}
+
+initialize_prefix() {
+  if [[ -f "${SWG_PREFIX}/system.reg" ]]; then
+    log "Wine-Prefix ist bereits vorhanden."
+    return
+  fi
+
+  log "Erzeuge 64-Bit-Wine-Prefix ..."
+  wine_environment
+  "${SWG_WINE_BIN}" cmd /c exit
+  "${SWG_WINESERVER_BIN}" -w
+  [[ -f "${SWG_PREFIX}/system.reg" ]] || die "Wine-Prefix konnte nicht erzeugt werden."
+}
+
+download_launcher() {
+  require_command curl
+  require_command file
+
+  download_file "${SWG_LAUNCHER_URL}" "${SWG_LAUNCHER_CACHE}"
+  file "${SWG_LAUNCHER_CACHE}" | grep -q 'PE32 executable' \
+    || die "Der Launcher-Download ist keine Windows-PE-Datei."
+}
+
+install_launcher() {
+  local downloaded_hash
+  local installed_hash=""
+
+  downloaded_hash="$(sha256sum "${SWG_LAUNCHER_CACHE}" | awk '{ print $1 }')"
+  [[ -f "${SWG_LAUNCHER_HASH}" ]] && installed_hash="$(cat "${SWG_LAUNCHER_HASH}")"
+
+  if [[ -x "${SWG_LAUNCHER_EXE}" && "${installed_hash}" == "${downloaded_hash}" ]]; then
+    log "Der Launcher ist bereits aktuell."
+    return
+  fi
+
+  require_command 7z
+
+  log "Extrahiere den Infinity Launcher ..."
+  local target="${SWG_PREFIX}/drive_c/SWGInfinity"
+  local extraction="${TMP_DIR}/launcher"
+  mkdir -p "${extraction}" "${target}/anticheat"
+  7z x "${SWG_LAUNCHER_CACHE}" "-o${extraction}" -y \
+    "infinity-launcher.exe" "anticheat/*" >/dev/null
+  install -m 0755 "${extraction}/infinity-launcher.exe" "${target}/infinity-launcher.exe"
+  install -m 0755 "${extraction}/anticheat/"* "${target}/anticheat/"
+
+  [[ -x "${SWG_LAUNCHER_EXE}" ]] \
+    || die "Der Launcher wurde nicht unter ${SWG_LAUNCHER_EXE} extrahiert."
+  printf '%s\n' "${downloaded_hash}" > "${SWG_LAUNCHER_HASH}"
+}
+
+install_webview2() {
+  if [[ -f "${SWG_WEBVIEW2_MARKER}" ]]; then
+    log "WebView2 ist als installiert markiert."
+    return
+  fi
+
+  require_command winetricks
+  require_command curl
+
+  log "Lade den Evergreen Bootstrapper für WebView2 herunter ..."
+  download_file "${SWG_WEBVIEW2_URL}" "${SWG_WEBVIEW2_CACHE}"
+
+  log "Installiere WebView2 über Winetricks ..."
+  wine_environment
+  mkdir -p "${TMP_DIR}/bin"
+  ln -s "${SWG_PROJECT_DIR}/scripts/winetricks-kdialog" "${TMP_DIR}/bin/kdialog"
+  export PATH="${TMP_DIR}/bin:${PATH}"
+  export WINETRICKS_STATS_REPORT=0
+  export SWG_WEBVIEW2_FILE="${SWG_WEBVIEW2_CACHE}"
+  winetricks --gui=kdialog wine_misc_exe
+  "${SWG_WINESERVER_BIN}" -w
+  touch "${SWG_WEBVIEW2_MARKER}"
+}
+
+configure_lutris() {
+  require_command lutris
+  require_command python3
+
+  local database="${SWG_XDG_DATA_HOME}/lutris/pga.db"
+
+  lutris --list-games --json >/dev/null 2>&1
+  python3 "${SWG_PROJECT_DIR}/scripts/register-lutris.py" \
+    "${database}" \
+    "${SWG_LUTRIS_CONFIG}" \
+    "${SWG_XDG_DATA_HOME}/lutris/games" \
+    "${SWG_LUTRIS_GAME_SLUG}" \
+    "${SWG_PREFIX}"
+
+  lutris --list-games --json 2>/dev/null \
+    | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \
+    || die "SWG Infinity wurde nicht in Lutris registriert."
+}
+
+setup() {
+  ensure_dirs
+  install_packages
+  install_proton
+  initialize_prefix
+  download_launcher
+  install_launcher
+  install_webview2
+  configure_lutris
+  doctor
+}
+
+update() {
+  ensure_dirs
+  install_proton
+  initialize_prefix
+  download_launcher
+  install_launcher
+  configure_lutris
+  log "Update abgeschlossen."
+}
+
+start() {
+  require_command lutris
+  configure_lutris
+  log "Starte SWG Infinity über Lutris ..."
+  lutris "lutris:rungame/${SWG_LUTRIS_GAME_SLUG}"
+}
+
+doctor() {
+  local failures=0
+  local status
+
+  status=ok
+  for command in curl file jq lutris winetricks 7z sha512sum; do
+    if ! command -v "${command}" >/dev/null 2>&1; then
+      warn "Programm fehlt: ${command}"
+      failures=$((failures + 1))
+    fi
+  done
+
+  [[ -x "${SWG_WINE_BIN}" ]] || {
+    warn "GE-Proton fehlt: ${SWG_WINE_BIN}"
+    failures=$((failures + 1))
+  }
+  [[ -f "${SWG_PREFIX}/system.reg" ]] || {
+    warn "Wine-Prefix fehlt: ${SWG_PREFIX}"
+    failures=$((failures + 1))
+  }
+  [[ -x "${SWG_LAUNCHER_EXE}" ]] || {
+    warn "Launcher fehlt: ${SWG_LAUNCHER_EXE}"
+    failures=$((failures + 1))
+  }
+  [[ -f "${SWG_WEBVIEW2_MARKER}" ]] || {
+    warn "WebView2-Marker fehlt: ${SWG_WEBVIEW2_MARKER}"
+    failures=$((failures + 1))
+  }
+
+  if command -v lutris >/dev/null 2>&1; then
+    if ! lutris --list-games --json 2>/dev/null \
+      | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null; then
+      warn "SWG Infinity ist nicht in Lutris registriert."
+      failures=$((failures + 1))
+    fi
+  fi
+
+  if [[ "${failures}" -ne 0 ]]; then
+    status=failed
+  fi
+
+  log "Diagnose: ${status} (${failures} Fehler)"
+  [[ "${failures}" -eq 0 ]]
+}
+
+check_prerequisites() {
+  check_fedora
+  local missing=0
+  for command in curl dnf file jq lutris winetricks 7z sha512sum; do
+    if ! command -v "${command}" >/dev/null 2>&1; then
+      warn "Programm fehlt: ${command}"
+      missing=$((missing + 1))
+    fi
+  done
+  [[ "${missing}" -eq 0 ]] || die "${missing} Voraussetzungen fehlen."
+  log "Voraussetzungen sind erfüllt."
+}
+
+case "${1:-help}" in
+  setup)
+    setup
+    ;;
+  update)
+    update
+    ;;
+  start)
+    start
+    ;;
+  doctor)
+    doctor
+    ;;
+  check)
+    check_prerequisites
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

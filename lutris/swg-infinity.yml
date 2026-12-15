@@ -1,0 +1,38 @@
+game:
+  arch: win64
+  exe: $GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe
+  prefix: $GAMEDIR
+  working_dir: $GAMEDIR/drive_c/SWGInfinity
+game_slug: swg-infinity
+name: SWG Infinity
+runner: wine
+script:
+  game:
+    arch: win64
+    exe: $GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe
+    prefix: $GAMEDIR
+    working_dir: $GAMEDIR/drive_c/SWGInfinity
+  installer:
+  - execute:
+      disable_runtime: true
+      file: /usr/bin/true
+  system:
+    env:
+      PROTON_NO_FSYNC: '1'
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --disable-gpu --disable-gpu-compositing --disable-features=Vulkan
+      WINEFSYNC: '0'
+  wine:
+    MouseWarpOverride: disable
+    fsync: false
+    version: GE-Proton10-34
+slug: swg-infinity-lutris
+system:
+  env:
+    PROTON_NO_FSYNC: '1'
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --disable-gpu --disable-gpu-compositing --disable-features=Vulkan
+    WINEFSYNC: '0'
+version: 0.2.6
+wine:
+  MouseWarpOverride: disable
+  fsync: false
+  version: GE-Proton10-34
