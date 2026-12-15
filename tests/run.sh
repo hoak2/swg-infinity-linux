@@ -9,9 +9,63 @@ for script in bin/swg-infinity scripts/lib/common.sh scripts/winetricks-kdialog 
   bash -n "${script}"
 done
 python3 - <<'PY'
+import sqlite3
+import subprocess
+import tempfile
 from pathlib import Path
 
+import yaml
+
 compile(Path("scripts/register-lutris.py").read_text(encoding="utf-8"), "register-lutris.py", "exec")
+
+with tempfile.TemporaryDirectory() as temporary:
+    temporary_path = Path(temporary)
+    database = temporary_path / "pga.db"
+    connection = sqlite3.connect(database)
+    connection.execute(
+        """
+        CREATE TABLE games (
+            id INTEGER PRIMARY KEY,
+            name TEXT,
+            sortname TEXT,
+            slug TEXT,
+            installer_slug TEXT,
+            platform TEXT,
+            runner TEXT,
+            executable TEXT,
+            directory TEXT,
+            updated DATETIME,
+            installed INTEGER,
+            installed_at INTEGER,
+            configpath TEXT
+        )
+        """
+    )
+    connection.commit()
+    connection.close()
+
+    prefix = temporary_path / "prefix"
+    subprocess.run(
+        [
+            "python3",
+            "scripts/register-lutris.py",
+            str(database),
+            "lutris/swg-infinity.yml",
+            str(temporary_path / "games"),
+            "swg-infinity",
+            str(prefix),
+        ],
+        check=True,
+    )
+
+    config_path = sqlite3.connect(database).execute(
+        "SELECT configpath FROM games WHERE slug = 'swg-infinity'"
+    ).fetchone()[0]
+    config = yaml.safe_load(
+        (temporary_path / "games" / f"{config_path}.yml").read_text(encoding="utf-8")
+    )
+    assert config["game"]["prefix"] == str(prefix)
+    assert config["game"]["exe"] == str(prefix / "drive_c/SWGInfinity/infinity-launcher.exe")
 PY
 
 python3 - "${ROOT}" <<'PY'
@@ -23,7 +77,9 @@ import yaml
 root = pathlib.Path(sys.argv[1])
 config = yaml.safe_load((root / "lutris/swg-infinity.yml").read_text(encoding="utf-8"))
 
-assert config["game_slug"] == "swg-infinity"
+assert config["runner"] == "wine"
+assert config["game"]["prefix"] == "$GAMEDIR"
+assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 assert config["wine"]["version"] == "GE-Proton10-34"
 assert config["wine"]["fsync"] is False
 assert config["wine"]["MouseWarpOverride"] == "disable"

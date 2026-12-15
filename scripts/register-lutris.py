@@ -82,7 +82,11 @@ def main() -> None:
         connection.close()
 
     args.config_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(args.source_config, args.config_dir / f"{config_path}.yml")
+    config = args.source_config.read_text(encoding="utf-8").replace(
+        "$GAMEDIR",
+        str(args.prefix),
+    )
+    (args.config_dir / f"{config_path}.yml").write_text(config, encoding="utf-8")
 
 
 if __name__ == "__main__":
