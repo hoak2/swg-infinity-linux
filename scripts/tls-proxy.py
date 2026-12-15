@@ -32,6 +32,9 @@ def direct_environment() -> dict[str, str]:
         "all_proxy",
         "http_proxy",
         "https_proxy",
+        "CURL_CA_BUNDLE",
+        "SSL_CERT_FILE",
+        "REQUESTS_CA_BUNDLE",
     ):
         environment.pop(name, None)
     return environment
