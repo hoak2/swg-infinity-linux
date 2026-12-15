@@ -27,6 +27,7 @@ Befehle:
   setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2, Spiel-Dateien und Lutris einrichten
   update     Launcher und Lutris-Konfiguration aktualisieren
   start      SWG Infinity über Lutris starten
+  self-update Dieses Tool per git pull aktualisieren
   uninstall  Alles entfernen (Optionen: --yes, --keep-prefix, --keep-cache)
   steam-add  SWG Infinity als Non-Steam-Spiel in Steam eintragen (Steam vorher beenden)
   sync       SWG Live-Dateien über Linux curl synchronisieren
@@ -412,6 +413,33 @@ uninstall() {
   log "Deinstallation abgeschlossen. Fedora-Pakete (Lutris usw.) bleiben installiert."
 }
 
+self_update() {
+  require_command git
+  [[ -d "${SWG_PROJECT_DIR}/.git" ]] \
+    || die "Kein Git-Repository. Bitte per 'git clone' installieren."
+  cd "${SWG_PROJECT_DIR}"
+
+  if ! git diff --quiet || ! git diff --cached --quiet; then
+    die "Lokale Änderungen vorhanden. Bitte erst committen oder verwerfen (git status)."
+  fi
+
+  local before after
+  before="$(git rev-parse HEAD)"
+  log "Suche Updates ..."
+  git pull --ff-only --quiet || die "git pull fehlgeschlagen."
+  after="$(git rev-parse HEAD)"
+
+  if [[ "${before}" == "${after}" ]]; then
+    log "Bereits aktuell ($(git rev-parse --short HEAD))."
+  else
+    log "Aktualisiert auf $(git rev-parse --short HEAD). Änderungen:"
+    git --no-pager log --oneline "${before}..${after}"
+    log "Danach ggf. './bin/swg-infinity update' ausführen, um Runner/Launcher/Konfiguration anzugleichen."
+  fi
+  # Das Skript hat sich ggf. geändert; nicht weiterlesen.
+  exit 0
+}
+
 case "${1:-help}" in
   setup)
     setup
@@ -424,6 +452,9 @@ case "${1:-help}" in
     ;;
   start)
     start
+    ;;
+  self-update)
+    self_update
     ;;
   uninstall)
     shift

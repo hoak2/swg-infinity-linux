@@ -72,6 +72,7 @@ Die Dateien liegen standardmäßig hier:
 ./bin/swg-infinity start     # Proxy starten und Launcher über Lutris öffnen
 ./bin/swg-infinity update    # Runner, Launcher, WebView2 und Spiel-Dateien aktualisieren
 ./bin/swg-infinity sync      # Spiel-Dateien per curl prüfen/nachladen (Fallback)
+./bin/swg-infinity self-update  # dieses Tool per git pull aktualisieren
 ./bin/swg-infinity doctor    # Installation prüfen
 ./bin/swg-infinity check     # nur Voraussetzungen prüfen
 ```
