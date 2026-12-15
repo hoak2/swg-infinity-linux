@@ -294,10 +294,7 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
 - **SWG Infinity** –
   [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – für das Emulator-Projekt und seine Community:
-  [swgemu.com](https://www.swgemu.com) ·
-  [github.com/swgemu](https://github.com/swgemu)
-- Star Wars Galaxies ist eine Marke der jeweiligen Rechteinhaber. Dieses Projekt ist
-  inoffiziell und steht in keiner Verbindung zu den genannten Parteien.
+  [swgemu.com](https://www.swgemu.com)
 - Die Community-Anleitung im SWG-Infinity-Discord für die Ausgangskonfiguration
   (GE-Proton, deaktiviertes Fsync, WebView2).
 - Valve (Proton), GloriousEggroll, Lutris und das Wine-Projekt.
