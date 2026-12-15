@@ -222,10 +222,6 @@ lutris -d
 Logs des Launchers und von Lutris liegen in den jeweiligen Programmdaten.
 Der Setup-Status liegt unter `~/.local/state/swg-infinity-linux`.
 
-Wenn der Launcher beim Start gelegentlich abstürzt, starte ihn über Lutris
-einmalig erneut. Die Konfiguration entspricht der Community-Anleitung; ein
-zweiter Start ist weiterhin der bekannte Workaround.
-
 ## Netzwerk-Fix
 
 **Problem:** Der Infinity Launcher lädt über eine Windows-/reqwest-HTTPS-Schicht.
