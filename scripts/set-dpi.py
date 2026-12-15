@@ -42,7 +42,7 @@ def main() -> None:
     for path, pattern in targets:
         if path.is_file():
             set_log_pixels(path, pattern, value)
-    print(f"Wine-DPI auf {value} gesetzt (Skalierung {scale}).")
+    print(f"Wine DPI set to {value} (scale {scale}).")
 
 
 if __name__ == "__main__":

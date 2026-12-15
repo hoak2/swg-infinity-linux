@@ -36,12 +36,12 @@ log() {
 STEP_TOTAL=0
 STEP_CURRENT=0
 
-# Führt eine Funktion als nummerierten Schritt aus: run_step "Titel" funktion
+# Run a function as a numbered step: run_step "Title" function
 run_step() {
   local title="$1"
   shift
   STEP_CURRENT=$((STEP_CURRENT + 1))
-  log "[Schritt ${STEP_CURRENT}/${STEP_TOTAL}] ${title}"
+  log "[Step ${STEP_CURRENT}/${STEP_TOTAL}] ${title}"
   "$@"
 }
 
@@ -55,7 +55,7 @@ die() {
 }
 
 require_command() {
-  command -v "$1" >/dev/null 2>&1 || die "Benötigtes Programm fehlt: $1"
+  command -v "$1" >/dev/null 2>&1 || die "Required program is missing: $1"
 }
 
 run_as_root() {
@@ -64,7 +64,7 @@ run_as_root() {
   elif command -v pkexec >/dev/null 2>&1; then
     pkexec "$@"
   else
-    die "pkexec wird für die Paketinstallation benötigt."
+    die "pkexec is required to install packages."
   fi
 }
 

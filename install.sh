@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
-# Einzeiler-Installation für SWG Infinity unter Fedora:
+# One-line installation for SWG Infinity on Fedora:
 #   curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
-# Klont (oder aktualisiert) das Repository und führt "bin/swg-infinity setup" aus.
+# Clone (or update) the repository and run "bin/swg-infinity setup".
 set -euo pipefail
 
 REPO_URL="${SWG_REPO_URL:-https://github.com/hoak2/swg-infinity-linux.git}"
 TARGET_DIR="${SWG_INSTALL_DIR:-${HOME}/swg-infinity-linux}"
 
 log() { printf '[swg-infinity-install] %s\n' "$*"; }
-die() { printf '[swg-infinity-install] FEHLER: %s\n' "$*" >&2; exit 1; }
+die() { printf '[swg-infinity-install] ERROR: %s\n' "$*" >&2; exit 1; }
 
-[[ "${EUID}" -ne 0 ]] || die "Bitte nicht als root ausführen."
-[[ -r /etc/fedora-release ]] || die "Dieses Skript ist für Fedora gedacht."
-command -v curl >/dev/null 2>&1 || die "curl fehlt."
+[[ "${EUID}" -ne 0 ]] || die "Please do not run as root."
+[[ -r /etc/fedora-release ]] || die "This script is intended for Fedora."
+command -v curl >/dev/null 2>&1 || die "curl is missing."
 
 if ! command -v git >/dev/null 2>&1; then
-  command -v pkexec >/dev/null 2>&1 || die "git fehlt und pkexec zum Nachinstallieren ebenfalls."
-  log "Installiere git ..."
+  command -v pkexec >/dev/null 2>&1 || die "git is missing, and so is pkexec to install it."
+  log "Installing git ..."
   pkexec dnf -y install git
 fi
 
 if [[ -d "${TARGET_DIR}/.git" ]]; then
-  log "Aktualisiere ${TARGET_DIR} ..."
+  log "Updating ${TARGET_DIR} ..."
   git -C "${TARGET_DIR}" pull --ff-only
 elif [[ -e "${TARGET_DIR}" ]]; then
-  die "${TARGET_DIR} existiert bereits und ist kein Git-Repository."
+  die "${TARGET_DIR} already exists and is not a Git repository."
 else
-  log "Klone nach ${TARGET_DIR} ..."
+  log "Cloning into ${TARGET_DIR} ..."
   git clone "${REPO_URL}" "${TARGET_DIR}"
 fi
 

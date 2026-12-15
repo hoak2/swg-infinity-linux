@@ -125,10 +125,15 @@ assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.
 PY
 
 python3 - <<'PY'
+import contextlib
+import importlib.util
+import io
 import json
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary)
@@ -149,7 +154,7 @@ with tempfile.TemporaryDirectory() as temporary:
     }
     (cache / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     (target / "test.txt").write_bytes(b"test")
-    subprocess.run(
+    result = subprocess.run(
         [
             "python3",
             "scripts/sync-game.py",
@@ -160,8 +165,11 @@ with tempfile.TemporaryDirectory() as temporary:
             str(cache),
         ],
         check=True,
-        stdout=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
     )
+    assert "Already up to date: test.txt" in result.stdout
+    assert "SWG Live fully verified: 1 file." in result.stdout
     (target / "test.txt").write_bytes(b"bad!")
     result = subprocess.run(
         [
@@ -173,16 +181,53 @@ with tempfile.TemporaryDirectory() as temporary:
             str(target),
             str(cache),
         ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
     )
     assert result.returncode != 0
+    assert "SWG Live is out of date: test.txt" in result.stderr
+
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("sync_game", "scripts/sync-game.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    def fake_download(url, destination):
+        if destination.name != "manifest.json":
+            destination.write_bytes(b"test")
+
+    output = io.StringIO()
+    with patch.object(module, "download", fake_download), patch.object(
+        sys, "argv", ["sync-game.py", str(target), str(cache)]
+    ), contextlib.redirect_stdout(output):
+        module.main()
+    assert "verified – Total 100 % (0.0 MB of 0.0 MB)" in output.getvalue()
+    assert "SWG Live fully synchronized: 1 file." in output.getvalue()
+PY
+
+python3 - <<'PY'
+import os
+import pty
+import subprocess
+
+for answer, expected in (("y", 0), ("yes", 0), ("j", 0), ("ja", 0), ("n", 1)):
+    master, slave = pty.openpty()
+    env = os.environ.copy()
+    env.update(DISPLAY="", WAYLAND_DISPLAY="")
+    process = subprocess.Popen(
+        ["bash", "-c", "source bin/swg-infinity help >/dev/null; ask_yes_no Continue?"],
+        stdin=slave, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+    )
+    os.close(slave)
+    os.write(master, (answer + "\n").encode())
+    assert process.wait(timeout=10) == expected, answer
+    os.close(master)
 PY
 
 if grep -RIn '/home/ano/' . --exclude-dir=.git --exclude='*.log' --exclude='run.sh'; then
-  echo "Hardcodierter Benutzerpfad gefunden." >&2
+  echo "Hardcoded user path found." >&2
   exit 1
 fi
 
 ./bin/swg-infinity --help >/dev/null
-echo "Alle Tests bestanden."
+echo "All tests passed."

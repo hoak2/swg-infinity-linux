@@ -21,32 +21,32 @@ trap cleanup EXIT
 
 usage() {
   cat <<'EOF'
-Verwendung: ./bin/swg-infinity <Befehl>
+Usage: ./bin/swg-infinity <command>
 
-Befehle:
-  setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2, Spiel-Dateien und Lutris einrichten
-  update     Launcher und Lutris-Konfiguration aktualisieren
-  start      SWG Infinity über Lutris starten
-  scale      Darstellungsgröße des Launchers anzeigen/ändern (z. B. scale 1.5, scale reset)
-  self-update Dieses Tool per git pull aktualisieren
-  uninstall  Alles entfernen (Optionen: --yes, --keep-prefix, --keep-cache)
-  steam-add  SWG Infinity als Non-Steam-Spiel in Steam eintragen (Steam vorher beenden)
-  sync       SWG Live-Dateien über Linux curl synchronisieren
-  doctor     Installation und Konfiguration prüfen
-  check      Nur Voraussetzungen prüfen, ohne Änderungen
-  help       Diese Hilfe anzeigen
+Commands:
+  setup      Set up Fedora packages, SWG-Proton, prefix, launcher, WebView2, game files, and Lutris
+  update     Update the launcher and Lutris configuration
+  start      Start SWG Infinity through Lutris
+  scale      Show or change launcher scaling (e.g. scale 1.5, scale reset)
+  self-update Update this tool using git pull
+  uninstall  Remove everything (options: --yes, --keep-prefix, --keep-cache)
+  steam-add  Add SWG Infinity to Steam as a non-Steam game (exit Steam first)
+  sync       Synchronize SWG Live files using Linux curl
+  doctor     Check installation and configuration
+  check      Only check prerequisites, without making changes
+  help       Show this help
 
-Umgebungsvariablen können in config/local.env überschrieben werden.
+Environment variables can be overridden in config/local.env.
 EOF
 }
 
 check_fedora() {
-  [[ -r /etc/os-release ]] || die "/etc/os-release ist nicht lesbar."
+  [[ -r /etc/os-release ]] || die "/etc/os-release is not readable."
   # shellcheck disable=SC1091
   source /etc/os-release
-  [[ "${ID:-}" == "fedora" ]] || die "Dieses Setup ist für Fedora."
+  [[ "${ID:-}" == "fedora" ]] || die "This setup is for Fedora."
   if [[ "${VERSION_ID:-}" != "45" ]]; then
-    warn "Getestet ist Fedora 45; erkannt wurde Fedora ${VERSION_ID:-unbekannt}."
+    warn "Tested on Fedora 45; detected Fedora ${VERSION_ID:-unknown}."
   fi
 }
 
@@ -73,13 +73,13 @@ install_packages() {
     vulkan-loader
   )
 
-  log "Installiere Fedora-Pakete ..."
+  log "Installing Fedora packages ..."
   run_as_root dnf -y install "${packages[@]}"
 }
 
 install_proton() {
   if [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]; then
-    log "${SWG_WINE_VERSION} ist bereits installiert."
+    log "${SWG_WINE_VERSION} is already installed."
     return
   fi
 
@@ -90,7 +90,7 @@ install_proton() {
   local archive="${SWG_PROTON_CACHE}"
   local extraction="${TMP_DIR}/proton"
 
-  log "Lade ${SWG_WINE_VERSION} herunter ..."
+  log "Downloading ${SWG_WINE_VERSION} ..."
   download_file "${SWG_PROTON_URL}" "${archive}"
   printf '%s  %s\n' "${SWG_PROTON_ARCHIVE_SHA256}" "${archive}" | sha256sum --check -
 
@@ -100,21 +100,21 @@ install_proton() {
   mv "${extraction}" "${SWG_RUNNER_DIR}"
 
   [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
-    || die "${SWG_WINE_VERSION} wurde nicht vollständig installiert."
-  log "${SWG_WINE_VERSION} ist installiert."
+    || die "${SWG_WINE_VERSION} was not fully installed."
+  log "${SWG_WINE_VERSION} is installed."
 }
 
 initialize_prefix() {
   if [[ -f "${SWG_PREFIX}/system.reg" ]]; then
-    log "Wine-Prefix ist bereits vorhanden."
+    log "Wine prefix already exists."
     return
   fi
 
-  log "Erzeuge 64-Bit-Wine-Prefix ..."
+  log "Creating 64-bit Wine prefix ..."
   wine_environment
   "${SWG_WINE_BIN}" cmd /c exit
   "${SWG_WINESERVER_BIN}" -w
-  [[ -f "${SWG_PREFIX}/system.reg" ]] || die "Wine-Prefix konnte nicht erzeugt werden."
+  [[ -f "${SWG_PREFIX}/system.reg" ]] || die "Could not create Wine prefix."
 }
 
 download_launcher() {
@@ -123,7 +123,7 @@ download_launcher() {
 
   download_file "${SWG_LAUNCHER_URL}" "${SWG_LAUNCHER_CACHE}"
   file "${SWG_LAUNCHER_CACHE}" | grep -q 'PE32 executable' \
-    || die "Der Launcher-Download ist keine Windows-PE-Datei."
+    || die "The downloaded launcher is not a Windows PE file."
 }
 
 install_launcher() {
@@ -134,13 +134,13 @@ install_launcher() {
   [[ -f "${SWG_LAUNCHER_HASH}" ]] && installed_hash="$(cat "${SWG_LAUNCHER_HASH}")"
 
   if [[ -x "${SWG_LAUNCHER_EXE}" && "${installed_hash}" == "${downloaded_hash}" ]]; then
-    log "Der Launcher ist bereits aktuell."
+    log "The launcher is already up to date."
     return
   fi
 
   require_command 7z
 
-  log "Extrahiere den Infinity Launcher ..."
+  log "Extracting the Infinity Launcher ..."
   local target="${SWG_PREFIX}/drive_c/SWGInfinity"
   local extraction="${TMP_DIR}/launcher"
   mkdir -p "${extraction}" "${target}/anticheat"
@@ -150,7 +150,7 @@ install_launcher() {
   install -m 0755 "${extraction}/anticheat/"* "${target}/anticheat/"
 
   [[ -x "${SWG_LAUNCHER_EXE}" ]] \
-    || die "Der Launcher wurde nicht unter ${SWG_LAUNCHER_EXE} extrahiert."
+    || die "The launcher was not extracted to ${SWG_LAUNCHER_EXE}."
   printf '%s\n' "${downloaded_hash}" > "${SWG_LAUNCHER_HASH}"
 }
 
@@ -158,14 +158,14 @@ install_webview2() {
   if [[ -f "${SWG_WEBVIEW2_MARKER}" \
     && "$(cat "${SWG_WEBVIEW2_MARKER}")" == "${SWG_WEBVIEW2_ARCHIVE_SHA256}" \
     && -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]]; then
-    log "WebView2 ist als installiert markiert."
+    log "WebView2 is marked as installed."
     return
   fi
 
   require_command unzip
   require_command curl
 
-  log "Lade die feste WebView2-Runtime herunter ..."
+  log "Downloading the fixed WebView2 runtime ..."
   download_file "${SWG_WEBVIEW2_URL}" "${SWG_WEBVIEW2_CACHE}"
   printf '%s  %s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" "${SWG_WEBVIEW2_CACHE}" | sha256sum --check -
 
@@ -173,7 +173,7 @@ install_webview2() {
   mkdir -p "${SWG_WEBVIEW2_DIR}"
   unzip -q "${SWG_WEBVIEW2_CACHE}" -d "${SWG_WEBVIEW2_DIR}"
   [[ -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]] \
-    || die "Die feste WebView2-Runtime ist unvollständig."
+    || die "The fixed WebView2 runtime is incomplete."
   printf '%s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" > "${SWG_WEBVIEW2_MARKER}"
 }
 
@@ -194,34 +194,34 @@ configure_lutris() {
 
   lutris --list-games --json 2>/dev/null \
     | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \
-    || die "SWG Infinity wurde nicht in Lutris registriert."
+    || die "SWG Infinity was not registered in Lutris."
 }
 
 setup() {
   STEP_TOTAL=9
   ensure_dirs
-  run_step "Fedora-Pakete installieren" install_packages
-  run_step "Proton-Runner bereitstellen" install_proton
-  run_step "Wine-Prefix anlegen" initialize_prefix
-  run_step "Infinity Launcher herunterladen" download_launcher
-  run_step "Infinity Launcher installieren" install_launcher
-  run_step "WebView2-Runtime bereitstellen" install_webview2
-  run_step "SWG-Spieldateien synchronisieren" sync_game
-  run_step "Lutris-Eintrag anlegen" configure_lutris
-  run_step "Installation prüfen" doctor
+  run_step "Install Fedora packages" install_packages
+  run_step "Set up the Proton runner" install_proton
+  run_step "Create Wine prefix" initialize_prefix
+  run_step "Download Infinity Launcher" download_launcher
+  run_step "Install Infinity Launcher" install_launcher
+  run_step "Set up WebView2 runtime" install_webview2
+  run_step "Synchronize SWG game files" sync_game
+  run_step "Create Lutris entry" configure_lutris
+  run_step "Check installation" doctor
 }
 
 update() {
   STEP_TOTAL=7
   ensure_dirs
-  run_step "Proton-Runner prüfen" install_proton
-  run_step "Wine-Prefix prüfen" initialize_prefix
-  run_step "Infinity Launcher herunterladen" download_launcher
-  run_step "Infinity Launcher installieren" install_launcher
-  run_step "WebView2-Runtime prüfen" install_webview2
-  run_step "SWG-Spieldateien synchronisieren" sync_game
-  run_step "Lutris-Eintrag aktualisieren" configure_lutris
-  log "Update abgeschlossen."
+  run_step "Check Proton runner" install_proton
+  run_step "Check Wine prefix" initialize_prefix
+  run_step "Download Infinity Launcher" download_launcher
+  run_step "Install Infinity Launcher" install_launcher
+  run_step "Check WebView2 runtime" install_webview2
+  run_step "Synchronize SWG game files" sync_game
+  run_step "Update Lutris entry" configure_lutris
+  log "Update complete."
 }
 
 sync_game() {
@@ -252,14 +252,14 @@ ask_yes_no() {
     zenity --question --title "SWG Infinity" --text "${question}"
   elif [[ -t 0 ]]; then
     local answer
-    read -r -p "${question} [j/N] " answer
-    [[ "${answer}" =~ ^[jJyY]$ ]]
+    read -r -p "${question} [y/N] " answer
+    [[ "${answer}" =~ ^([jJ]([aA])?|[yY]([eE][sS])?)$ ]]
   else
     return 1
   fi
 }
 
-# Fragt vor dem Start, ob ein verfügbares Update dieses Tools installiert werden soll.
+# Ask before launch whether to install an available update for this tool.
 check_for_update() {
   [[ "${SWG_AUTO_UPDATE_CHECK:-true}" == true ]] || return 0
   [[ -d "${SWG_PROJECT_DIR}/.git" ]] && command -v git >/dev/null 2>&1 || return 0
@@ -273,14 +273,14 @@ check_for_update() {
 
   local changes
   changes="$(git -C "${SWG_PROJECT_DIR}" --no-pager log --format='- %s' -n 5 'HEAD..@{u}')"
-  if ask_yes_no "Ein Update für das SWG-Infinity-Linux-Setup ist verfügbar (${behind} neue Änderung(en)):
+  if ask_yes_no "An update for SWG Infinity Linux setup is available (${behind} new change(s)):
 
 ${changes}
 
-Jetzt aktualisieren?"; then
+Update now?"; then
     git -C "${SWG_PROJECT_DIR}" pull --ff-only --quiet \
-      || { warn "Update fehlgeschlagen, starte mit der aktuellen Version."; return 0; }
-    log "Aktualisiert. Starte neu ..."
+      || { warn "Update failed; starting with the current version."; return 0; }
+    log "Updated. Restarting ..."
     rm -rf -- "${TMP_DIR}"
     SWG_SKIP_UPDATE_CHECK=1 exec "${SWG_PROJECT_DIR}/bin/swg-infinity" start
   fi
@@ -299,10 +299,10 @@ start() {
       "${tls_dir}" \
       "${SWG_PREFIX}"
   )
-  [[ "${#tls_files[@]}" -eq 3 ]] || die "TLS-Proxydaten konnten nicht erzeugt werden."
+  [[ "${#tls_files[@]}" -eq 3 ]] || die "Could not generate TLS proxy data."
   if [[ -n "${SWG_LAUNCHER_SCALE:-}" ]]; then
     python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${SWG_LAUNCHER_SCALE}"
-    log "Launcher-Skalierung: ${SWG_LAUNCHER_SCALE} (ändern: ./bin/swg-infinity scale <Wert>)"
+    log "Launcher scaling: ${SWG_LAUNCHER_SCALE} (change: ./bin/swg-infinity scale <value>)"
   fi
   export SSL_CERT_FILE="${tls_dir}/ca.crt"
   export REQUESTS_CA_BUNDLE="${tls_dir}/ca.crt"
@@ -330,12 +330,12 @@ start() {
     sleep 0.1
   done
   [[ "${proxy_ready}" == true ]] \
-    || die "Lokaler TLS-Proxy ist nicht erreichbar."
+    || die "Local TLS proxy is not reachable."
   kill -0 "${SWG_TLS_PROXY_PID}" 2>/dev/null \
-    || die "Lokaler TLS-Proxy konnte nicht gestartet werden."
+    || die "Could not start the local TLS proxy."
 
   configure_lutris
-  log "Starte SWG Infinity über Lutris ..."
+  log "Starting SWG Infinity through Lutris ..."
   lutris "lutris:rungame/${SWG_LUTRIS_GAME_SLUG}"
 }
 
@@ -346,25 +346,25 @@ doctor() {
   status=ok
   for command in curl file jq lutris openssl 7z sha256sum unzip; do
     if ! command -v "${command}" >/dev/null 2>&1; then
-      warn "Programm fehlt: ${command}"
+      warn "Missing program: ${command}"
       failures=$((failures + 1))
     fi
   done
 
   [[ -x "${SWG_WINE_BIN}" ]] || {
-    warn "${SWG_WINE_VERSION} fehlt: ${SWG_WINE_BIN}"
+    warn "${SWG_WINE_VERSION} is missing: ${SWG_WINE_BIN}"
     failures=$((failures + 1))
   }
   [[ -f "${SWG_PREFIX}/system.reg" ]] || {
-    warn "Wine-Prefix fehlt: ${SWG_PREFIX}"
+    warn "Wine prefix is missing: ${SWG_PREFIX}"
     failures=$((failures + 1))
   }
   [[ -x "${SWG_LAUNCHER_EXE}" ]] || {
-    warn "Launcher fehlt: ${SWG_LAUNCHER_EXE}"
+    warn "Launcher is missing: ${SWG_LAUNCHER_EXE}"
     failures=$((failures + 1))
   }
   [[ -f "${SWG_WEBVIEW2_MARKER}" ]] || {
-    warn "WebView2-Marker fehlt: ${SWG_WEBVIEW2_MARKER}"
+    warn "WebView2 marker is missing: ${SWG_WEBVIEW2_MARKER}"
     failures=$((failures + 1))
   }
 
@@ -374,18 +374,18 @@ doctor() {
       "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
       "${SWG_CACHE_DIR}/game" \
       >/dev/null || {
-      warn "SWG Live ist nicht vollständig oder nicht aktuell."
+      warn "SWG Live is incomplete or out of date."
       failures=$((failures + 1))
     }
   else
-    warn "SWG Live wurde noch nicht synchronisiert."
+    warn "SWG Live has not been synchronized yet."
     failures=$((failures + 1))
   fi
 
   if command -v lutris >/dev/null 2>&1; then
     if ! lutris --list-games --json 2>/dev/null \
       | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null; then
-      warn "SWG Infinity ist nicht in Lutris registriert."
+      warn "SWG Infinity is not registered in Lutris."
       failures=$((failures + 1))
     fi
   fi
@@ -394,7 +394,7 @@ doctor() {
     status=failed
   fi
 
-  log "Diagnose: ${status} (${failures} Fehler)"
+  log "Diagnostics: ${status} (${failures} errors)"
   [[ "${failures}" -eq 0 ]]
 }
 
@@ -403,18 +403,18 @@ check_prerequisites() {
   local missing=0
   for command in curl dnf file jq lutris openssl 7z sha256sum unzip; do
     if ! command -v "${command}" >/dev/null 2>&1; then
-      warn "Programm fehlt: ${command}"
+      warn "Missing program: ${command}"
       missing=$((missing + 1))
     fi
   done
-  [[ "${missing}" -eq 0 ]] || die "${missing} Voraussetzungen fehlen."
-  log "Voraussetzungen sind erfüllt."
+  [[ "${missing}" -eq 0 ]] || die "${missing} prerequisites are missing."
+  log "Prerequisites are satisfied."
 }
 
 steam_add() {
   require_command python3
   if pgrep -x steam >/dev/null; then
-    die "Steam läuft noch. Bitte Steam vollständig beenden und den Befehl erneut ausführen."
+    die "Steam is still running. Please exit Steam completely and run the command again."
   fi
   python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" \
     --name "SWG Infinity" \
@@ -424,7 +424,7 @@ steam_add() {
     --icon-url "${SWG_STEAM_ICON_URL}" \
     --icon-cache "${SWG_STATE_DIR}/steam-icon.png" \
     --artwork "${SWG_PROJECT_DIR}/docs/steam-artwork.png"
-  log "Fertig. Steam starten: SWG Infinity ist in der Bibliothek (ggf. 'Nicht-Steam' / Alle Spiele)."
+  log "Done. Start Steam: SWG Infinity is in the library (check 'Non-Steam' / All Games if needed)."
 }
 
 uninstall() {
@@ -434,26 +434,26 @@ uninstall() {
       --yes|-y) assume_yes=true ;;
       --keep-prefix) keep_prefix=true ;;
       --keep-cache) keep_cache=true ;;
-      *) die "Unbekannte Option: ${arg}" ;;
+      *) die "Unknown option: ${arg}" ;;
     esac
   done
 
-  log "Folgendes wird entfernt:"
-  log "  - Lutris-Eintrag und Konfiguration (${SWG_LUTRIS_GAME_SLUG})"
-  log "  - Steam-Verknüpfung \"SWG Infinity\""
+  log "The following will be removed:"
+  log "  - Lutris entry and configuration (${SWG_LUTRIS_GAME_SLUG})"
+  log "  - Steam shortcut \"SWG Infinity\""
   log "  - Runner: ${SWG_RUNNER_DIR}"
   log "  - WebView2-Runtime: ${SWG_WEBVIEW2_DIR}"
-  log "  - Status und lokale TLS-Zertifikate: ${SWG_STATE_DIR}"
+  log "  - State and local TLS certificates: ${SWG_STATE_DIR}"
   [[ "${keep_prefix}" == true ]] \
-    || log "  - Wine-Prefix inkl. Spiel-Dateien: ${SWG_PREFIX}"
+    || log "  - Wine prefix including game files: ${SWG_PREFIX}"
   [[ "${keep_cache}" == true ]] \
     || log "  - Download-Cache: ${SWG_CACHE_DIR}"
-  log "Dieses Repository und config/local.env bleiben erhalten."
+  log "This repository and config/local.env will be kept."
 
   if [[ "${assume_yes}" != true ]]; then
     local answer
-    read -r -p "Fortfahren? [j/N] " answer
-    [[ "${answer}" =~ ^[jJyY]$ ]] || { log "Abgebrochen."; return; }
+    read -r -p "Continue? [y/N] " answer
+    [[ "${answer}" =~ ^([jJ]([aA])?|[yY]([eE][sS])?)$ ]] || { log "Cancelled."; return; }
   fi
 
   if [[ -x "${SWG_WINESERVER_BIN}" && -d "${SWG_PREFIX}" ]]; then
@@ -466,7 +466,7 @@ uninstall() {
     "${SWG_LUTRIS_GAME_SLUG}"
 
   if pgrep -x steam >/dev/null; then
-    warn "Steam läuft: Verknüpfung nicht entfernt. Steam beenden und './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache' wiederholen."
+    warn "Steam is running: shortcut not removed. Exit Steam and repeat './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache'."
   else
     python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" \
       --exe "" --start-dir "" --remove
@@ -475,33 +475,33 @@ uninstall() {
   rm -rf -- "${SWG_RUNNER_DIR}" "${SWG_WEBVIEW2_DIR}" "${SWG_STATE_DIR}"
   [[ "${keep_prefix}" == true ]] || rm -rf -- "${SWG_PREFIX}"
   [[ "${keep_cache}" == true ]] || rm -rf -- "${SWG_CACHE_DIR}"
-  log "Deinstallation abgeschlossen. Fedora-Pakete (Lutris usw.) bleiben installiert."
+  log "Uninstall complete. Fedora packages (Lutris, etc.) remain installed."
 }
 
 self_update() {
   require_command git
   [[ -d "${SWG_PROJECT_DIR}/.git" ]] \
-    || die "Kein Git-Repository. Bitte per 'git clone' installieren."
+    || die "Not a Git repository. Please install using 'git clone'."
   cd "${SWG_PROJECT_DIR}"
 
   if ! git diff --quiet || ! git diff --cached --quiet; then
-    die "Lokale Änderungen vorhanden. Bitte erst committen oder verwerfen (git status)."
+    die "Local changes exist. Please commit or discard them first (git status)."
   fi
 
   local before after
   before="$(git rev-parse HEAD)"
-  log "Suche Updates ..."
-  git pull --ff-only --quiet || die "git pull fehlgeschlagen."
+  log "Checking for updates ..."
+  git pull --ff-only --quiet || die "git pull failed."
   after="$(git rev-parse HEAD)"
 
   if [[ "${before}" == "${after}" ]]; then
-    log "Bereits aktuell ($(git rev-parse --short HEAD))."
+    log "Already up to date ($(git rev-parse --short HEAD))."
   else
-    log "Aktualisiert auf $(git rev-parse --short HEAD). Änderungen:"
+    log "Updated to $(git rev-parse --short HEAD). Changes:"
     git --no-pager log --oneline "${before}..${after}"
-    log "Danach ggf. './bin/swg-infinity update' ausführen, um Runner/Launcher/Konfiguration anzugleichen."
+    log "Then, if needed, run './bin/swg-infinity update' to update the runner, launcher, and configuration."
   fi
-  # Das Skript hat sich ggf. geändert; nicht weiterlesen.
+  # The script may have changed; do not continue reading it.
   exit 0
 }
 
@@ -511,12 +511,12 @@ scale() {
 
   if [[ -z "${value}" ]]; then
     if [[ -n "${SWG_LAUNCHER_SCALE:-}" ]]; then
-      log "Aktuelle Launcher-Skalierung: ${SWG_LAUNCHER_SCALE}"
+      log "Current launcher scaling: ${SWG_LAUNCHER_SCALE}"
     else
-      log "Keine Skalierung gesetzt (Standard, 1.0)."
+      log "No scaling set (default, 1.0)."
     fi
-    log "Ändern:      ./bin/swg-infinity scale 1.5   (z. B. 1.25, 1.5, 2.0)"
-    log "Zurücksetzen: ./bin/swg-infinity scale reset"
+    log "Change:      ./bin/swg-infinity scale 1.5   (e.g. 1.25, 1.5, 2.0)"
+    log "Reset:        ./bin/swg-infinity scale reset"
     return
   fi
 
@@ -524,9 +524,9 @@ scale() {
     value="1.0"
   fi
   [[ "${value}" =~ ^[0-9]+(\.[0-9]+)?$ ]] \
-    || die "Ungültiger Wert '${value}'. Beispiel: ./bin/swg-infinity scale 1.5"
+    || die "Invalid value '${value}'. Example: ./bin/swg-infinity scale 1.5"
   python3 -c "import sys; v=float(sys.argv[1]); sys.exit(0 if 1.0 <= v <= 5.0 else 1)" "${value}" \
-    || die "Der Wert muss zwischen 1.0 und 5.0 liegen."
+    || die "The value must be between 1.0 and 5.0."
 
   touch "${env_file}"
   if grep -q '^SWG_LAUNCHER_SCALE=' "${env_file}"; then
@@ -538,9 +538,9 @@ scale() {
   if [[ -d "${SWG_PREFIX}" ]] && ! pgrep -f 'infinity-launcher|wineserver' >/dev/null; then
     python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${value}"
   else
-    log "Der Wert wird beim nächsten Start übernommen."
+    log "The value will take effect on the next launch."
   fi
-  log "Launcher-Skalierung ist jetzt ${value}. Gespeichert in config/local.env."
+  log "Launcher scaling is now ${value}. Saved in config/local.env."
 }
 
 case "${1:-help}" in

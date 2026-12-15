@@ -25,10 +25,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--start-dir", required=True)
     parser.add_argument("--launch-options", default="start")
     parser.add_argument("--icon", default="")
-    parser.add_argument("--icon-url", default="", help="Icon, das heruntergeladen wird")
-    parser.add_argument("--icon-cache", default="", help="Zieldatei für das Icon")
-    parser.add_argument("--artwork", default="", help="Bild für Cover, Banner und Logo")
-    parser.add_argument("--remove", action="store_true", help="Verknüpfung entfernen")
+    parser.add_argument("--icon-url", default="", help="Icon to download")
+    parser.add_argument("--icon-cache", default="", help="Destination file for the icon")
+    parser.add_argument("--artwork", default="", help="Image for cover, banner, and logo")
+    parser.add_argument("--remove", action="store_true", help="Remove shortcut")
     return parser.parse_args()
 
 
@@ -53,7 +53,7 @@ def parse_object(data: bytes, pos: int) -> tuple[dict, int]:
             result[key] = struct.unpack_from("<i", data, pos)[0]
             pos += 4
         else:
-            raise ValueError(f"Unbekannter VDF-Typ {kind:#x}")
+            raise ValueError(f"Unknown VDF type {kind:#x}")
 
 
 def write_object(obj: dict) -> bytes:
@@ -75,7 +75,7 @@ def load(path: Path) -> dict:
         return {"shortcuts": {}}
     data = path.read_bytes()
     if not data.startswith(b"\x00"):
-        raise ValueError("shortcuts.vdf hat ein unerwartetes Format")
+        raise ValueError("shortcuts.vdf has an unexpected format")
     root, _ = parse_object(data, 0)
     root.setdefault("shortcuts", {})
     return root
@@ -101,7 +101,7 @@ def fetch_icon(url: str, target: str) -> str:
             with urllib.request.urlopen(request, timeout=15) as response:
                 path.write_bytes(response.read())
     except OSError as error:
-        print(f"Warnung: Icon konnte nicht geladen werden: {error}", file=sys.stderr)
+        print(f"Warning: could not download icon: {error}", file=sys.stderr)
         return ""
     return str(path)
 
@@ -121,20 +121,20 @@ def write_artwork(userdir: Path, grid_id: int, source: str) -> None:
     try:
         from PIL import Image
     except ImportError:
-        print("Warnung: python3-pillow fehlt, Artwork übersprungen.", file=sys.stderr)
+        print("Warning: python3-pillow is missing; artwork skipped.", file=sys.stderr)
         return
     grid = userdir / "config" / "grid"
     grid.mkdir(parents=True, exist_ok=True)
     for old in remove_artwork_files(grid, grid_id):
         old.unlink()
     image = Image.open(source).convert("RGB")
-    # Nur das Motiv des Launcher-Screenshots, ohne Menü, Titelleiste und Infoboxen.
+    # Use only the launcher screenshot artwork, without the menu, title bar, or info boxes.
     width, height = image.size
     image = image.crop((round(width * 0.18), round(height * 0.07), width, round(height * 0.68)))
     cover(image, (920, 430)).save(grid / f"{grid_id}.png")
     cover(image, (600, 900)).save(grid / f"{grid_id}p.png")
     cover(image, (1920, 620)).save(grid / f"{grid_id}_hero.png")
-    print(f"Steam-Artwork geschrieben: {grid}")
+    print(f"Steam artwork written: {grid}")
 
 
 def remove_artwork_files(grid: Path, grid_id: int) -> list[Path]:
@@ -169,7 +169,7 @@ def remove_shortcut(name: str) -> None:
         shutil.copy2(path, path.with_name(f"shortcuts.vdf.bak-{int(time.time())}"))
         root["shortcuts"] = {str(i): v for i, v in enumerate(remaining)}
         path.write_bytes(write_object(root))
-        print(f"Steam-Verknüpfung entfernt: {path}")
+        print(f"Steam shortcut removed: {path}")
 
 
 def main() -> None:
@@ -201,7 +201,7 @@ def main() -> None:
 
     userdirs = find_userdirs()
     if not userdirs:
-        sys.exit("Kein Steam-Benutzerverzeichnis gefunden. Steam einmal starten und anmelden.")
+        sys.exit("No Steam user directory found. Start Steam and sign in first.")
 
     for userdir in userdirs:
         path = userdir / "config" / "shortcuts.vdf"
@@ -217,7 +217,7 @@ def main() -> None:
         if path.exists():
             shutil.copy2(path, path.with_name(f"shortcuts.vdf.bak-{int(time.time())}"))
         path.write_bytes(write_object(root))
-        print(f"Steam-Verknüpfung eingetragen: {path}")
+        print(f"Steam shortcut added: {path}")
         write_artwork(userdir, entry["appid"] & 0xFFFFFFFF, args.artwork)
 
 

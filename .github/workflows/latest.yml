@@ -12,15 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tag und Release "latest" auf den aktuellen Stand setzen
+      - name: Update the latest tag and release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git tag -f latest "${GITHUB_SHA}"
           git push -f origin refs/tags/latest
-          notes="Immer der aktuelle Stand von main (${GITHUB_SHA::7}). Stabile Versionen: siehe die übrigen Releases. Runner und WebView2 liegen unter v1.0.1."
+          notes="Always the current state of main (${GITHUB_SHA::7}). For stable versions, see the other releases. Runner and WebView2 are available in v1.0.1."
           if gh release view latest >/dev/null 2>&1; then
-            gh release edit latest --title "latest (aktueller Stand)" --notes "${notes}" --latest
+            gh release edit latest --title "latest (current state)" --notes "${notes}" --latest
           else
-            gh release create latest --title "latest (aktueller Stand)" --notes "${notes}" --latest --verify-tag
+            gh release create latest --title "latest (current state)" --notes "${notes}" --latest --verify-tag
           fi

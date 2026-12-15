@@ -14,7 +14,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not args.database.is_file():
-        print("Lutris-Datenbank nicht gefunden, nichts zu entfernen.")
+        print("Lutris database not found; nothing to remove.")
         return
 
     connection = sqlite3.connect(args.database)
@@ -29,7 +29,7 @@ def main() -> None:
         connection.commit()
     finally:
         connection.close()
-    print(f"Lutris-Einträge entfernt: {len(rows)}")
+    print(f"Lutris entries removed: {len(rows)}")
 
 
 if __name__ == "__main__":

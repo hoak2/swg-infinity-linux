@@ -20,9 +20,9 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     if not args.database.is_file():
-        raise SystemExit(f"Lutris-Datenbank fehlt: {args.database}")
+        raise SystemExit(f"Lutris database is missing: {args.database}")
     if not args.source_config.is_file():
-        raise SystemExit(f"Lutris-Konfiguration fehlt: {args.source_config}")
+        raise SystemExit(f"Lutris configuration is missing: {args.source_config}")
 
     connection = sqlite3.connect(args.database)
     try:
