@@ -1,9 +1,9 @@
 # SWG Infinity unter Fedora KDE Plasma
 
 Dieses Repository richtet SWG Infinity auf Fedora 45 KDE Plasma mit Lutris ein.
-Es verwendet bewusst einen gepinnten `GE-Proton10-34`-Runner und übernimmt die
-in der Community-Anleitung beschriebenen Workarounds für `fsync`, Mauswarp und
-WebView2.
+Es verwendet den gepinnten, für SWG Infinity gepatchten `SWG-Proton-1-test1`-
+Runner sowie eine feste WebView2-Runtime. Diese Kombination behebt den
+bekannten weißen Launcher-Bildschirm.
 
 ## Ziel
 
@@ -28,19 +28,21 @@ cd swg-infinity-linux
 
 Das Setup führt diese Schritte aus:
 
-1. Installiert Lutris, Winetricks und benötigte Fedora-Pakete.
-2. Lädt GE-Proton 10-34 herunter und prüft die offizielle SHA-512-Summe.
+1. Installiert Lutris und benötigte Fedora-Pakete.
+2. Lädt den gepatchten SWG-Proton-1-test1-Runner herunter und prüft die
+   SHA-256-Summe.
 3. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity`.
 4. Lädt den aktuellen Infinity Launcher herunter.
 5. Extrahiert die offiziellen Launcher-/Anti-Cheat-Dateien nach `C:\SWGInfinity`.
-6. Lädt den Microsoft Evergreen Bootstrapper für WebView2 herunter.
-7. Führt den Bootstrapper über Winetricks aus.
+6. Lädt die feste WebView2-Runtime herunter und prüft ihre SHA-256-Summe.
+7. Stellt die Runtime unter `~/.local/share/swg-infinity/webview2-fixed` bereit.
 8. Registriert SWG Infinity in Lutris mit den getesteten Einstellungen.
 
 Die Dateien liegen standardmäßig hier:
 
 - Prefix: `~/Games/swg-infinity`
-- GE-Proton: `~/.local/share/lutris/runners/wine/GE-Proton10-34`
+- SWG-Proton: `~/.local/share/lutris/runners/wine/SWG-Proton-1-test1`
+- Feste WebView2-Runtime: `~/.local/share/swg-infinity/webview2-fixed`
 - Downloads: `~/.cache/swg-infinity-linux`
 - Status: `~/.local/state/swg-infinity-linux`
 
@@ -80,6 +82,7 @@ $EDITOR config/local.env
 - `PROTON_NO_FSYNC=1`
 - `WINEFSYNC=0`
 - `MouseWarpOverride: disable`
+- Feste WebView2-Runtime über `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
 - WebView2 mit `--disable-gpu`, `--disable-gpu-compositing` und ohne Vulkan
 
 Die GPU-Deaktivierung reduziert unter WebView2 bekannte Maus-/Rendering-Probleme.

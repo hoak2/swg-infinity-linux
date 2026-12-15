@@ -5,7 +5,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
-for script in bin/swg-infinity scripts/lib/common.sh scripts/winetricks-kdialog tests/run.sh; do
+for script in bin/swg-infinity scripts/lib/common.sh tests/run.sh; do
   bash -n "${script}"
 done
 python3 - <<'PY'
@@ -54,6 +54,7 @@ with tempfile.TemporaryDirectory() as temporary:
             str(temporary_path / "games"),
             "swg-infinity",
             str(prefix),
+            str(temporary_path / "webview2"),
         ],
         check=True,
     )
@@ -66,6 +67,9 @@ with tempfile.TemporaryDirectory() as temporary:
     )
     assert config["game"]["prefix"] == str(prefix)
     assert config["game"]["exe"] == str(prefix / "drive_c/SWGInfinity/infinity-launcher.exe")
+    assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == (
+        "Z:" + str(temporary_path / "webview2").replace("/", "\\")
+    )
 PY
 
 python3 - "${ROOT}" <<'PY'
@@ -80,11 +84,12 @@ config = yaml.safe_load((root / "lutris/swg-infinity.yml").read_text(encoding="u
 assert config["runner"] == "wine"
 assert config["game"]["prefix"] == "$GAMEDIR"
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
-assert config["wine"]["version"] == "GE-Proton10-34"
+assert config["wine"]["version"] == "SWG-Proton-1-test1"
 assert config["wine"]["fsync"] is False
 assert config["wine"]["MouseWarpOverride"] == "disable"
 assert config["system"]["env"]["PROTON_NO_FSYNC"] == "1"
 assert config["system"]["env"]["WINEFSYNC"] == "0"
+assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == "$SWG_WEBVIEW2_DIR"
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 PY
 

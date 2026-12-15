@@ -7,9 +7,11 @@ runner: wine
 system:
   env:
     PROTON_NO_FSYNC: '1'
+    WAYLAND_DISPLAY: ''
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --disable-gpu --disable-gpu-compositing --disable-features=Vulkan
+    WEBVIEW2_BROWSER_EXECUTABLE_FOLDER: $SWG_WEBVIEW2_DIR
     WINEFSYNC: '0'
 wine:
   MouseWarpOverride: disable
   fsync: false
-  version: GE-Proton10-34
+  version: SWG-Proton-1-test1

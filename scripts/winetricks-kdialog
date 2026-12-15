@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-
-set -euo pipefail
-
-if [[ "${1:-}" == "--getopenfilename" ]]; then
-  [[ -n "${SWG_WEBVIEW2_FILE:-}" ]] || exit 2
-  printf '%s\n' "${SWG_WEBVIEW2_FILE}"
-fi

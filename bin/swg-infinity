@@ -19,7 +19,7 @@ usage() {
 Verwendung: ./bin/swg-infinity <Befehl>
 
 Befehle:
-  setup      Fedora-Pakete, GE-Proton, Prefix, Launcher, WebView2 und Lutris einrichten
+  setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2 und Lutris einrichten
   update     Launcher und Lutris-Konfiguration aktualisieren
   start      SWG Infinity über Lutris starten
   doctor     Installation und Konfiguration prüfen
@@ -46,7 +46,6 @@ install_packages() {
 
   local packages=(
     lutris
-    winetricks
     curl
     jq
     python3
@@ -60,7 +59,6 @@ install_packages() {
     mesa-dri-drivers
     mesa-vulkan-drivers
     vulkan-loader
-    kdialog
   )
 
   log "Installiere Fedora-Pakete ..."
@@ -69,35 +67,29 @@ install_packages() {
 
 install_proton() {
   if [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]; then
-    log "GE-Proton ${SWG_WINE_VERSION} ist bereits installiert."
+    log "${SWG_WINE_VERSION} ist bereits installiert."
     return
   fi
 
   require_command curl
   require_command tar
-  require_command sha512sum
+  require_command sha256sum
 
-  local archive="${SWG_CACHE_DIR}/${SWG_WINE_VERSION}.tar.gz"
-  local checksum="${SWG_CACHE_DIR}/${SWG_WINE_VERSION}.sha512sum"
+  local archive="${SWG_PROTON_CACHE}"
   local extraction="${TMP_DIR}/proton"
 
-  log "Lade GE-Proton ${SWG_WINE_VERSION} herunter ..."
-  download_file "${SWG_PROTON_ARCHIVE_URL}" "${archive}"
-  download_file "${SWG_PROTON_CHECKSUM_URL}" "${checksum}"
-
-  local expected
-  expected="$(awk 'NF { print $1; exit }' "${checksum}")"
-  [[ "${expected}" =~ ^[[:xdigit:]]{128}$ ]] || die "Ungültige SHA-512-Prüfsumme."
-  printf '%s  %s\n' "${expected}" "${archive}" | sha512sum --check -
+  log "Lade ${SWG_WINE_VERSION} herunter ..."
+  download_release_parts "${SWG_PROTON_RELEASE_BASE}" "runner" "${archive}"
+  printf '%s  %s\n' "${SWG_PROTON_ARCHIVE_SHA256}" "${archive}" | sha256sum --check -
 
   mkdir -p "${extraction}" "${SWG_RUNNER_DIR}"
-  tar -xzf "${archive}" -C "${extraction}" --strip-components=1
+  tar -xJf "${archive}" -C "${extraction}" --strip-components=1
   rm -rf -- "${SWG_RUNNER_DIR}"
   mv "${extraction}" "${SWG_RUNNER_DIR}"
 
   [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
-    || die "GE-Proton wurde nicht vollständig installiert."
-  log "GE-Proton ${SWG_WINE_VERSION} ist installiert."
+    || die "${SWG_WINE_VERSION} wurde nicht vollständig installiert."
+  log "${SWG_WINE_VERSION} ist installiert."
 }
 
 initialize_prefix() {
@@ -151,27 +143,26 @@ install_launcher() {
 }
 
 install_webview2() {
-  if [[ -f "${SWG_WEBVIEW2_MARKER}" ]]; then
+  if [[ -f "${SWG_WEBVIEW2_MARKER}" \
+    && "$(cat "${SWG_WEBVIEW2_MARKER}")" == "${SWG_WEBVIEW2_ARCHIVE_SHA256}" \
+    && -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]]; then
     log "WebView2 ist als installiert markiert."
     return
   fi
 
-  require_command winetricks
+  require_command unzip
   require_command curl
 
-  log "Lade den Evergreen Bootstrapper für WebView2 herunter ..."
-  download_file "${SWG_WEBVIEW2_URL}" "${SWG_WEBVIEW2_CACHE}"
+  log "Lade die feste WebView2-Runtime herunter ..."
+  download_release_parts "${SWG_WEBVIEW2_RELEASE_BASE}" "webview" "${SWG_WEBVIEW2_CACHE}"
+  printf '%s  %s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" "${SWG_WEBVIEW2_CACHE}" | sha256sum --check -
 
-  log "Installiere WebView2 über Winetricks ..."
-  wine_environment
-  mkdir -p "${TMP_DIR}/bin"
-  ln -s "${SWG_PROJECT_DIR}/scripts/winetricks-kdialog" "${TMP_DIR}/bin/kdialog"
-  export PATH="${TMP_DIR}/bin:${PATH}"
-  export WINETRICKS_STATS_REPORT=0
-  export SWG_WEBVIEW2_FILE="${SWG_WEBVIEW2_CACHE}"
-  winetricks --gui=kdialog wine_misc_exe
-  "${SWG_WINESERVER_BIN}" -w
-  touch "${SWG_WEBVIEW2_MARKER}"
+  rm -rf -- "${SWG_WEBVIEW2_DIR}"
+  mkdir -p "${SWG_WEBVIEW2_DIR}"
+  unzip -q "${SWG_WEBVIEW2_CACHE}" -d "${SWG_WEBVIEW2_DIR}"
+  [[ -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]] \
+    || die "Die feste WebView2-Runtime ist unvollständig."
+  printf '%s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" > "${SWG_WEBVIEW2_MARKER}"
 }
 
 configure_lutris() {
@@ -186,7 +177,8 @@ configure_lutris() {
     "${SWG_LUTRIS_CONFIG}" \
     "${SWG_XDG_DATA_HOME}/lutris/games" \
     "${SWG_LUTRIS_GAME_SLUG}" \
-    "${SWG_PREFIX}"
+    "${SWG_PREFIX}" \
+    "${SWG_WEBVIEW2_DIR}"
 
   lutris --list-games --json 2>/dev/null \
     | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \
@@ -211,6 +203,7 @@ update() {
   initialize_prefix
   download_launcher
   install_launcher
+  install_webview2
   configure_lutris
   log "Update abgeschlossen."
 }
@@ -227,7 +220,7 @@ doctor() {
   local status
 
   status=ok
-  for command in curl file jq lutris winetricks 7z sha512sum; do
+  for command in curl file jq lutris 7z sha256sum unzip; do
     if ! command -v "${command}" >/dev/null 2>&1; then
       warn "Programm fehlt: ${command}"
       failures=$((failures + 1))
@@ -235,7 +228,7 @@ doctor() {
   done
 
   [[ -x "${SWG_WINE_BIN}" ]] || {
-    warn "GE-Proton fehlt: ${SWG_WINE_BIN}"
+    warn "${SWG_WINE_VERSION} fehlt: ${SWG_WINE_BIN}"
     failures=$((failures + 1))
   }
   [[ -f "${SWG_PREFIX}/system.reg" ]] || {
@@ -270,7 +263,7 @@ doctor() {
 check_prerequisites() {
   check_fedora
   local missing=0
-  for command in curl dnf file jq lutris winetricks 7z sha512sum; do
+  for command in curl dnf file jq lutris 7z sha256sum unzip; do
     if ! command -v "${command}" >/dev/null 2>&1; then
       warn "Programm fehlt: ${command}"
       missing=$((missing + 1))
