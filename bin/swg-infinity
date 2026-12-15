@@ -232,9 +232,20 @@ sync_game() {
 
 ask_yes_no() {
   local question="$1"
-  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
+  local graphical=false dialog=""
+  [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && graphical=true
+  if [[ "${graphical}" == true ]]; then
+    if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && command -v zenity >/dev/null 2>&1; then
+      dialog=zenity
+    elif command -v kdialog >/dev/null 2>&1; then
+      dialog=kdialog
+    elif command -v zenity >/dev/null 2>&1; then
+      dialog=zenity
+    fi
+  fi
+  if [[ "${dialog}" == kdialog ]]; then
     kdialog --title "SWG Infinity" --yesno "${question}"
-  elif [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v zenity >/dev/null 2>&1; then
+  elif [[ "${dialog}" == zenity ]]; then
     zenity --question --title "SWG Infinity" --text "${question}"
   elif [[ -t 0 ]]; then
     local answer
