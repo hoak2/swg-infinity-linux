@@ -9,8 +9,8 @@ Drei Bausteine machen das zuverlässig möglich:
 1. **Gepatchter Runner:** der gepinnte `SWG-Proton-11.0-13-patched` (dwproton
    11.0-13 mit einem Wine-ole32-Patch). Der Patch verhindert einen Absturz des
    Launchers beim Schließen des Fensters (`RevokeDragDrop`).
-2. **Feste WebView2-Runtime:** statt der Evergreen-Installation. Das behebt den
-   bekannten weißen Launcher-Bildschirm.
+2. **Feste WebView2-Runtime:** Microsofts Fixed Version Runtime statt der
+   Evergreen-Installation. Das behebt den bekannten weißen Launcher-Bildschirm.
 3. **Lokaler TLS-Proxy:** damit kann der Launcher unter Proton selbst
    Manifest, Updates und Spiel-Dateien laden (siehe [Netzwerk-Fix](#netzwerk-fix)).
    Ohne ihn scheitern die Downloads im Launcher mit `CDN_UNAVAILABLE`.
@@ -302,12 +302,16 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
 ## Danksagung
 
 - **[Einharr](https://github.com/Einharr)** – für den gepatchten Proton-Runner
-  und die feste WebView2-Runtime aus
+  (ein [dwproton](https://github.com/dawn-winery/dwproton-mirror)-Build mit dem
+  Wine-ole32-Patch) und für das verkleinerte Paket der WebView2-Runtime aus
   [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
-  (MIT-Lizenz). Ohne die feste WebView2-Runtime würde der Launcher nur
-  einen weißen Bildschirm zeigen. Runner und Runtime werden hier als
-  Release-Dateien weiterverteilt; der Runner ist Einharrs Build
-  `SWG-Proton-1-test1`, umbenannt in `SWG-Proton-11.0-13-patched`.
+  (MIT-Lizenz). Beide werden hier als Release-Dateien weiterverteilt; der
+  Runner ist Einharrs Build `SWG-Proton-1-test1`, umbenannt in
+  `SWG-Proton-11.0-13-patched`.
+- **Microsoft** – die WebView2-Runtime selbst (Fixed Version Runtime, Microsoft
+  Edge WebView2) ist Microsoft-Software und unterliegt den Lizenzbedingungen
+  von Microsoft; siehe
+  [developer.microsoft.com/microsoft-edge/webview2](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
 - **SWG Infinity** –
   [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – für das Emulator-Projekt und seine Community:
