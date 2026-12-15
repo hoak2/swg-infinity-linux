@@ -309,8 +309,9 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
   Runner ist Einharrs Build `SWG-Proton-1-test1`, umbenannt in
   `SWG-Proton-11.0-13-patched`.
 - **Microsoft** – die WebView2-Runtime selbst (Fixed Version Runtime, Microsoft
-  Edge WebView2) ist Microsoft-Software und unterliegt den Lizenzbedingungen
-  von Microsoft; siehe
+  Edge WebView2) ist Microsoft-Software (Copyright Microsoft Corporation); der
+  Lizenzhinweis liegt als [WEBVIEW2-LICENSE.txt](WEBVIEW2-LICENSE.txt) bei.
+  Siehe auch
   [developer.microsoft.com/microsoft-edge/webview2](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
 - **SWG Infinity** –
   [swginfinity.com](https://swginfinity.com)

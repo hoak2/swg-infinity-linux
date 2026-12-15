@@ -313,8 +313,9 @@ intended process. Pure game updates can be caught up with
   Einharr's build `SWG-Proton-1-test1`, renamed to
   `SWG-Proton-11.0-13-patched`.
 - **Microsoft** – the WebView2 runtime itself (Fixed Version Runtime, Microsoft
-  Edge WebView2) is Microsoft software and is subject to Microsoft's license
-  terms; see
+  Edge WebView2) is Microsoft software (copyright Microsoft Corporation); its
+  license notice is included as [WEBVIEW2-LICENSE.txt](WEBVIEW2-LICENSE.txt).
+  See also
   [developer.microsoft.com/microsoft-edge/webview2](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
 - **SWG Infinity** – [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – for the emulator project and its community:
