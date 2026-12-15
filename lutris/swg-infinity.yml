@@ -19,6 +19,7 @@ system:
     https_proxy: http://127.0.0.1:18080
     http_proxy: http://127.0.0.1:18080
     no_proxy: ''
+  gamemode: false
 wine:
   MouseWarpOverride: disable
   fsync: false
