@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+
+MANIFEST_URL = "https://updater.swginfinity.com/manifest.json"
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("target", type=Path)
+    parser.add_argument("cache", type=Path)
+    return parser.parse_args()
+
+
+def download(url: str, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_name(f"{destination.name}.part")
+    subprocess.run(
+        [
+            "curl",
+            "--fail",
+            "--location",
+            "--retry",
+            "5",
+            "--retry-all-errors",
+            "--connect-timeout",
+            "20",
+            "--continue-at",
+            "-",
+            "--output",
+            str(temporary),
+            url,
+        ],
+        check=True,
+    )
+    temporary.replace(destination)
+
+
+def md5sum(path: Path) -> str:
+    digest = hashlib.md5()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def safe_destination(root: Path, name: str) -> Path:
+    relative = Path(name)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise SystemExit(f"Unsicherer Manifest-Pfad: {name}")
+    destination = root / relative
+    if root.resolve() not in destination.resolve().parents:
+        raise SystemExit(f"Unsicherer Manifest-Pfad: {name}")
+    return destination
+
+
+def main() -> None:
+    args = parse_args()
+    args.cache.mkdir(parents=True, exist_ok=True)
+    manifest_path = args.cache / "manifest.json"
+    download(MANIFEST_URL, manifest_path)
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entries = manifest["required"]
+    except (KeyError, json.JSONDecodeError) as error:
+        raise SystemExit(f"Ungültiges SWG-Manifest: {error}") from error
+
+    args.target.mkdir(parents=True, exist_ok=True)
+    total = sum(int(entry["size"]) for entry in entries)
+    downloaded = 0
+
+    for index, entry in enumerate(entries, 1):
+        name = entry["name"]
+        expected_md5 = entry["md5"].lower()
+        url = entry["url"]
+        if urlparse(url).scheme not in {"http", "https"}:
+            raise SystemExit(f"Ungültige Download-URL: {url}")
+
+        destination = safe_destination(args.target, name)
+        if destination.is_file() and md5sum(destination) == expected_md5:
+            print(f"[{index}/{len(entries)}] Bereits aktuell: {name}")
+            downloaded += int(entry["size"])
+            continue
+
+        print(f"[{index}/{len(entries)}] Lade herunter: {name}")
+        download(url, destination)
+        actual_md5 = md5sum(destination)
+        if actual_md5 != expected_md5:
+            destination.unlink(missing_ok=True)
+            raise SystemExit(
+                f"MD5-Prüfung fehlgeschlagen für {name}: "
+                f"erwartet {expected_md5}, erhalten {actual_md5}"
+            )
+        downloaded += int(entry["size"])
+        print(f"  geprüft ({downloaded}/{total} Bytes)")
+
+    print(f"SWG Live vollständig synchronisiert: {len(entries)} Dateien.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        print(f"Download fehlgeschlagen (Exit-Code {error.returncode}).", file=sys.stderr)
+        raise SystemExit(error.returncode) from error

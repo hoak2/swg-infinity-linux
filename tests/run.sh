@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 compile(Path("scripts/register-lutris.py").read_text(encoding="utf-8"), "register-lutris.py", "exec")
+compile(Path("scripts/sync-game.py").read_text(encoding="utf-8"), "sync-game.py", "exec")
 
 with tempfile.TemporaryDirectory() as temporary:
     temporary_path = Path(temporary)

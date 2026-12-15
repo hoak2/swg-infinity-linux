@@ -51,6 +51,7 @@ Die Dateien liegen standardmäßig hier:
 ```bash
 ./bin/swg-infinity start     # über Lutris starten
 ./bin/swg-infinity update    # Launcher aktualisieren
+./bin/swg-infinity sync      # Spiel-Dateien zuverlässig herunterladen
 ./bin/swg-infinity doctor    # Installation prüfen
 ./bin/swg-infinity check     # nur Voraussetzungen prüfen
 ```
@@ -61,6 +62,7 @@ Alternativ stehen dieselben Befehle über `make` bereit:
 make setup
 make update
 make start
+make sync
 make doctor
 make test
 ```

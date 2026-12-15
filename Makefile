@@ -1,4 +1,4 @@
-.PHONY: setup update start doctor check test
+.PHONY: setup update start sync doctor check test
 
 setup:
 	./bin/swg-infinity setup
@@ -8,6 +8,9 @@ update:
 
 start:
 	./bin/swg-infinity start
+
+sync:
+	./bin/swg-infinity sync
 
 doctor:
 	./bin/swg-infinity doctor

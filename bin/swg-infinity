@@ -22,6 +22,7 @@ Befehle:
   setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2 und Lutris einrichten
   update     Launcher und Lutris-Konfiguration aktualisieren
   start      SWG Infinity über Lutris starten
+  sync       SWG Live-Dateien über Linux curl synchronisieren
   doctor     Installation und Konfiguration prüfen
   check      Nur Voraussetzungen prüfen, ohne Änderungen
   help       Diese Hilfe anzeigen
@@ -208,6 +209,15 @@ update() {
   log "Update abgeschlossen."
 }
 
+sync_game() {
+  require_command curl
+  require_command python3
+  ensure_dirs
+  python3 "${SWG_PROJECT_DIR}/scripts/sync-game.py" \
+    "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
+    "${SWG_CACHE_DIR}/game"
+}
+
 start() {
   require_command lutris
   configure_lutris
@@ -279,6 +289,9 @@ case "${1:-help}" in
     ;;
   update)
     update
+    ;;
+  sync)
+    sync_game
     ;;
   start)
     start
