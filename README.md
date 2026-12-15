@@ -88,6 +88,9 @@ läuft weiterhin über Lutris, Steam startet nur das Skript. Eine Sicherung von
 `shortcuts.vdf` wird angelegt. Ein erneuter Aufruf aktualisiert den Eintrag.
 Das Repo darf danach nicht verschoben werden.
 
+Getestet: Der Start über die Steam-Verknüpfung funktioniert unter Fedora 45
+Workstation (GNOME/Wayland).
+
 ### Update-Abfrage beim Start
 
 `start` prüft kurz (max. 8 Sekunden), ob das Repository neuere Änderungen hat,
