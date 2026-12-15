@@ -21,7 +21,7 @@ Die einzigen erwarteten manuellen Schritte sind gegebenenfalls der
 ## Installation
 
 ```bash
-git clone <REPOSITORY-URL> swg-infinity-linux
+git clone https://github.com/hoak2/swg-infinity-linux.git
 cd swg-infinity-linux
 ./bin/swg-infinity setup
 ```
