@@ -8,8 +8,13 @@ source "${SCRIPT_DIR}/../scripts/lib/common.sh"
 
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/swg-infinity.XXXXXX")"
 readonly TMP_DIR
+SWG_TLS_PROXY_PID=""
 
 cleanup() {
+  if [[ -n "${SWG_TLS_PROXY_PID}" ]] && kill -0 "${SWG_TLS_PROXY_PID}" 2>/dev/null; then
+    kill "${SWG_TLS_PROXY_PID}"
+    wait "${SWG_TLS_PROXY_PID}" 2>/dev/null || true
+  fi
   rm -rf -- "${TMP_DIR}"
 }
 trap cleanup EXIT
@@ -55,6 +60,7 @@ install_packages() {
     tar
     xz
     7zip
+    openssl
     cabextract
     unzip
     mesa-dri-drivers
@@ -222,6 +228,45 @@ sync_game() {
 
 start() {
   require_command lutris
+  require_command openssl
+  require_command python3
+
+  local tls_dir="${SWG_STATE_DIR}/tls"
+  local proxy_port=18080
+  mapfile -t tls_files < <(
+    python3 "${SWG_PROJECT_DIR}/scripts/prepare-tls-proxy.py" \
+      "${tls_dir}" \
+      "${SWG_PREFIX}" \
+      "${SWG_WINE_BIN}"
+  )
+  [[ "${#tls_files[@]}" -eq 3 ]] || die "TLS-Proxydaten konnten nicht erzeugt werden."
+
+  python3 "${SWG_PROJECT_DIR}/scripts/tls-proxy.py" \
+    --port "${proxy_port}" \
+    --certificate "${tls_files[1]}" \
+    --key "${tls_files[2]}" \
+    --target "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
+    --cache "${SWG_CACHE_DIR}/game" &
+  SWG_TLS_PROXY_PID=$!
+
+  local proxy_ready=false
+  for _ in {1..20}; do
+    if curl --fail --silent --show-error \
+      --proxy "http://127.0.0.1:${proxy_port}" \
+      --cacert "${tls_dir}/ca.crt" \
+      --max-time 5 \
+      https://updater.swginfinity.com/manifest.json \
+      -o "${TMP_DIR}/manifest.json"; then
+      proxy_ready=true
+      break
+    fi
+    sleep 0.1
+  done
+  [[ "${proxy_ready}" == true ]] \
+    || die "Lokaler TLS-Proxy ist nicht erreichbar."
+  kill -0 "${SWG_TLS_PROXY_PID}" 2>/dev/null \
+    || die "Lokaler TLS-Proxy konnte nicht gestartet werden."
+
   configure_lutris
   log "Starte SWG Infinity über Lutris ..."
   lutris "lutris:rungame/${SWG_LUTRIS_GAME_SLUG}"
@@ -232,7 +277,7 @@ doctor() {
   local status
 
   status=ok
-  for command in curl file jq lutris 7z sha256sum unzip; do
+  for command in curl file jq lutris openssl 7z sha256sum unzip; do
     if ! command -v "${command}" >/dev/null 2>&1; then
       warn "Programm fehlt: ${command}"
       failures=$((failures + 1))
@@ -289,7 +334,7 @@ doctor() {
 check_prerequisites() {
   check_fedora
   local missing=0
-  for command in curl dnf file jq lutris 7z sha256sum unzip; do
+  for command in curl dnf file jq lutris openssl 7z sha256sum unzip; do
     if ! command -v "${command}" >/dev/null 2>&1; then
       warn "Programm fehlt: ${command}"
       missing=$((missing + 1))

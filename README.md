@@ -109,18 +109,23 @@ Wenn der Launcher beim Start gelegentlich abstürzt, starte ihn über Lutris
 einmalig erneut. Die Konfiguration entspricht der Community-Anleitung; ein
 zweiter Start ist weiterhin der bekannte Workaround.
 
-## Bekannte Netzwerkbegrenzung
+## Netzwerk-Fix
 
 Der Infinity Launcher verwendet für seine Download-Anfragen eine
-Windows-/Reqwest-HTTPS-Schicht, die unter Proton derzeit nicht zuverlässig
-Verbindungen zum SWG-CDN aufbauen kann. Die Dateien sind trotzdem vollständig
-über Linux `curl` synchronisierbar. Deshalb führt `setup` den Sync
-automatisch aus und `doctor` prüft anschließend alle Dateien.
+Windows-/Reqwest-HTTPS-Schicht, die unter Proton direkt nicht zuverlässig
+Verbindungen zum SWG-CDN aufbauen kann. `./bin/swg-infinity start` erzeugt
+daher automatisch eine lokale, vertrauenswürdige HTTPS-Strecke:
 
-Die native Synchronisation ist der dokumentierte Workaround. Sie behebt nicht
-die interne Netzwerkimplementierung des Launchers; sie stellt nur sicher,
-dass der Launcher bei einem erfolgreichen Manifest-Check keine Dateien mehr
-herunterladen muss.
+- Eine lokale Zertifizierungsstelle wird im Wine-Prefix als vertrauenswürdig
+  eingetragen.
+- Der Launcher verwendet den lokalen Proxy über die Windows-Systemproxy-
+  Einstellungen.
+- Manifest und Spiel-Dateien werden über diesen Proxy zuverlässig bedient.
+- Der Proxy läuft nur während des Launcher-Prozesses und wird danach beendet.
+
+`setup` synchronisiert die Dateien zusätzlich über Linux `curl`, und `doctor`
+prüft sie anschließend. Der native Sync bleibt als deterministischer
+Fallback für unterbrochene oder manuelle Updates verfügbar.
 
 Weitere Details stehen in [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
 
@@ -149,11 +154,9 @@ Der Setup-Prozess ist idempotent: Bereits installierte Komponenten werden
    geänderte Dateien erneut herunter.
 6. Aktualisiert die Lutris-Konfiguration und prüft die gesamte Installation.
 
-Wenn der Launcher selbst im UI eine Aktualisierung anzeigt, kann dessen
-interner Download wegen der bekannten Reqwest-/TLS-Begrenzung fehlschlagen.
-In diesem Fall ist `./bin/swg-infinity update` der vorgesehene Prozess:
-Dieser Download läuft über Linux `curl`, wird geprüft und anschließend in
-denselben Prefix installiert.
+Der Launcher kann Updates nun über den lokalen TLS-Proxy selbst herunterladen.
+Für eine vollständige Aktualisierung aller Komponenten bleibt
+`./bin/swg-infinity update` der vorgesehene Prozess.
 
 Für reine Spiel-Updates genügt:
 

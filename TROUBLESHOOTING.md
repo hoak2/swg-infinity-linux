@@ -16,11 +16,15 @@ mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
 erreichen Linux `curl`, DNS und die SWG-CDN-Endpunkte den Server korrekt.
 
 **Ursache:** Die Windows-/Reqwest-HTTPS-Schicht des Launchers baut unter
-Proton nicht zuverlässig Verbindungen zum SWG-CDN auf. Dies ist kein
-Schreib-, Prefix- oder Speicherplatzproblem. Der Launcher erkennt die Dateien
-anschließend als vorhanden, kann sie aber nicht selbst herunterladen.
+Proton nicht zuverlässig direkte Verbindungen zum SWG-CDN auf. Dies ist kein
+Schreib-, Prefix- oder Speicherplatzproblem.
 
-**Workaround:** `./bin/swg-infinity sync` lädt das aktuelle Manifest und alle
+**Fix:** `./bin/swg-infinity start` erstellt eine lokale Zertifizierungsstelle,
+vertraut ihr im Wine-Prefix und startet einen lokalen HTTPS-Proxy. Der
+Launcher nutzt diesen Proxy über die Windows-Systemproxy-Einstellungen. Der
+Proxy beendet sich automatisch mit dem Launcher.
+
+**Fallback:** `./bin/swg-infinity sync` lädt das aktuelle Manifest und alle
 51 benötigten Dateien über Linux `curl` herunter. Jede Datei wird mit der im
 Manifest angegebenen MD5-Summe geprüft. Bereits gültige Dateien werden
 übersprungen; unvollständige Dateien werden mit Resume fortgesetzt.
@@ -38,16 +42,16 @@ Die Dateien liegen unter:
 ~/Games/swg-infinity/drive_c/SWG Infinity/Live
 ```
 
-## Grenzen des Workarounds
+## Grenzen des TLS-Fixes
 
-Der Sync umgeht nur den defekten Downloadpfad des Launchers. Er ersetzt keine
-zukünftige Korrektur in der Launcher-/Reqwest-Implementierung. Bei einer neuen
-Manifest-Version muss `sync` erneut ausgeführt werden.
+Der lokale Proxy behebt die direkte Windows-/Reqwest-Verbindung zum SWG-CDN.
+Er ersetzt keine zukünftige Korrektur in der Launcher-/Reqwest-Implementierung.
+Der native Sync bleibt für Reparaturen und automatisierte Installationen
+verfügbar.
 
 ## Updates
 
-Der vorgesehene Update-Prozess ist nicht der interne Downloader des
-Launchers, sondern:
+Der vorgesehene Update-Prozess ist:
 
 ```bash
 ./bin/swg-infinity update
@@ -56,7 +60,8 @@ Launchers, sondern:
 Dabei werden Runner, Launcher, feste WebView2-Runtime und Spiel-Dateien
 aktualisiert. Der Spiel-Sync lädt das aktuelle Manifest über Linux `curl`,
 vergleicht Größe und MD5 jeder Datei und lädt ausschließlich neue oder
-geänderte Dateien erneut herunter.
+geänderte Dateien erneut herunter. Der Launcher selbst kann Updates über den
+lokalen TLS-Proxy herunterladen.
 
 Wenn der Launcher im UI einen Spiel-Update startet und dabei einen
 CDN-/Netzwerkfehler meldet, darf der interne Vorgang nicht als

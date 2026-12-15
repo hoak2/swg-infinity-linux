@@ -18,6 +18,8 @@ import yaml
 
 compile(Path("scripts/register-lutris.py").read_text(encoding="utf-8"), "register-lutris.py", "exec")
 compile(Path("scripts/sync-game.py").read_text(encoding="utf-8"), "sync-game.py", "exec")
+compile(Path("scripts/prepare-tls-proxy.py").read_text(encoding="utf-8"), "prepare-tls-proxy.py", "exec")
+compile(Path("scripts/tls-proxy.py").read_text(encoding="utf-8"), "tls-proxy.py", "exec")
 
 with tempfile.TemporaryDirectory() as temporary:
     temporary_path = Path(temporary)
@@ -90,6 +92,7 @@ assert config["wine"]["fsync"] is False
 assert config["wine"]["MouseWarpOverride"] == "disable"
 assert config["system"]["env"]["PROTON_NO_FSYNC"] == "1"
 assert config["system"]["env"]["WINEFSYNC"] == "0"
+assert config["system"]["env"]["HTTPS_PROXY"] == "http://127.0.0.1:18080"
 assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == "$SWG_WEBVIEW2_DIR"
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 PY
