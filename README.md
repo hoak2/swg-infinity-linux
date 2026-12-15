@@ -135,6 +135,21 @@ $EDITOR config/local.env
 
 `config/local.env` wird nicht in Git eingecheckt.
 
+### Darstellungsgröße des Launchers
+
+Der Launcher ist eine WebView2-(Chromium-)Anwendung. Strg + Mausrad ändert
+den Zoom nur für die laufende Sitzung. Dauerhaft stellst du eine Größe in
+`config/local.env` ein:
+
+```bash
+SWG_LAUNCHER_SCALE=1.25   # 1.0 = Standard, z. B. 1.25 oder 1.5 für HiDPI-Displays
+```
+
+Danach `./bin/swg-infinity start` ausführen. Die Einstellung wird beim Start in
+die Lutris-Konfiguration übernommen (Chromium-Option
+`--force-device-scale-factor`). Wenn die Maus dadurch versetzt ist, den Wert
+wieder entfernen und stattdessen mit Strg + Mausrad zoomen.
+
 ## Verwendete Workarounds
 
 - `fsync: false`

@@ -60,6 +60,7 @@ with tempfile.TemporaryDirectory() as temporary:
             "swg-infinity",
             str(prefix),
             str(temporary_path / "webview2"),
+            "1.25",
         ],
         check=True,
     )
@@ -74,6 +75,9 @@ with tempfile.TemporaryDirectory() as temporary:
     assert config["game"]["exe"] == str(prefix / "drive_c/SWGInfinity/infinity-launcher.exe")
     assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == (
         "Z:" + str(temporary_path / "webview2").replace("/", "\\")
+    )
+    assert config["system"]["env"]["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"].endswith(
+        "--force-device-scale-factor=1.25"
     )
 PY
 

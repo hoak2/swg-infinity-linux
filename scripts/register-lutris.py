@@ -14,6 +14,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("slug")
     parser.add_argument("prefix", type=Path)
     parser.add_argument("webview_dir", type=Path)
+    parser.add_argument("scale", nargs="?", default="")
     return parser.parse_args()
 
 
@@ -86,6 +87,8 @@ def main() -> None:
     config = args.source_config.read_text(encoding="utf-8")
     config = config.replace("$GAMEDIR", str(args.prefix))
     config = config.replace("$SWG_WEBVIEW2_DIR", windows_webview_dir)
+    extra_args = f" --force-device-scale-factor={args.scale}" if args.scale else ""
+    config = config.replace("$SWG_WEBVIEW2_EXTRA_ARGS", extra_args)
     (args.config_dir / f"{config_path}.yml").write_text(config, encoding="utf-8")
 
 

@@ -188,7 +188,8 @@ configure_lutris() {
     "${SWG_XDG_DATA_HOME}/lutris/games" \
     "${SWG_LUTRIS_GAME_SLUG}" \
     "${SWG_PREFIX}" \
-    "${SWG_WEBVIEW2_DIR}"
+    "${SWG_WEBVIEW2_DIR}" \
+    "${SWG_LAUNCHER_SCALE:-}"
 
   lutris --list-games --json 2>/dev/null \
     | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \
