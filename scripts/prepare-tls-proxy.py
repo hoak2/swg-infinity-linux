@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import time
@@ -190,13 +191,21 @@ def main() -> None:
     user_reg = args.prefix / "user.reg"
     proxy_key = "[Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Internet Settings]"
     timestamp = int(time.time())
-    with user_reg.open("a", encoding="utf-8") as registry:
-        registry.write(
-            f"\n#time={timestamp:x}\n\n{proxy_key} {timestamp}\n"
-            f'#time={timestamp:x}\n"ProxyEnable"=dword:00000001\n'
-            '"ProxyServer"="http://127.0.0.1:18080"\n'
-            '"ProxyOverride"="<local>"\n'
-        )
+    proxy_block = (
+        f"{proxy_key} {timestamp}\n"
+        f'#time={timestamp:x}\n"ProxyEnable"=dword:00000001\n'
+        '"ProxyServer"="http://127.0.0.1:18080"\n'
+        '"ProxyOverride"="<local>"\n'
+    )
+    text = user_reg.read_text(encoding="utf-8", errors="surrogateescape")
+    # Replace every existing section (incl. its #time line) so repeated runs stay idempotent.
+    section = re.compile(
+        rf"(?:^#time=[0-9a-f]+\n\n?)?^{re.escape(proxy_key)}[^\n]*\n(?:(?!\[)[^\n]*\n)*",
+        re.MULTILINE,
+    )
+    text = section.sub("", text).rstrip("\n") + "\n"
+    text += f"\n#time={timestamp:x}\n\n{proxy_block}"
+    user_reg.write_text(text, encoding="utf-8", errors="surrogateescape")
 
     print(ca_cert)
     print(server_cert)

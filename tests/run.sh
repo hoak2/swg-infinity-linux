@@ -85,6 +85,20 @@ with tempfile.TemporaryDirectory() as temporary:
     subprocess.run(["python3", "scripts/set-dpi.py", str(dpi_prefix), "2.0"], check=True)
     dpi_text = (dpi_prefix / "user.reg").read_text(encoding="utf-8")
     assert '"LogPixels"=dword:000000c0' in dpi_text and '"A"="b"' in dpi_text
+
+    proxy_prefix = temporary_path / "proxy-prefix"
+    proxy_prefix.mkdir()
+    (proxy_prefix / "user.reg").write_text('#arch=win64\n\n[Software\\\\Foo] 1\n"a"="b"\n', encoding="utf-8")
+    (proxy_prefix / "system.reg").write_text("", encoding="utf-8")
+    for _ in range(2):
+        subprocess.run(
+            ["python3", "scripts/prepare-tls-proxy.py", str(temporary_path / "tls"), str(proxy_prefix)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    proxy_text = (proxy_prefix / "user.reg").read_text(encoding="utf-8")
+    assert proxy_text.count("Internet Settings]") == 1 and '"a"="b"' in proxy_text
 PY
 
 python3 - "${ROOT}" <<'PY'
