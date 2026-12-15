@@ -100,7 +100,7 @@ Files are located here by default:
 ### Steam integration
 
 ```bash
-./bin/swg-infinity steam-add   # fully quit Steam first
+./bin/swg-infinity steam-add   # offers to close and restart Steam
 ```
 
 Adds SWG Infinity as a non-Steam game (`bin/swg-infinity start`). Proton still
@@ -118,7 +118,8 @@ moved afterwards.
   launcher menu) and written to `userdata/<id>/config/grid/`. This needs
   `python3-pillow` (installed by `setup`).
 
-Steam must be closed for this. Steam cannot show a description for non-Steam
+Steam has to be closed for this; if it is running, `steam-add` asks whether
+it may close it (`steam -shutdown`) and starts it again afterwards. Steam cannot show a description for non-Steam
 games. The images come from the launcher and from SWG Infinity and belong to
 their respective rights holders.
 
@@ -148,10 +149,14 @@ if runner or launcher versions have changed.
 ./bin/swg-infinity uninstall --keep-cache   # keep the download cache
 ```
 
-Removes the Lutris entry, the Steam shortcut (Steam must be closed), runner,
+Removes the Lutris entry, the Steam shortcut (Steam is closed and restarted), runner,
 WebView2 runtime, state incl. local TLS certificates, the Wine prefix with the
 game files and the download cache. The repository, `config/local.env` and
 installed Fedora packages are kept.
+
+`setup` also links the runner into Steam's `compatibilitytools.d` (a symlink,
+no extra disk space), so Steam offers `SWG-Proton-11.0-13-patched` as a
+compatibility tool. `uninstall` removes the link again.
 
 The same commands are also available through `make`:
 

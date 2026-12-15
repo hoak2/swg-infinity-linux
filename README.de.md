@@ -95,7 +95,7 @@ Die Dateien liegen standardmäßig hier:
 ### Steam-Integration
 
 ```bash
-./bin/swg-infinity steam-add   # Steam vorher komplett beenden
+./bin/swg-infinity steam-add   # fragt, ob Steam beendet und neu gestartet werden darf
 ```
 
 Trägt SWG Infinity als Non-Steam-Spiel ein (`bin/swg-infinity start`). Proton
@@ -112,7 +112,8 @@ Das Repo darf danach nicht verschoben werden.
   (nur das Motiv, ohne Launcher-Menü) und landen in `userdata/<id>/config/grid/`.
   Dafür wird `python3-pillow` benötigt (kommt mit `setup`).
 
-Steam muss dafür beendet sein. Eine Beschreibung kann Steam bei Nicht-Steam-Spielen
+Steam muss dafür beendet sein; läuft es, fragt `steam-add`, ob es Steam beenden
+darf (`steam -shutdown`), und startet es danach wieder. Eine Beschreibung kann Steam bei Nicht-Steam-Spielen
 nicht anzeigen. Die Bilder stammen aus dem Launcher bzw. von SWG Infinity und
 gehören den jeweiligen Rechteinhabern.
 
@@ -142,10 +143,15 @@ geändert wurden.
 ./bin/swg-infinity uninstall --keep-cache   # Download-Cache behalten
 ```
 
-Entfernt den Lutris-Eintrag, die Steam-Verknüpfung (Steam muss beendet sein),
+Entfernt den Lutris-Eintrag, die Steam-Verknüpfung (Steam wird beendet und neu gestartet),
 Runner, WebView2-Runtime, Status inkl. lokaler TLS-Zertifikate, den Wine-Prefix
 mit den Spiel-Dateien und den Download-Cache. Das Repository, `config/local.env`
 und installierte Fedora-Pakete bleiben erhalten.
+
+`setup` verknüpft den Runner außerdem in Steams `compatibilitytools.d` (ein
+Symlink, kein zusätzlicher Speicherplatz), sodass Steam
+`SWG-Proton-11.0-13-patched` als Kompatibilitätstool anbietet. `uninstall`
+entfernt die Verknüpfung wieder.
 
 Alternativ stehen dieselben Befehle über `make` bereit:
 

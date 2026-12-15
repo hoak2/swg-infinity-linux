@@ -30,7 +30,7 @@ Commands:
   scale      Show or change launcher scaling (e.g. scale 1.5, scale reset)
   self-update Update this tool using git pull
   uninstall  Remove everything (options: --yes, --keep-prefix, --keep-cache)
-  steam-add  Add SWG Infinity to Steam as a non-Steam game (exit Steam first)
+  steam-add  Add SWG Infinity to Steam as a non-Steam game (offers to close and restart Steam)
   sync       Synchronize SWG Live files using Linux curl
   doctor     Check installation and configuration
   check      Only check prerequisites, without making changes
@@ -77,9 +77,33 @@ install_packages() {
   run_as_root dnf -y install "${packages[@]}"
 }
 
+steam_root() {
+  local root
+  for root in "${HOME}/.steam/root" "${SWG_XDG_DATA_HOME}/Steam"; do
+    [[ -d "${root}" ]] && { readlink -f "${root}"; return; }
+  done
+  return 1
+}
+
+# Offer the runner to Steam as a compatibility tool (symlink, no extra disk space)
+link_runner_into_steam() {
+  local root tools link
+  root="$(steam_root)" || return 0
+  tools="${root}/compatibilitytools.d"
+  link="${tools}/${SWG_WINE_VERSION}"
+  if [[ -e "${link}" && ! -L "${link}" ]]; then
+    warn "${link} already exists and is not a link; leaving it unchanged."
+    return 0
+  fi
+  mkdir -p "${tools}"
+  ln -sfn "${SWG_RUNNER_DIR}" "${link}"
+  log "Runner is available to Steam as compatibility tool ${SWG_WINE_VERSION} (restart Steam to see it)."
+}
+
 install_proton() {
   if [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]; then
     log "${SWG_WINE_VERSION} is already installed."
+    link_runner_into_steam
     return
   fi
 
@@ -102,6 +126,7 @@ install_proton() {
   [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
     || die "${SWG_WINE_VERSION} was not fully installed."
   log "${SWG_WINE_VERSION} is installed."
+  link_runner_into_steam
 }
 
 initialize_prefix() {
@@ -411,11 +436,35 @@ check_prerequisites() {
   log "Prerequisites are satisfied."
 }
 
+STEAM_RESTART=false
+
+# Close Steam (after asking, unless $1 is "yes") so its files can be edited safely
+stop_steam() {
+  pgrep -x steam >/dev/null || return 0
+  if [[ "${1:-}" != yes ]] \
+    && ! ask_yes_no "Steam is running and has to be closed for this step. Close it now and start it again afterwards?"; then
+    return 1
+  fi
+  log "Closing Steam ..."
+  steam -shutdown >/dev/null 2>&1 || true
+  local _
+  for _ in $(seq 1 30); do
+    pgrep -x steam >/dev/null || { STEAM_RESTART=true; return 0; }
+    sleep 1
+  done
+  return 1
+}
+
+restart_steam() {
+  [[ "${STEAM_RESTART}" == true ]] || return 0
+  log "Starting Steam again ..."
+  nohup steam -silent >/dev/null 2>&1 &
+  STEAM_RESTART=false
+}
+
 steam_add() {
   require_command python3
-  if pgrep -x steam >/dev/null; then
-    die "Steam is still running. Please exit Steam completely and run the command again."
-  fi
+  stop_steam || die "Steam is still running. Please exit Steam completely and run the command again."
   python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" \
     --name "SWG Infinity" \
     --exe "${SWG_PROJECT_DIR}/bin/swg-infinity" \
@@ -424,6 +473,7 @@ steam_add() {
     --icon-url "${SWG_STEAM_ICON_URL}" \
     --icon-cache "${SWG_STATE_DIR}/steam-icon.png" \
     --artwork "${SWG_PROJECT_DIR}/docs/steam-artwork.png"
+  restart_steam
   log "Done. Start Steam: SWG Infinity is in the library (check 'Non-Steam' / All Games if needed)."
 }
 
@@ -440,7 +490,7 @@ uninstall() {
 
   log "The following will be removed:"
   log "  - Lutris entry and configuration (${SWG_LUTRIS_GAME_SLUG})"
-  log "  - Steam shortcut \"SWG Infinity\""
+  log "  - Steam shortcut \"SWG Infinity\" and the runner link in Steam (Steam is closed and restarted)"
   log "  - Runner: ${SWG_RUNNER_DIR}"
   log "  - WebView2-Runtime: ${SWG_WEBVIEW2_DIR}"
   log "  - State and local TLS certificates: ${SWG_STATE_DIR}"
@@ -465,11 +515,17 @@ uninstall() {
     "${SWG_XDG_DATA_HOME}/lutris/games" \
     "${SWG_LUTRIS_GAME_SLUG}"
 
-  if pgrep -x steam >/dev/null; then
-    warn "Steam is running: shortcut not removed. Exit Steam and repeat './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache'."
-  else
+  if stop_steam yes; then
     python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" \
       --exe "" --start-dir "" --remove
+    restart_steam
+  else
+    warn "Steam could not be closed: shortcut not removed. Exit Steam and repeat './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache'."
+  fi
+
+  local steam_dir
+  if steam_dir="$(steam_root)" && [[ -L "${steam_dir}/compatibilitytools.d/${SWG_WINE_VERSION}" ]]; then
+    rm -f -- "${steam_dir}/compatibilitytools.d/${SWG_WINE_VERSION}"
   fi
 
   rm -rf -- "${SWG_RUNNER_DIR}" "${SWG_WEBVIEW2_DIR}" "${SWG_STATE_DIR}"

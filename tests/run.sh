@@ -224,6 +224,12 @@ for answer, expected in (("y", 0), ("yes", 0), ("j", 0), ("ja", 0), ("n", 1)):
     os.close(master)
 PY
 
+steam_home="$(mktemp -d)"
+mkdir -p "${steam_home}/.steam/root"
+HOME="${steam_home}" bash -c 'source bin/swg-infinity help >/dev/null; link_runner_into_steam; link_runner_into_steam' >/dev/null
+test -L "${steam_home}/.steam/root/compatibilitytools.d/${SWG_WINE_VERSION:-SWG-Proton-11.0-13-patched}"
+rm -rf "${steam_home}"
+
 if grep -RIn '/home/ano/' . --exclude-dir=.git --exclude='*.log' --exclude='run.sh'; then
   echo "Hardcoded user path found." >&2
   exit 1
