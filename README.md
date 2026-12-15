@@ -1,5 +1,10 @@
 # SWG Infinity unter Fedora KDE Plasma
 
+> **English:** Install script to run the **SWG Infinity** launcher and game
+> (Star Wars Galaxies emulator) on **Linux / Fedora** with **Lutris**, **Proton**
+> and **WebView2**. Fixes the white launcher screen and the launcher download
+> errors (`CDN_UNAVAILABLE`). Run `./bin/swg-infinity setup`.
+
 Dieses Repository richtet SWG Infinity auf Fedora 45 KDE Plasma mit Lutris ein.
 Der Infinity Launcher ist ein Windows-Programm und läuft hier unter Wine/Proton.
 Drei Bausteine machen das zuverlässig möglich:
