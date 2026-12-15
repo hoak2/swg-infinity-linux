@@ -22,4 +22,4 @@ system:
 wine:
   MouseWarpOverride: disable
   fsync: false
-  version: SWG-Proton-1-test1
+  version: SWG-Proton-11.0-13-patched

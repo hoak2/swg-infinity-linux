@@ -5,6 +5,7 @@ import hashlib
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 
@@ -12,12 +13,33 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("state_dir", type=Path)
     parser.add_argument("prefix", type=Path)
-    parser.add_argument("wine", type=Path)
     return parser.parse_args()
 
 
 def run(command: list[str], env: dict[str, str]) -> None:
     subprocess.run(command, check=True, env=env, stdout=sys.stderr)
+
+
+def format_hex_blob(data: bytes) -> str:
+    values = [f"{byte:02x}" for byte in data]
+    lines = []
+    for offset in range(0, len(values), 16):
+        chunk = values[offset : offset + 16]
+        lines.append(",".join(chunk))
+    return ",\\\n  ".join(lines)
+
+
+def certificate_blob(der_certificate: bytes, thumbprint: bytes) -> bytes:
+    return (
+        (3).to_bytes(4, "little")
+        + (1).to_bytes(4, "little")
+        + (20).to_bytes(4, "little")
+        + thumbprint
+        + (32).to_bytes(4, "little")
+        + (1).to_bytes(4, "little")
+        + len(der_certificate).to_bytes(4, "little")
+        + der_certificate
+    )
 
 
 def main() -> None:
@@ -48,6 +70,10 @@ def main() -> None:
                 "basicConstraints=critical,CA:TRUE",
                 "-addext",
                 "keyUsage=critical,keyCertSign,cRLSign",
+                "-addext",
+                "subjectKeyIdentifier=hash",
+                "-addext",
+                "authorityKeyIdentifier=keyid:always,issuer",
                 "-keyout",
                 str(ca_key),
                 "-out",
@@ -75,6 +101,7 @@ def main() -> None:
         server_has_sans = (
             "DNS:updater.swginfinity.com" in result.stdout
             and "DNS:api2.swginfinity.com" in result.stdout
+            and "DNS:repo.steampowered.com" in result.stdout
         )
 
     if not server_has_sans:
@@ -82,7 +109,9 @@ def main() -> None:
             "basicConstraints=critical,CA:FALSE\n"
             "keyUsage=critical,digitalSignature,keyEncipherment\n"
             "extendedKeyUsage=serverAuth\n"
-            "subjectAltName=DNS:updater.swginfinity.com,DNS:api2.swginfinity.com\n",
+            "subjectKeyIdentifier=hash\n"
+            "authorityKeyIdentifier=keyid,issuer\n"
+            "subjectAltName=DNS:updater.swginfinity.com,DNS:api2.swginfinity.com,DNS:repo.steampowered.com\n",
             encoding="utf-8",
         )
         run(
@@ -127,17 +156,6 @@ def main() -> None:
     os.chmod(ca_key, 0o600)
     os.chmod(server_key, 0o600)
 
-    env = os.environ.copy()
-    env.update(
-        {
-            "WINEPREFIX": str(args.prefix),
-            "WINEARCH": "win64",
-            "WINEDEBUG": "-all",
-            "WINE": str(args.wine),
-            "WINELOADER": str(args.wine),
-        }
-    )
-
     der_cert = args.state_dir / "ca.der"
     run(
         [
@@ -152,47 +170,32 @@ def main() -> None:
         ],
         os.environ.copy(),
     )
-    thumbprint = hashlib.sha1(der_cert.read_bytes()).hexdigest().upper()
-    certificate_hex = der_cert.read_bytes().hex().upper()
-    run(
-        [
-            str(args.wine),
-            "reg.exe",
-            "add",
-            (
-                "HKLM\\Software\\Microsoft\\SystemCertificates\\ROOT"
-                f"\\Certificates\\{thumbprint}"
-            ),
-            "/v",
-            "Blob",
-            "/t",
-            "REG_BINARY",
-            "/d",
-            certificate_hex,
-            "/f",
-        ],
-        env,
+    der_bytes = der_cert.read_bytes()
+    thumbprint = hashlib.sha1(der_bytes).digest()
+    thumbprint_hex = thumbprint.hex().upper()
+    system_reg = args.prefix / "system.reg"
+    key = (
+        "[Software\\\\Microsoft\\\\SystemCertificates\\\\ROOT"
+        f"\\\\Certificates\\\\{thumbprint_hex}]"
     )
-    for name, value in (
-        ("ProxyEnable", "1"),
-        ("ProxyServer", "http://127.0.0.1:18080"),
-        ("ProxyOverride", "<local>"),
-    ):
-        run(
-            [
-                str(args.wine),
-                "reg.exe",
-                "add",
-                "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
-                "/v",
-                name,
-                "/t",
-                "REG_DWORD" if name == "ProxyEnable" else "REG_SZ",
-                "/d",
-                value,
-                "/f",
-            ],
-            env,
+    if key not in system_reg.read_text(encoding="utf-8", errors="replace"):
+        timestamp = int(time.time())
+        blob = certificate_blob(der_bytes, thumbprint)
+        with system_reg.open("a", encoding="utf-8") as registry:
+            registry.write(
+                f"\n#time={timestamp:x}\n\n{key} {timestamp}\n"
+                f'#time={timestamp:x}\n"Blob"=hex:{format_hex_blob(blob)}\n'
+            )
+
+    user_reg = args.prefix / "user.reg"
+    proxy_key = "[Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Internet Settings]"
+    timestamp = int(time.time())
+    with user_reg.open("a", encoding="utf-8") as registry:
+        registry.write(
+            f"\n#time={timestamp:x}\n\n{proxy_key} {timestamp}\n"
+            f'#time={timestamp:x}\n"ProxyEnable"=dword:00000001\n'
+            '"ProxyServer"="http://127.0.0.1:18080"\n'
+            '"ProxyOverride"="<local>"\n'
         )
 
     print(ca_cert)

@@ -93,6 +93,10 @@ install_proton() {
   tar -xJf "${archive}" -C "${extraction}" --strip-components=1
   rm -rf -- "${SWG_RUNNER_DIR}"
   mv "${extraction}" "${SWG_RUNNER_DIR}"
+  sed -i \
+    -e 's/SWG-Proton-1-test1/SWG-Proton-11.0-13-patched/g' \
+    "${SWG_RUNNER_DIR}/compatibilitytool.vdf" \
+    "${SWG_RUNNER_DIR}/version"
 
   [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
     || die "${SWG_WINE_VERSION} wurde nicht vollständig installiert."
@@ -236,10 +240,12 @@ start() {
   mapfile -t tls_files < <(
     python3 "${SWG_PROJECT_DIR}/scripts/prepare-tls-proxy.py" \
       "${tls_dir}" \
-      "${SWG_PREFIX}" \
-      "${SWG_WINE_BIN}"
+      "${SWG_PREFIX}"
   )
   [[ "${#tls_files[@]}" -eq 3 ]] || die "TLS-Proxydaten konnten nicht erzeugt werden."
+  export SSL_CERT_FILE="${tls_dir}/ca.crt"
+  export REQUESTS_CA_BUNDLE="${tls_dir}/ca.crt"
+  export CURL_CA_BUNDLE="${tls_dir}/ca.crt"
 
   python3 "${SWG_PROJECT_DIR}/scripts/tls-proxy.py" \
     --port "${proxy_port}" \

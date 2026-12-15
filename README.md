@@ -1,7 +1,7 @@
 # SWG Infinity unter Fedora KDE Plasma
 
 Dieses Repository richtet SWG Infinity auf Fedora 45 KDE Plasma mit Lutris ein.
-Es verwendet den gepinnten, für SWG Infinity gepatchten `SWG-Proton-1-test1`-
+Es verwendet den gepinnten, für SWG Infinity gepatchten `SWG-Proton-11.0-13-patched`-
 Runner sowie eine feste WebView2-Runtime. Diese Kombination behebt den
 bekannten weißen Launcher-Bildschirm.
 
@@ -30,7 +30,7 @@ cd swg-infinity-linux
 Das Setup führt diese Schritte aus:
 
 1. Installiert Lutris und benötigte Fedora-Pakete.
-2. Lädt den gepatchten SWG-Proton-1-test1-Runner herunter und prüft die
+2. Lädt den gepatchten SWG-Proton-11.0-13-patched-Runner herunter und prüft die
    SHA-256-Summe.
 3. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity`.
 4. Lädt den aktuellen Infinity Launcher herunter.
@@ -43,7 +43,7 @@ Das Setup führt diese Schritte aus:
 Die Dateien liegen standardmäßig hier:
 
 - Prefix: `~/Games/swg-infinity`
-- SWG-Proton: `~/.local/share/lutris/runners/wine/SWG-Proton-1-test1`
+- SWG-Proton: `~/.local/share/lutris/runners/wine/SWG-Proton-11.0-13-patched`
 - Feste WebView2-Runtime: `~/.local/share/swg-infinity/webview2-fixed`
 - Downloads: `~/.cache/swg-infinity-linux`
 - Status: `~/.local/state/swg-infinity-linux`
@@ -144,7 +144,7 @@ Der Setup-Prozess ist idempotent: Bereits installierte Komponenten werden
 
 `./bin/swg-infinity update` führt diese Schritte aus:
 
-1. Prüft und aktualisiert den gepatchten `SWG-Proton-1-test1`-Runner.
+1. Prüft und aktualisiert den gepatchten `SWG-Proton-11.0-13-patched`-Runner.
 2. Lädt den aktuellen Infinity Launcher herunter; eine neue Datei ersetzt
    nur die vorhandene Launcher-Installation.
 3. Prüft die feste WebView2-Runtime und aktualisiert sie bei einer

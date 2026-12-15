@@ -87,7 +87,7 @@ config = yaml.safe_load((root / "lutris/swg-infinity.yml").read_text(encoding="u
 assert config["runner"] == "wine"
 assert config["game"]["prefix"] == "$GAMEDIR"
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
-assert config["wine"]["version"] == "SWG-Proton-1-test1"
+assert config["wine"]["version"] == "SWG-Proton-11.0-13-patched"
 assert config["wine"]["fsync"] is False
 assert config["wine"]["MouseWarpOverride"] == "disable"
 assert config["system"]["env"]["PROTON_NO_FSYNC"] == "1"

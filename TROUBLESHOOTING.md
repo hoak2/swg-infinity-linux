@@ -6,7 +6,7 @@
 mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
 
 **Lösung:** Das Projekt verwendet den gepatchten Runner
-`SWG-Proton-1-test1` und eine feste WebView2-Runtime. Der Pfad wird über
+`SWG-Proton-11.0-13-patched` und eine feste WebView2-Runtime. Der Pfad wird über
 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` an den Launcher übergeben.
 
 ## Launcher meldet CDN-Fehler beim Spiel-Download

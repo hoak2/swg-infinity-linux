@@ -16,7 +16,11 @@ from urllib.parse import urlsplit
 
 
 UPSTREAM_HOST = "updater.swginfinity.com"
-UPSTREAM_HOSTS = {UPSTREAM_HOST, "api2.swginfinity.com"}
+UPSTREAM_HOSTS = {
+    UPSTREAM_HOST,
+    "api2.swginfinity.com",
+    "repo.steampowered.com",
+}
 
 
 def direct_environment() -> dict[str, str]:
