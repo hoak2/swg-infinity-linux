@@ -93,6 +93,7 @@ WebView2-Argumente selbst setzt. Dauerhaft hilft der Wine-DPI-Wert:
 
 Der Wert (`LogPixels` im Wine-Prefix) gilt für Launcher und Spiel gemeinsam
 und vergrößert auch die Fenster. Eine Trennung ist nicht umgesetzt. Auf einem
-Surface Pro 9 wurden 1.8 bis 2.0 als gut lesbar getestet; bei 2.0 war das
+Surface Pro 9 (13"-Display, 2880×1920, Desktop-Skalierung 2x), auf dem die
+Skalierung eingeführt und getestet wurde, wurden 1.8 bis 2.0 als gut lesbar getestet; bei 2.0 war das
 Fenster sehr groß. Läuft der Launcher beim Ändern noch, gilt der Wert erst
 nach dem nächsten Start.

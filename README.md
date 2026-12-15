@@ -153,6 +153,13 @@ Wine-DPI-Wert ein, dem der Launcher folgt. Die Skalierung ist standardmäßig
 > setzt den Wert zurück (`scale reset`) und passt Auflösung und Oberfläche in
 > den Spieloptionen an.
 
+**Warum und woran getestet:** Auf einem Surface Pro 9 mit einem 13"-Display bei
+2880×1920 (Desktop-Skalierung 2x) war der Launcher bei 100 % kaum lesbar. Die
+Einführung der Skalierung und alle Tests dazu liefen auf dieser Auflösung:
+2.0 war gut lesbar, machte das Fenster aber sehr groß, 1.8 war der beste
+Kompromiss. Auf Displays mit normaler Auflösung (z. B. 1920×1080) brauchst du
+sie in der Regel nicht.
+
 Der Befehl speichert den Wert als `SWG_LAUNCHER_SCALE` in `config/local.env`
 (das lässt sich auch von Hand bearbeiten). `start` zeigt den aktiven Wert beim
 Starten an.
