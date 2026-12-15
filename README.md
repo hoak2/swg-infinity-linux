@@ -7,9 +7,10 @@ bekannten weißen Launcher-Bildschirm.
 
 ## Ziel
 
-Nach dem ersten Befehl ist der Launcher installiert und in Lutris registriert.
-Die einzigen erwarteten manuellen Schritte sind gegebenenfalls der
-`sudo`-Passwortdialog sowie ein möglicher WebView2-/Launcher-Dialog.
+Nach dem ersten Befehl ist der Launcher installiert, die Spiel-Dateien sind
+vollständig synchronisiert und der Eintrag ist in Lutris registriert. Der
+Download umfasst etwa 6.86 GB und kann je nach Verbindung mehrere Stunden
+dauern.
 
 ## Voraussetzungen
 
@@ -36,7 +37,8 @@ Das Setup führt diese Schritte aus:
 5. Extrahiert die offiziellen Launcher-/Anti-Cheat-Dateien nach `C:\SWGInfinity`.
 6. Lädt die feste WebView2-Runtime herunter und prüft ihre SHA-256-Summe.
 7. Stellt die Runtime unter `~/.local/share/swg-infinity/webview2-fixed` bereit.
-8. Registriert SWG Infinity in Lutris mit den getesteten Einstellungen.
+8. Lädt alle 51 SWG-Live-Dateien über Linux `curl` herunter und prüft deren MD5.
+9. Registriert SWG Infinity in Lutris mit den getesteten Einstellungen.
 
 Die Dateien liegen standardmäßig hier:
 
@@ -51,7 +53,7 @@ Die Dateien liegen standardmäßig hier:
 ```bash
 ./bin/swg-infinity start     # über Lutris starten
 ./bin/swg-infinity update    # Launcher aktualisieren
-./bin/swg-infinity sync      # Spiel-Dateien zuverlässig herunterladen
+./bin/swg-infinity sync      # Spiel-Dateien herunterladen oder prüfen
 ./bin/swg-infinity doctor    # Installation prüfen
 ./bin/swg-infinity check     # nur Voraussetzungen prüfen
 ```
@@ -86,6 +88,8 @@ $EDITOR config/local.env
 - `MouseWarpOverride: disable`
 - Feste WebView2-Runtime über `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
 - WebView2 mit `--disable-gpu`, `--disable-gpu-compositing` und ohne Vulkan
+- Native Synchronisation der Spiel-Dateien über Linux `curl` statt des
+  Launcher-internen Windows-/Reqwest-Downloads
 
 Die GPU-Deaktivierung reduziert unter WebView2 bekannte Maus-/Rendering-Probleme.
 Wenn die Maus weiterhin versetzt ist, prüfe zuerst die KDE-Skalierung und
@@ -105,12 +109,28 @@ Wenn der Launcher beim Start gelegentlich abstürzt, starte ihn über Lutris
 einmalig erneut. Die Konfiguration entspricht der Community-Anleitung; ein
 zweiter Start ist weiterhin der bekannte Workaround.
 
+## Bekannte Netzwerkbegrenzung
+
+Der Infinity Launcher verwendet für seine Download-Anfragen eine
+Windows-/Reqwest-HTTPS-Schicht, die unter Proton derzeit nicht zuverlässig
+Verbindungen zum SWG-CDN aufbauen kann. Die Dateien sind trotzdem vollständig
+über Linux `curl` synchronisierbar. Deshalb führt `setup` den Sync
+automatisch aus und `doctor` prüft anschließend alle Dateien.
+
+Die native Synchronisation ist der dokumentierte Workaround. Sie behebt nicht
+die interne Netzwerkimplementierung des Launchers; sie stellt nur sicher,
+dass der Launcher bei einem erfolgreichen Manifest-Check keine Dateien mehr
+herunterladen muss.
+
+Weitere Details stehen in [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
+
 ## Aktualisierung auf einem neuen Rechner
 
 1. Repository klonen.
 2. `./bin/swg-infinity setup` ausführen.
 3. Bei Bedarf `config/local.env` anpassen.
-4. `./bin/swg-infinity start` ausführen.
+4. `./bin/swg-infinity sync` ausführen, falls `setup` unterbrochen wurde.
+5. `./bin/swg-infinity start` ausführen.
 
 Der Setup-Prozess ist idempotent: Bereits installierte Komponenten werden
 übersprungen, der Launcher wird nur bei geändertem Download neu installiert.

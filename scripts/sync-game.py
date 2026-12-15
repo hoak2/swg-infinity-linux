@@ -9,11 +9,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 
-MANIFEST_URL = "https://updater.swginfinity.com/manifest.json"
+DEFAULT_MANIFEST_URL = "https://updater.swginfinity.com/manifest.json"
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--manifest-url", default=DEFAULT_MANIFEST_URL)
     parser.add_argument("target", type=Path)
     parser.add_argument("cache", type=Path)
     return parser.parse_args()
@@ -65,7 +67,7 @@ def main() -> None:
     args = parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     manifest_path = args.cache / "manifest.json"
-    download(MANIFEST_URL, manifest_path)
+    download(args.manifest_url, manifest_path)
 
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -90,6 +92,9 @@ def main() -> None:
             downloaded += int(entry["size"])
             continue
 
+        if args.check_only:
+            raise SystemExit(f"SWG Live ist nicht aktuell: {name}")
+
         print(f"[{index}/{len(entries)}] Lade herunter: {name}")
         download(url, destination)
         actual_md5 = md5sum(destination)
@@ -102,7 +107,10 @@ def main() -> None:
         downloaded += int(entry["size"])
         print(f"  geprüft ({downloaded}/{total} Bytes)")
 
-    print(f"SWG Live vollständig synchronisiert: {len(entries)} Dateien.")
+    if args.check_only:
+        print(f"SWG Live vollständig geprüft: {len(entries)} Dateien.")
+    else:
+        print(f"SWG Live vollständig synchronisiert: {len(entries)} Dateien.")
 
 
 if __name__ == "__main__":

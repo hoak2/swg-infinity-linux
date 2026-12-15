@@ -94,6 +94,61 @@ assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == "$SWG_WE
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 PY
 
+python3 - <<'PY'
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as temporary:
+    root = Path(temporary)
+    target = root / "Live"
+    cache = root / "cache"
+    target.mkdir()
+    cache.mkdir()
+    manifest = {
+        "updatedAt": "test",
+        "required": [
+            {
+                "name": "test.txt",
+                "url": "https://example.invalid/test.txt",
+                "size": 4,
+                "md5": "098f6bcd4621d373cade4e832627b4f6",
+            }
+        ],
+    }
+    (cache / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (target / "test.txt").write_bytes(b"test")
+    subprocess.run(
+        [
+            "python3",
+            "scripts/sync-game.py",
+            "--check-only",
+            "--manifest-url",
+            (cache / "manifest.json").as_uri(),
+            str(target),
+            str(cache),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    (target / "test.txt").write_bytes(b"bad!")
+    result = subprocess.run(
+        [
+            "python3",
+            "scripts/sync-game.py",
+            "--check-only",
+            "--manifest-url",
+            (cache / "manifest.json").as_uri(),
+            str(target),
+            str(cache),
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    assert result.returncode != 0
+PY
+
 if grep -RIn '/home/ano/' . --exclude-dir=.git --exclude='*.log' --exclude='run.sh'; then
   echo "Hardcodierter Benutzerpfad gefunden." >&2
   exit 1

@@ -19,7 +19,7 @@ usage() {
 Verwendung: ./bin/swg-infinity <Befehl>
 
 Befehle:
-  setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2 und Lutris einrichten
+  setup      Fedora-Pakete, SWG-Proton, Prefix, Launcher, WebView2, Spiel-Dateien und Lutris einrichten
   update     Launcher und Lutris-Konfiguration aktualisieren
   start      SWG Infinity über Lutris starten
   sync       SWG Live-Dateien über Linux curl synchronisieren
@@ -194,6 +194,7 @@ setup() {
   download_launcher
   install_launcher
   install_webview2
+  sync_game
   configure_lutris
   doctor
 }
@@ -205,6 +206,7 @@ update() {
   download_launcher
   install_launcher
   install_webview2
+  sync_game
   configure_lutris
   log "Update abgeschlossen."
 }
@@ -253,6 +255,20 @@ doctor() {
     warn "WebView2-Marker fehlt: ${SWG_WEBVIEW2_MARKER}"
     failures=$((failures + 1))
   }
+
+  if [[ -f "${SWG_CACHE_DIR}/game/manifest.json" ]]; then
+    python3 "${SWG_PROJECT_DIR}/scripts/sync-game.py" \
+      --check-only \
+      "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
+      "${SWG_CACHE_DIR}/game" \
+      >/dev/null || {
+      warn "SWG Live ist nicht vollständig oder nicht aktuell."
+      failures=$((failures + 1))
+    }
+  else
+    warn "SWG Live wurde noch nicht synchronisiert."
+    failures=$((failures + 1))
+  fi
 
   if command -v lutris >/dev/null 2>&1; then
     if ! lutris --list-games --json 2>/dev/null \
