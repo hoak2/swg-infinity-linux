@@ -24,6 +24,10 @@ eingerichtet und das Spiel ist in Lutris registriert. Danach genügt
 `./bin/swg-infinity start`. Das Setup ist auf möglichst wenig manuelle
 Schritte ausgelegt und soll auf weiteren Rechnern identisch laufen.
 
+![Infinity Launcher unter Fedora 45 auf einem Surface Pro 9](./docs/launcher.png)
+
+*Der Infinity Launcher läuft unter Fedora 45 KDE Plasma (Surface Pro 9).*
+
 ## Voraussetzungen
 
 - Fedora 45 KDE Plasma, x86_64
