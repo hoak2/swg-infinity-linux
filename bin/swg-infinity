@@ -299,7 +299,7 @@ start() {
 
   local proxy_ready=false
   for _ in {1..20}; do
-    if curl --fail --silent --show-error \
+    if curl --fail --silent \
       --proxy "http://127.0.0.1:${proxy_port}" \
       --cacert "${tls_dir}/ca.crt" \
       --max-time 5 \
