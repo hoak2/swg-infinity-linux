@@ -88,6 +88,17 @@ läuft weiterhin über Lutris, Steam startet nur das Skript. Eine Sicherung von
 `shortcuts.vdf` wird angelegt. Ein erneuter Aufruf aktualisiert den Eintrag.
 Das Repo darf danach nicht verschoben werden.
 
+### Update-Abfrage beim Start
+
+`start` prüft kurz (max. 8 Sekunden), ob das Repository neuere Änderungen hat,
+und fragt dann nach, ob aktualisiert werden soll. Das funktioniert auch als
+Steam-Verknüpfung: Ohne Terminal erscheint ein KDE-Dialog (`kdialog`, alternativ
+`zenity`). Ohne Netz, mit lokalen Änderungen am Repo oder ohne Dialogmöglichkeit
+wird die Abfrage übersprungen und normal gestartet. Abschalten in
+`config/local.env` mit `SWG_AUTO_UPDATE_CHECK=false`. Nach einem Update ggf.
+`./bin/swg-infinity update` ausführen, wenn Runner- oder Launcher-Versionen
+geändert wurden.
+
 ### Deinstallation
 
 ```bash
