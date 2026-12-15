@@ -297,7 +297,7 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
   [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – für das Emulator-Projekt und seine Community:
   [swgemu.com](https://www.swgemu.com)
-- **Grumic** – für die Community-Anleitung im SWG-Infinity-Discord (8.9.2026)
+- **Grumic** – für die Community-Anleitung im SWG-Infinity-Discord
   mit der Ausgangskonfiguration
   (GE-Proton, deaktiviertes Fsync, WebView2).
 - Valve (Proton), GloriousEggroll, Lutris und das Wine-Projekt.
