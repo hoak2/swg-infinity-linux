@@ -1,9 +1,20 @@
 # SWG Infinity unter Fedora (GNOME)
 
+## Schnellstart
+
+Ein Befehl im Terminal richtet alles ein (Pakete, Runner, Launcher, Lutris):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
+```
+
+Danach starten mit `~/swg-infinity-linux/bin/swg-infinity start`. Details und
+Alternativen: [Installation](#installation).
+
 > **English:** Install script to run the **SWG Infinity** launcher and game
 > (Star Wars Galaxies emulator) on **Linux / Fedora** with **Lutris**, **Proton**
 > and **WebView2**. Fixes the white launcher screen and the launcher download
-> errors (`CDN_UNAVAILABLE`). Run `./bin/swg-infinity setup`.
+> errors (`CDN_UNAVAILABLE`). Run the one-liner above (`curl … | bash`) or `./bin/swg-infinity setup`.
 
 Dieses Repository richtet SWG Infinity auf Fedora 45 (GNOME) mit Lutris ein.
 Der Infinity Launcher ist ein Windows-Programm und läuft hier unter Wine/Proton.
