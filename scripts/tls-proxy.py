@@ -8,9 +8,11 @@ import socketserver
 import ssl
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 import urllib.error
+from _thread import LockType
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -138,6 +140,10 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         self._respond(200, manifest_path.read_bytes(), "application/json")
 
     def _serve_game_file(self, name: str) -> None:
+        with self.server.download_lock(name):
+            self._serve_game_file_locked(name)
+
+    def _serve_game_file_locked(self, name: str) -> None:
         destination = self.server.safe_destination(name)
         manifest = self.server.load_manifest()
         entry = next((item for item in manifest.get("required", []) if item["name"] == name), None)
@@ -266,6 +272,12 @@ class ProxyServer(socketserver.ThreadingTCPServer):
         self.context = context
         self.target = target
         self.cache = cache
+        self._download_locks: dict[str, LockType] = {}
+        self._download_locks_guard = threading.Lock()
+
+    def download_lock(self, name: str) -> LockType:
+        with self._download_locks_guard:
+            return self._download_locks.setdefault(name, threading.Lock())
 
     def load_manifest(self) -> dict:
         manifest_path = self.cache / "manifest.json"

@@ -269,6 +269,8 @@ for answer, expected in (("y", 0), ("yes", 0), ("j", 0), ("ja", 0), ("n", 1)):
     os.close(master)
 PY
 
+python3 -m unittest discover -s tests -p test_tls_proxy_lock.py
+
 if grep -RIn '/home/ano/' . --exclude-dir=.git --exclude='*.log' --exclude='run.sh'; then
   echo "Hardcoded user path found." >&2
   exit 1
