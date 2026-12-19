@@ -47,9 +47,17 @@ Schritte ausgelegt und soll auf weiteren Rechnern identisch laufen.
 > Installieren der Pakete erscheint eine Passwortabfrage. Danach starten mit
 > `~/.local/bin/swg-infinity start`.
 
-Bei einer älteren Installation ohne diesen Befehl funktioniert
-`~/swg-infinity-linux/bin/swg-infinity start` (bei abweichendem Zielordner
-entsprechend anpassen). Nach erneutem `setup` steht auch der kurze Pfad bereit.
+Falls `~/.local/bin/swg-infinity` nicht gefunden wird, starte direkt aus dem
+Projektordner (bei abweichendem Speicherort den Pfad entsprechend anpassen):
+
+```bash
+cd ~/swg-infinity-linux
+./bin/swg-infinity start
+```
+
+Das funktioniert auch bei älteren Installationen ohne den kurzen Startpfad.
+Der fehlende Pfad allein weist nicht auf ein Problem mit GNOME hin. Das Setup
+kann den kurzen Pfad anlegen; es ersetzt dabei keine vorhandene Datei.
 
 Einen anderen Zielordner wählst du mit `SWG_INSTALL_DIR=/pfad`. Wer das Skript vor
 dem Ausführen lesen möchte, findet es in [install.sh](install.sh).
