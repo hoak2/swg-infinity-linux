@@ -226,6 +226,7 @@ weil der Launcher die WebView2-Argumente selbst setzt.
 - `WINEFSYNC=0`
 - `MouseWarpOverride: disable`
 - Feste WebView2-Runtime über `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
+- Native .NET-/HTML-Steuerelemente über `WINEDLLOVERRIDES=mscoree,mshtml=`
 - Launcher-Oberfläche (WebView2) mit `--disable-gpu`, `--disable-gpu-compositing`
   und deaktiviertem Vulkan nur für den eingebetteten Browser des Launchers; das
   Spiel selbst nutzt weiterhin Vulkan über DXVK

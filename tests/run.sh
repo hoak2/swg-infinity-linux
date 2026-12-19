@@ -193,6 +193,7 @@ assert config["system"]["env"]["PROTON_NO_FSYNC"] == "1"
 assert config["system"]["env"]["WINEFSYNC"] == "0"
 assert config["system"]["env"]["HTTPS_PROXY"] == "http://127.0.0.1:18080"
 assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == "$SWG_WEBVIEW2_DIR"
+assert config["system"]["env"]["WINEDLLOVERRIDES"] == "mscoree,mshtml="
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 PY
 

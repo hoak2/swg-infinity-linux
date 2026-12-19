@@ -14,6 +14,7 @@ system:
     WAYLAND_DISPLAY: ''
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --disable-gpu --disable-gpu-compositing --disable-features=Vulkan
     WEBVIEW2_BROWSER_EXECUTABLE_FOLDER: $SWG_WEBVIEW2_DIR
+    WINEDLLOVERRIDES: mscoree,mshtml=
     WINEFSYNC: '0'
     all_proxy: http://127.0.0.1:18080
     https_proxy: http://127.0.0.1:18080

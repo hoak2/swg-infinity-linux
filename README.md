@@ -232,6 +232,7 @@ WebView2 arguments itself.
 - `WINEFSYNC=0`
 - `MouseWarpOverride: disable`
 - Fixed WebView2 runtime via `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
+- Native .NET/HTML controls disabled through `WINEDLLOVERRIDES=mscoree,mshtml=`
 - Launcher UI (WebView2) with `--disable-gpu`, `--disable-gpu-compositing` and
   Vulkan disabled for the launcher's embedded browser only; the game itself
   still uses Vulkan via DXVK
