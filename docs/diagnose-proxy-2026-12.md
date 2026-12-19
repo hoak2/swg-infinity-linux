@@ -33,8 +33,8 @@ Pfade, Softwarestände und Daten auf dem Rechner können sich geändert haben.
   wenn der entfernte Branch neue Commits erhält. Vor Änderungen dort
   `git status --short --branch` und `git log -1 --oneline` prüfen.
 - Ein älterer experimenteller Branch `copilot/test-ge-proton-unpatched`
-  enthält einen anderen Streaming-Ansatz (`750333a`). Ein funktionierender
-  vollständiger Launcher-Download damit wurde nicht nachgewiesen; unklar
+  enthielt einen anderen Streaming-Ansatz (`750333a`) und wurde gelöscht. Ein
+  funktionierender vollständiger Launcher-Download damit wurde nicht nachgewiesen; unklar
   blieb insbesondere, ob bei dem Versuch tatsächlich der geänderte Proxy
   lief. Nicht als bestätigten Fix behandeln.
 - PR #3 (`copilot/fedora-multilib-dependencies`) enthält Fedora-Abhängigkeits-
