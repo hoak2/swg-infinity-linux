@@ -70,6 +70,8 @@ install_packages() {
     unzip
     glibc.i686
     gnutls.i686
+    freetype.x86_64
+    freetype.i686
     mesa-libGL.i686
     mesa-dri-drivers
     mesa-dri-drivers.i686
@@ -79,8 +81,10 @@ install_packages() {
     vulkan-loader.i686
   )
 
+  log "Refreshing and upgrading Fedora packages before installing multilib dependencies ..."
+  run_as_root dnf -y upgrade --refresh || die "Fedora package upgrade failed; resolve the DNF error and rerun setup."
   log "Installing Fedora packages ..."
-  run_as_root dnf -y install "${packages[@]}"
+  run_as_root dnf -y install "${packages[@]}" || die "Fedora package installation failed; resolve the DNF error and rerun setup."
 }
 
 install_proton() {
