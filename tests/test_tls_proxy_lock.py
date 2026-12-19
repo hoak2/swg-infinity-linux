@@ -29,7 +29,7 @@ class DownloadLockTest(unittest.TestCase):
             root = Path(directory)
             (root / "manifest.json").write_text(json.dumps({
                 "required": [{
-                    "name": "game.tre",
+                    "name": "string/en/game.tre",
                     "url": "https://example.invalid/game.tre",
                     "md5": hashlib.md5(contents).hexdigest(),
                 }],
@@ -59,12 +59,12 @@ class DownloadLockTest(unittest.TestCase):
 
             def request_again():
                 second_request_started.set()
-                handlers[1]._serve_game_file("game.tre")
+                handlers[1]._serve_game_file("string/en/game.tre")
 
             try:
                 with patch.object(proxy.subprocess, "run", side_effect=download):
                     with ThreadPoolExecutor(max_workers=2) as executor:
-                        first = executor.submit(handlers[0]._serve_game_file, "game.tre")
+                        first = executor.submit(handlers[0]._serve_game_file, "string/en/game.tre")
                         self.assertTrue(first_download_started.wait(5))
                         second = executor.submit(request_again)
                         self.assertTrue(second_request_started.wait(5))
@@ -75,6 +75,7 @@ class DownloadLockTest(unittest.TestCase):
                         first.result(timeout=5)
                         second.result(timeout=5)
                 self.assertEqual(call_count, 1)
+                self.assertEqual((root / "string/en/game.tre").read_bytes(), contents)
             finally:
                 release_download.set()
                 server.server_close()

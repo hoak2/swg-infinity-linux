@@ -154,6 +154,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         if not destination.is_file() or self.server.md5sum(destination) != entry["md5"].lower():
             temporary = destination.with_name(f"{destination.name}.part")
             try:
+                destination.parent.mkdir(parents=True, exist_ok=True)
                 subprocess.run(
                     [
                         "curl",
@@ -176,6 +177,10 @@ class ProxyHandler(socketserver.StreamRequestHandler):
                 temporary.replace(destination)
             except subprocess.CalledProcessError:
                 self._respond(502, b"Game file unavailable")
+                return
+            except OSError as error:
+                print(f"game file storage failed: {error}", file=sys.stderr, flush=True)
+                self._respond(502, b"Game file storage unavailable")
                 return
 
         if self.server.md5sum(destination) != entry["md5"].lower():
