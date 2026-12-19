@@ -20,10 +20,10 @@ Pfade, Softwarestände und Daten auf dem Rechner können sich geändert haben.
 
 - Ausgangspunkt war `main` bei `382dfe2`. Der Schnellinstallationsbefehl
   installiert `main`, nicht automatisch den unten genannten Testbranch.
-- `copilot/test-proxy-download-lock` baut darauf auf: `006aed8` testet eine
-  Dateisperre und einen separaten Proxy-Cache; `bfdf548` ergänzt die
-  automatische Anlage der Cache-Unterordner. Die anschließenden
-  Dokumentations-Commits ändern den Teststand nicht.
+- `fedora-kde-plasma` (zuvor `copilot/test-proxy-download-lock`) baut darauf
+  auf: `006aed8` testet eine Dateisperre und einen separaten Proxy-Cache;
+  `bfdf548` ergänzt die automatische Anlage der Cache-Unterordner. Spätere
+  Änderungen ergänzen FreeType und ein systemweites Fedora-Update im Setup.
 - Der erfolgreiche vollständige Launcher-Download verwendete den Code von
   `006aed8`, **nachdem die Cache-Unterordner manuell angelegt wurden**. Die
   automatische Ordneranlage aus `bfdf548` ist mit einem frischen
