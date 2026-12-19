@@ -56,7 +56,9 @@ Pfade, Softwarestände und Daten auf dem Rechner können sich geändert haben.
    Nach einer Fedora-Aktualisierung und Bibliotheksinstallation verschwand
    dieser Konflikt. Das ursprüngliche Setup hatte keine explizite
    FreeType-i686-Abhängigkeit; im Testbranch wurde sie inzwischen ergänzt.
-   Ein vollständiges frisches Setup ist offen.
+   Der Testbranch führt jetzt außerdem vor der Paketinstallation ein
+   systemweites `dnf -y upgrade --refresh` aus. Ein vollständiges frisches
+   Setup mit diesem automatischen Ablauf ist offen.
 2. Der Launcher meldete zunächst einen WebView2-Fehler `0x800700AA`. Lutris war
    auf dem neuen Rechner zuvor noch nie gestartet worden; beim ersten Öffnen
    lud es weitere Komponenten herunter. UMU-Runtimes `steamrt3` und `steamrt4`

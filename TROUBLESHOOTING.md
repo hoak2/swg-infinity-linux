@@ -31,9 +31,12 @@ library can prevent startup. They were installed on the test machine. Setup
 now includes FreeType for i686 and x86_64; a complete fresh-system setup
 remains unverified.
 
-If Fedora i686 and x86_64 packages conflict due to different versions, first
-review and update packages, for example with `sudo dnf upgrade --refresh`,
-then retry installation. An update resolved the conflict on the test machine.
+Before installing dependencies, setup upgrades Fedora packages system-wide
+with `dnf -y upgrade --refresh`. This aims to avoid version conflicts between
+i686 and x86_64 packages; a manual Fedora update resolved such a conflict on
+the test machine. If the upgrade or installation fails, setup stops. Review
+the DNF error and resolve the conflict before retrying. The new automated
+sequence has not yet been tested on a fresh Fedora system.
 
 Lutris may need additional downloads on first launch. Open Lutris once and
 let those finish before investigating launcher issues. Runtime components

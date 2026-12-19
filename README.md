@@ -48,6 +48,11 @@ manual steps as possible and to run identically on further machines.
 
 ## Installation
 
+> [!IMPORTANT]
+> Before installing dependencies, `setup` upgrades all upgradable Fedora
+> packages system-wide using `dnf -y upgrade --refresh` without prompting for
+> individual package confirmation.
+
 ### Quick install – one command
 
 > [!TIP]
@@ -75,8 +80,9 @@ cd swg-infinity-linux
 
 The setup performs these steps:
 
-1. Installs Lutris and the required Fedora packages, including FreeType and
-   32-bit graphics, Vulkan, GnuTLS and glibc libraries.
+1. Upgrades Fedora packages system-wide and installs Lutris and required
+   packages, including FreeType and 32-bit graphics, Vulkan, GnuTLS and glibc
+   libraries.
 2. Downloads the patched SWG-Proton-11.0-13-patched runner and verifies its
    SHA-256 checksum.
 3. Creates a 64-bit Wine prefix at `~/Games/swg-infinity`.

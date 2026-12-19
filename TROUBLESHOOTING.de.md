@@ -33,11 +33,13 @@ wurden diese nachinstalliert. Das Setup enthält jetzt FreeType für i686 und
 x86_64; die vollständige Einrichtung auf einem frischen System ist noch nicht
 bestätigt.
 
-Kollidieren bei Fedora i686- und x86_64-Pakete wegen unterschiedlicher
-Versionen, zuerst die Paketaktualisierung und den vorgeschlagenen
-Transaktionsumfang prüfen, z. B. mit `sudo dnf upgrade --refresh`. Danach die
-Installation erneut versuchen. Auf dem Testrechner verschwand der Konflikt
-nach einer Fedora-Aktualisierung.
+Das Setup aktualisiert vor der Installation systemweit Fedora-Pakete mit
+`dnf -y upgrade --refresh`. Das soll Versionskonflikte zwischen i686- und
+x86_64-Paketen vermeiden; auf dem Testrechner verschwand ein solcher Konflikt
+nach einer manuellen Fedora-Aktualisierung. Schlägt das Update oder die
+Installation trotzdem fehl, bricht das Setup ab. Die DNF-Meldung prüfen und
+den Konflikt beheben, bevor das Setup erneut gestartet wird. Der neue
+automatische Ablauf ist auf einem frischen Fedora-System noch nicht getestet.
 
 Lutris benötigt gegebenenfalls beim ersten Start zusätzliche Downloads.
 Lutris einmal öffnen und diese abschließen lassen, bevor ein Launcher-Problem
