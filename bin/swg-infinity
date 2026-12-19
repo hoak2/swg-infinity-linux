@@ -68,6 +68,7 @@ install_packages() {
     openssl
     cabextract
     unzip
+    glibc.i686
     mesa-dri-drivers
     mesa-vulkan-drivers
     vulkan-loader
@@ -407,6 +408,10 @@ check_prerequisites() {
       missing=$((missing + 1))
     fi
   done
+  if [[ ! -x /lib/ld-linux.so.2 ]]; then
+    warn "Missing 32-bit glibc loader /lib/ld-linux.so.2. Install it with: sudo dnf install glibc.i686"
+    missing=$((missing + 1))
+  fi
   [[ "${missing}" -eq 0 ]] || die "${missing} prerequisites are missing."
   log "Prerequisites are satisfied."
 }

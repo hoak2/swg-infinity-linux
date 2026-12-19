@@ -8,6 +8,20 @@ cd "${ROOT}"
 for script in bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh; do
   bash -n "${script}"
 done
+
+# Exercise the real package selection without running dnf or requiring Fedora.
+bash -c '
+  source bin/swg-infinity help >/dev/null
+  check_fedora() { :; }
+  require_command() { :; }
+  run_as_root() {
+    [[ "$1" == dnf && "$2" == -y && "$3" == install ]] || return 1
+    shift 3
+    printf "%s\n" "$@" | grep -Fxq glibc.i686
+  }
+  install_packages
+'
+
 python3 - <<'PY'
 import sqlite3
 import subprocess
