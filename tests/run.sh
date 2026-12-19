@@ -9,6 +9,19 @@ for script in bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh; do
   bash -n "${script}"
 done
 
+test_home="$(mktemp -d)"
+trap 'rm -rf -- "${test_home}"' EXIT
+HOME="${test_home}" bash -c '
+  source bin/swg-infinity help >/dev/null
+  install_user_command
+  install_user_command
+'
+(cd "${test_home}" && HOME="${test_home}" ./.local/bin/swg-infinity help >/dev/null)
+rm "${test_home}/.local/bin/swg-infinity"
+printf 'existing\n' > "${test_home}/.local/bin/swg-infinity"
+HOME="${test_home}" bash -c 'source bin/swg-infinity help >/dev/null; install_user_command'
+grep -Fxq existing "${test_home}/.local/bin/swg-infinity"
+
 # Exercise the real package selection without running dnf or requiring Fedora.
 bash -c '
   source bin/swg-infinity help >/dev/null

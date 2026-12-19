@@ -19,7 +19,7 @@ Drei Bausteine machen das zuverlässig möglich:
 
 Nach dem ersten Befehl sind Runner, Wine-Prefix, Launcher und WebView2
 eingerichtet und das Spiel ist in Lutris registriert. Danach genügt
-`./bin/swg-infinity start`. Das Setup ist auf möglichst wenig manuelle
+`~/.local/bin/swg-infinity start`, unabhängig vom aktuellen Ordner. Das Setup ist auf möglichst wenig manuelle
 Schritte ausgelegt und soll auf weiteren Rechnern identisch laufen.
 
 ![Infinity Launcher unter Fedora 45 auf einem Surface Pro 9](./docs/launcher.png)
@@ -45,7 +45,11 @@ Schritte ausgelegt und soll auf weiteren Rechnern identisch laufen.
 >
 > Klont das Repository nach `~/swg-infinity-linux` und startet das Setup. Zum
 > Installieren der Pakete erscheint eine Passwortabfrage. Danach starten mit
-> `~/swg-infinity-linux/bin/swg-infinity start`.
+> `~/.local/bin/swg-infinity start`.
+
+Bei einer älteren Installation ohne diesen Befehl funktioniert
+`~/swg-infinity-linux/bin/swg-infinity start` (bei abweichendem Zielordner
+entsprechend anpassen). Nach erneutem `setup` steht auch der kurze Pfad bereit.
 
 Einen anderen Zielordner wählst du mit `SWG_INSTALL_DIR=/pfad`. Wer das Skript vor
 dem Ausführen lesen möchte, findet es in [install.sh](install.sh).
@@ -82,6 +86,10 @@ Die Dateien liegen standardmäßig hier:
 - Status: `~/.local/state/swg-infinity-linux`
 
 ## Nutzung
+
+Die folgenden relativen Befehle setzen `cd ~/swg-infinity-linux` voraus.
+Alternativ funktioniert nach dem Setup `~/.local/bin/swg-infinity` aus jedem
+Ordner.
 
 ```bash
 ./bin/swg-infinity start     # Proxy starten und Launcher über Lutris öffnen

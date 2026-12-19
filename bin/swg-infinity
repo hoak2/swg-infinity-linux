@@ -2,7 +2,7 @@
 
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 # shellcheck source=../scripts/lib/common.sh
 source "${SCRIPT_DIR}/../scripts/lib/common.sh"
 
@@ -198,6 +198,23 @@ configure_lutris() {
     || die "SWG Infinity was not registered in Lutris."
 }
 
+install_user_command() {
+  local command_dir="${HOME}/.local/bin"
+  local command_path="${command_dir}/swg-infinity"
+  local target="${SWG_PROJECT_DIR}/bin/swg-infinity"
+
+  mkdir -p "${command_dir}"
+  if [[ -L "${command_path}" && "$(readlink "${command_path}")" == "${target}" ]]; then
+    :
+  elif [[ -e "${command_path}" || -L "${command_path}" ]]; then
+    warn "Not replacing existing ${command_path}. Start with: ${target} start"
+    return
+  else
+    ln -s "${target}" "${command_path}"
+  fi
+  log "Start from any directory with: ${command_path} start"
+}
+
 setup() {
   STEP_TOTAL=9
   ensure_dirs
@@ -210,6 +227,7 @@ setup() {
   run_step "Synchronize SWG game files" sync_game
   run_step "Create Lutris entry" configure_lutris
   run_step "Check installation" doctor
+  install_user_command
 }
 
 update() {
@@ -474,6 +492,7 @@ uninstall() {
   log "  - Runner: ${SWG_RUNNER_DIR}"
   log "  - WebView2-Runtime: ${SWG_WEBVIEW2_DIR}"
   log "  - State and local TLS certificates: ${SWG_STATE_DIR}"
+  log "  - User command: ${HOME}/.local/bin/swg-infinity (if created by this installation)"
   [[ "${keep_prefix}" == true ]] \
     || log "  - Wine prefix including game files: ${SWG_PREFIX}"
   [[ "${keep_cache}" == true ]] \
@@ -504,6 +523,10 @@ uninstall() {
   fi
 
   rm -rf -- "${SWG_RUNNER_DIR}" "${SWG_WEBVIEW2_DIR}" "${SWG_STATE_DIR}"
+  if [[ -L "${HOME}/.local/bin/swg-infinity" ]] &&
+    [[ "$(readlink "${HOME}/.local/bin/swg-infinity")" == "${SWG_PROJECT_DIR}/bin/swg-infinity" ]]; then
+    rm -- "${HOME}/.local/bin/swg-infinity"
+  fi
   [[ "${keep_prefix}" == true ]] || rm -rf -- "${SWG_PREFIX}"
   [[ "${keep_cache}" == true ]] || rm -rf -- "${SWG_CACHE_DIR}"
   log "Uninstall complete. Fedora packages (Lutris, etc.) remain installed."

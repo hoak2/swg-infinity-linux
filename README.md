@@ -23,7 +23,7 @@ building blocks make this work reliably:
 ## Goal
 
 After the first command, runner, Wine prefix, launcher and WebView2 are set up
-and the game is registered in Lutris. After that, `./bin/swg-infinity start` is
+and the game is registered in Lutris. After that, `~/.local/bin/swg-infinity start` is
 all you need. The setup is designed to need as few manual steps as possible and
 to run identically on further machines.
 
@@ -50,7 +50,11 @@ to run identically on further machines.
 >
 > Clones the repository to `~/swg-infinity-linux` and starts the setup. A
 > password prompt appears when packages are installed. Afterwards start with
-> `~/swg-infinity-linux/bin/swg-infinity start`.
+> `~/.local/bin/swg-infinity start`.
+
+For an older installation without this command, use
+`~/swg-infinity-linux/bin/swg-infinity start` (adjust for a custom install
+directory). Run `setup` again to create the shorter command.
 
 Choose a different target folder with `SWG_INSTALL_DIR=/path`. If you want to
 read the script before running it, it is in [install.sh](install.sh).
@@ -87,6 +91,9 @@ Files are located here by default:
 - State: `~/.local/state/swg-infinity-linux`
 
 ## Usage
+
+The relative commands below require `cd ~/swg-infinity-linux`. After setup,
+`~/.local/bin/swg-infinity` also works from any directory.
 
 ```bash
 ./bin/swg-infinity start        # start proxy and open the launcher via Lutris
