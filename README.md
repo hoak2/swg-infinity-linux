@@ -66,14 +66,18 @@ cd swg-infinity-linux
 
 The setup performs these steps:
 
-1. Installs Lutris and the required Fedora packages, including 32-bit graphics,
-   Vulkan, GnuTLS and glibc libraries.
+1. Refreshes Fedora repositories and upgrades installed system packages, then
+   installs Lutris and the required libraries, including 32-bit graphics,
+   Vulkan, GnuTLS, glibc and both FreeType architectures. The system-wide
+   upgrade helps prevent conflicts between different 32- and 64-bit versions
+   and may require a reboot.
 2. Downloads the patched SWG-Proton-11.0-13-patched runner and verifies its
    SHA-256 checksum.
 3. Creates a 64-bit Wine prefix at `~/Games/swg-infinity`.
 4. Downloads the current Infinity Launcher.
 5. Extracts the official launcher/anti-cheat files to `C:\SWGInfinity`.
-6. Downloads the fixed WebView2 runtime and verifies its SHA-256 checksum.
+6. Downloads the fixed WebView2 runtime and verifies both the archive and the
+   extracted runtime; updates replace the runtime directory completely.
 7. Provides the runtime at `~/.local/share/swg-infinity/webview2-fixed`.
 8. Pre-downloads the SWG Live files with Linux `curl` and verifies them by MD5
    (optional, see [Network fix](#network-fix); the launcher can also do this
@@ -229,6 +233,7 @@ WebView2 arguments itself.
 - `WINEFSYNC=0`
 - `MouseWarpOverride: disable`
 - Fixed WebView2 runtime via `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
+- Native .NET/HTML controls disabled through `WINEDLLOVERRIDES=mscoree,mshtml=`
 - Launcher UI (WebView2) with `--disable-gpu`, `--disable-gpu-compositing` and
   Vulkan disabled for the launcher's embedded browser only; the game itself
   still uses Vulkan via DXVK

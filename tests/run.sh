@@ -27,15 +27,42 @@ bash -c '
   source bin/swg-infinity help >/dev/null
   check_fedora() { :; }
   require_command() { :; }
+  step=0
   run_as_root() {
+    step=$((step + 1))
+    if [[ "$step" == 1 ]]; then
+      [[ "$*" == "dnf -y upgrade --refresh" ]]
+      return
+    fi
+    [[ "$step" == 2 ]] || return 1
     [[ "$1" == dnf && "$2" == -y && "$3" == install ]] || return 1
     shift 3
-    for package in glibc.i686 gnutls.i686 mesa-libGL.i686 mesa-dri-drivers.i686 mesa-vulkan-drivers.i686 vulkan-loader.i686; do
+    for package in glibc.i686 gnutls.i686 freetype.x86_64 freetype.i686 mesa-libGL.i686 mesa-dri-drivers.i686 mesa-vulkan-drivers.i686 vulkan-loader.i686; do
       printf "%s\n" "$@" | grep -Fxq "$package" || return 1
     done
   }
   install_packages
+  [[ "$step" == 2 ]]
 '
+
+# A failed upgrade must stop setup before package installation.
+if bash -c '
+  source bin/swg-infinity help >/dev/null
+  check_fedora() { :; }
+  require_command() { :; }
+  run_as_root() {
+    [[ "$*" == "dnf -y upgrade --refresh" ]] || exit 99
+    return 1
+  }
+  install_packages
+' >"${test_home}/package-error.log" 2>&1; then
+  echo "Package upgrade failure did not stop setup" >&2
+  exit 1
+else
+  status=$?
+  [[ "${status}" == 1 ]] || exit "${status}"
+  grep -Fq "Fedora package upgrade failed" "${test_home}/package-error.log"
+fi
 
 python3 - <<'PY'
 import sqlite3
@@ -166,6 +193,7 @@ assert config["system"]["env"]["PROTON_NO_FSYNC"] == "1"
 assert config["system"]["env"]["WINEFSYNC"] == "0"
 assert config["system"]["env"]["HTTPS_PROXY"] == "http://127.0.0.1:18080"
 assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == "$SWG_WEBVIEW2_DIR"
+assert config["system"]["env"]["WINEDLLOVERRIDES"] == "mscoree,mshtml="
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 PY
 

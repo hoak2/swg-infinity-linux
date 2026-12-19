@@ -2,6 +2,24 @@
 
 # Fehleranalyse
 
+## Fehlende Bibliotheken oder Fedora-Paketkonflikte
+
+`./bin/swg-infinity setup` aktualisiert installierte Fedora-Pakete, bevor es
+die benötigten 32-Bit-Bibliotheken und FreeType installiert. Das hilft,
+RPM-Dateikonflikte zwischen unterschiedlichen 32- und 64-Bit-Versionen zu
+vermeiden. Meldet DNF weiterhin einen Fehler, das angezeigte Paket- oder
+Repository-Problem beheben und das Setup erneut ausführen.
+
+Der WebView2-Fehler `0x800700AA` bedeutet, dass eine Ressource belegt ist;
+fehlende Bibliotheken allein belegen seine Ursache nicht. Besteht er nach dem
+Setup weiter, ein neues Log aufnehmen. Die Xwayland-`xrandr`-Warnung allein
+zeigt keinen fehlgeschlagenen Start an.
+
+Wenn zwei Installationen dieselbe Prüfsumme für `msedgewebview2.exe`, aber
+unterschiedliche Prüfsummen für das komplette Runtime-Verzeichnis haben,
+`./bin/swg-infinity update` ausführen, um das feste Runtime-Verzeichnis aus dem
+geprüften Archiv vollständig zu ersetzen.
+
 ## Weiße Launcher-Oberfläche
 
 **Ursache:** Die Evergreen-WebView2-Installation aus Winetricks funktioniert

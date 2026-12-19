@@ -2,6 +2,21 @@
 
 # Troubleshooting
 
+## Missing libraries or Fedora package conflicts
+
+`./bin/swg-infinity setup` upgrades installed Fedora packages before installing
+the required 32-bit libraries and FreeType. This helps avoid RPM file conflicts
+between different 32- and 64-bit package versions. If DNF still reports an
+error, resolve the reported package or repository problem and rerun setup.
+
+WebView2 error `0x800700AA` means a resource is busy; missing libraries alone
+do not establish its cause. If it persists after setup, capture a fresh log.
+The Xwayland `xrandr` warning by itself does not indicate a launch failure.
+
+If two installations have the same `msedgewebview2.exe` checksum but a
+different complete-runtime checksum, run `./bin/swg-infinity update` to replace
+the fixed runtime directory from the verified archive.
+
 ## White launcher window
 
 **Cause:** The Evergreen WebView2 installation from Winetricks does not work
