@@ -15,6 +15,11 @@ fehlende Bibliotheken allein belegen seine Ursache nicht. Besteht er nach dem
 Setup weiter, ein neues Log aufnehmen. Die Xwayland-`xrandr`-Warnung allein
 zeigt keinen fehlgeschlagenen Start an.
 
+Wenn zwei Installationen dieselbe Prüfsumme für `msedgewebview2.exe`, aber
+unterschiedliche Prüfsummen für das komplette Runtime-Verzeichnis haben,
+`./bin/swg-infinity update` ausführen, um das feste Runtime-Verzeichnis aus dem
+geprüften Archiv vollständig zu ersetzen.
+
 ## Weiße Launcher-Oberfläche
 
 **Ursache:** Die Evergreen-WebView2-Installation aus Winetricks funktioniert

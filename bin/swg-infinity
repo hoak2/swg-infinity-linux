@@ -165,18 +165,19 @@ install_launcher() {
 }
 
 install_webview2() {
-  if [[ -f "${SWG_WEBVIEW2_MARKER}" \
-    && "$(cat "${SWG_WEBVIEW2_MARKER}")" == "${SWG_WEBVIEW2_ARCHIVE_SHA256}" \
-    && -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]]; then
-    log "WebView2 is marked as installed."
-    return
-  fi
-
   require_command unzip
   require_command curl
 
-  log "Downloading the fixed WebView2 runtime ..."
-  download_file "${SWG_WEBVIEW2_URL}" "${SWG_WEBVIEW2_CACHE}"
+  if [[ -f "${SWG_WEBVIEW2_MARKER}" \
+    && "$(cat "${SWG_WEBVIEW2_MARKER}")" == "${SWG_WEBVIEW2_ARCHIVE_SHA256}" \
+    && -f "${SWG_WEBVIEW2_CACHE}" \
+    && "$(sha256sum "${SWG_WEBVIEW2_CACHE}" | awk '{ print $1 }')" == "${SWG_WEBVIEW2_ARCHIVE_SHA256}" \
+    && -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]]; then
+    log "Checking the fixed WebView2 runtime ..."
+  else
+    log "Downloading the fixed WebView2 runtime ..."
+    download_file "${SWG_WEBVIEW2_URL}" "${SWG_WEBVIEW2_CACHE}"
+  fi
   printf '%s  %s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" "${SWG_WEBVIEW2_CACHE}" | sha256sum --check -
 
   rm -rf -- "${SWG_WEBVIEW2_DIR}"

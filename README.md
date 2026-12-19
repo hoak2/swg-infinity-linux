@@ -76,7 +76,8 @@ The setup performs these steps:
 3. Creates a 64-bit Wine prefix at `~/Games/swg-infinity`.
 4. Downloads the current Infinity Launcher.
 5. Extracts the official launcher/anti-cheat files to `C:\SWGInfinity`.
-6. Downloads the fixed WebView2 runtime and verifies its SHA-256 checksum.
+6. Downloads the fixed WebView2 runtime and verifies both the archive and the
+   extracted runtime; updates replace the runtime directory completely.
 7. Provides the runtime at `~/.local/share/swg-infinity/webview2-fixed`.
 8. Pre-downloads the SWG Live files with Linux `curl` and verifies them by MD5
    (optional, see [Network fix](#network-fix); the launcher can also do this
