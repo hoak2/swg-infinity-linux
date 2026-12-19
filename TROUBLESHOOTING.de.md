@@ -22,6 +22,9 @@ Manifest geprüft. Ein frisches Setup und das inzwischen implementierte
 automatische Anlegen der Unterordner wurden nicht end-to-end getestet.
 Der Testbranch ist nicht `main`.
 
+Der vollständige Verlauf mit Versuchen, gemessenen Ergebnissen, Branches und
+offenen Fragen steht im [Diagnoseprotokoll](docs/diagnose-proxy-2026-12.md).
+
 ## Pakete und erster Lutris-Start
 
 Fehlende i686-Bibliotheken für OpenGL, Vulkan oder GnuTLS und eine fehlende
@@ -146,7 +149,7 @@ Der vorgesehene Update-Prozess ist:
 
 Dabei werden Runner, Launcher, feste WebView2-Runtime und Spiel-Dateien
 aktualisiert. Der Spiel-Sync lädt das aktuelle Manifest über Linux `curl`,
-vergleicht Größe und MD5 jeder Datei und lädt ausschließlich neue oder
+vergleicht die MD5 jeder Datei und lädt ausschließlich neue oder
 geänderte Dateien erneut herunter. Der Launcher selbst kann Updates über den
 lokalen TLS-Proxy herunterladen.
 
@@ -164,9 +167,10 @@ Für einen vollständigen Updatelauf einschließlich Launcher und Runtime ist
 
 ## Verifizierung
 
-`./bin/swg-infinity doctor` prüft Spiel-Dateien anhand des lokal gecachten
-Manifests auf Vollständigkeit, Größe und MD5. Ohne gecachtes Manifest meldet
-der Befehl eine fehlende Synchronisierung.
+`./bin/swg-infinity doctor` führt die Dateiprüfung nur aus, wenn bereits ein
+Manifest im Cache liegt. Dabei lädt `sync-game.py --check-only` zuerst das
+Manifest erneut herunter und prüft dann die benötigten Dateien per MD5; ohne
+gecachtes Manifest meldet `doctor` eine fehlende Synchronisierung.
 
 ## Launcher zu klein / Skalierung
 

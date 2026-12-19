@@ -229,7 +229,8 @@ weil der Launcher die WebView2-Argumente selbst setzt.
 ## Fehleranalyse
 
 Diagnose, bekannte Probleme und verwendete Workarounds stehen gesammelt in
-[TROUBLESHOOTING.de.md](TROUBLESHOOTING.de.md).
+[TROUBLESHOOTING.de.md](TROUBLESHOOTING.de.md). Der konkrete Testverlauf ist
+im [Diagnoseprotokoll](docs/diagnose-proxy-2026-12.md) festgehalten.
 
 ## Aktualisierung auf einem neuen Rechner
 
@@ -253,7 +254,7 @@ Der Setup-Prozess ist idempotent: Bereits installierte Komponenten werden
 3. Prüft die feste WebView2-Runtime und aktualisiert sie bei einer
    Versionsänderung.
 4. Lädt das aktuelle SWG-Manifest über Linux `curl` herunter.
-5. Prüft alle Spiel-Dateien anhand von Größe und MD5 und lädt nur neue oder
+5. Prüft alle Spiel-Dateien anhand ihrer MD5 und lädt nur neue oder
    geänderte Dateien erneut herunter.
 6. Aktualisiert die Lutris-Konfiguration.
 

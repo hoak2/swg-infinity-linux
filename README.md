@@ -235,7 +235,8 @@ WebView2 arguments itself.
 ## Troubleshooting
 
 Diagnosis, known issues and workarounds are collected in
-[TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md). The detailed
+[diagnostic record](docs/diagnose-proxy-2026-12.md) is in German.
 
 ## Setting up a new machine
 
@@ -258,7 +259,7 @@ the launcher is only reinstalled when the download has changed.
    existing launcher installation.
 3. Checks the fixed WebView2 runtime and updates it when the version changes.
 4. Downloads the current SWG manifest with Linux `curl`.
-5. Checks all game files by size and MD5 and only re-downloads new or changed
+5. Checks all game files by MD5 and only re-downloads new or changed
    files.
 6. Updates the Lutris configuration.
 

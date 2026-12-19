@@ -21,6 +21,9 @@ verified against the manifest MD5 in the proxy cache. A fresh setup and the
 subsequently implemented automatic directory creation have not been tested
 end to end. The test branch is not `main`.
 
+The [diagnostic record](docs/diagnose-proxy-2026-12.md) (German) contains the
+full test sequence, observations, branches and outstanding questions.
+
 ## Packages and first Lutris launch
 
 Missing i686 OpenGL, Vulkan or GnuTLS libraries and a missing 32-bit FreeType
@@ -136,7 +139,7 @@ The intended update process is:
 ```
 
 This updates runner, launcher, fixed WebView2 runtime and game files. The game
-sync fetches the current manifest via Linux `curl`, compares size and MD5 of
+sync fetches the current manifest via Linux `curl`, compares the MD5 of
 every file and only re-downloads new or changed files. The launcher itself can
 download updates through the local TLS proxy.
 
@@ -153,9 +156,10 @@ update` is the right command.
 
 ## Verification
 
-`./bin/swg-infinity doctor` checks game files against the locally cached
-manifest for completeness, size and MD5. Without a cached manifest, it reports
-that synchronization is missing.
+`./bin/swg-infinity doctor` runs the game-file check only if a manifest is
+already cached. `sync-game.py --check-only` first downloads the manifest
+again and then checks required files by MD5; without a cached manifest,
+`doctor` reports that synchronization is missing.
 
 ## Launcher too small / scaling
 
