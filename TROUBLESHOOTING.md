@@ -27,9 +27,9 @@ full test sequence, observations, branches and outstanding questions.
 ## Packages and first Lutris launch
 
 Missing i686 OpenGL, Vulkan or GnuTLS libraries and a missing 32-bit FreeType
-library can prevent startup. They were installed on the test machine. The
-current package list does not explicitly depend on FreeType i686, so a
-complete fresh-system setup remains unverified.
+library can prevent startup. They were installed on the test machine. Setup
+now includes FreeType for i686 and x86_64; a complete fresh-system setup
+remains unverified.
 
 If Fedora i686 and x86_64 packages conflict due to different versions, first
 review and update packages, for example with `sudo dnf upgrade --refresh`,

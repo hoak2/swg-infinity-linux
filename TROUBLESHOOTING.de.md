@@ -29,9 +29,9 @@ offenen Fragen steht im [Diagnoseprotokoll](docs/diagnose-proxy-2026-12.md).
 
 Fehlende i686-Bibliotheken für OpenGL, Vulkan oder GnuTLS und eine fehlende
 32-Bit-FreeType-Bibliothek können den Start verhindern. Auf dem Testrechner
-wurden diese nachinstalliert. Die aktuelle Paketliste enthält noch keine
-explizite FreeType-i686-Abhängigkeit; die vollständige Einrichtung auf einem
-frischen System ist daher nicht bestätigt.
+wurden diese nachinstalliert. Das Setup enthält jetzt FreeType für i686 und
+x86_64; die vollständige Einrichtung auf einem frischen System ist noch nicht
+bestätigt.
 
 Kollidieren bei Fedora i686- und x86_64-Pakete wegen unterschiedlicher
 Versionen, zuerst die Paketaktualisierung und den vorgeschlagenen

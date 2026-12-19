@@ -30,7 +30,7 @@ bash -c '
   run_as_root() {
     [[ "$1" == dnf && "$2" == -y && "$3" == install ]] || return 1
     shift 3
-    for package in glibc.i686 gnutls.i686 mesa-libGL.i686 mesa-dri-drivers.i686 mesa-vulkan-drivers.i686 vulkan-loader.i686; do
+    for package in glibc.i686 gnutls.i686 freetype.x86_64 freetype.i686 mesa-libGL.i686 mesa-dri-drivers.i686 mesa-vulkan-drivers.i686 vulkan-loader.i686; do
       printf "%s\n" "$@" | grep -Fxq "$package" || return 1
     done
   }
