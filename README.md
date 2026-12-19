@@ -52,10 +52,6 @@ to run identically on further machines.
 > password prompt appears when packages are installed. Afterwards start with
 > `~/.local/bin/swg-infinity start`.
 
-For an older installation without this command, use
-`~/swg-infinity-linux/bin/swg-infinity start` (adjust for a custom install
-directory). Run `setup` again to create the shorter command.
-
 Choose a different target folder with `SWG_INSTALL_DIR=/path`. If you want to
 read the script before running it, it is in [install.sh](install.sh).
 
