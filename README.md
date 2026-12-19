@@ -29,7 +29,7 @@ manual steps as possible and to run identically on further machines.
 
 ![Infinity Launcher on Fedora 45 on a Surface Pro 9](./docs/launcher.png)
 
-*The Infinity Launcher running on Fedora 45 Workstation with GNOME/Wayland (Surface Pro 9, display 2880×1920 @ 2x).*
+*The Infinity Launcher running on Fedora 45 Workstation with GNOME/Wayland (Surface Pro 9, display 2880×1920 @ 2x).* 
 
 ## Requirements
 
@@ -42,6 +42,7 @@ manual steps as possible and to run identically on further machines.
 
 ### Quick install – one command
 
+> [!TIP]
 > **Run in a terminal:**
 >
 > ```bash
