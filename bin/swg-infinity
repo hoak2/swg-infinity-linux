@@ -69,9 +69,14 @@ install_packages() {
     cabextract
     unzip
     glibc.i686
+    gnutls.i686
+    mesa-libGL.i686
     mesa-dri-drivers
+    mesa-dri-drivers.i686
     mesa-vulkan-drivers
+    mesa-vulkan-drivers.i686
     vulkan-loader
+    vulkan-loader.i686
   )
 
   log "Installing Fedora packages ..."
@@ -181,6 +186,7 @@ install_webview2() {
 configure_lutris() {
   require_command lutris
   require_command python3
+  [[ -x "${SWG_WINE_BIN}" ]] || die "Wine executable missing: ${SWG_WINE_BIN}. Run setup again."
 
   local database="${SWG_XDG_DATA_HOME}/lutris/pga.db"
 
@@ -191,7 +197,8 @@ configure_lutris() {
     "${SWG_XDG_DATA_HOME}/lutris/games" \
     "${SWG_LUTRIS_GAME_SLUG}" \
     "${SWG_PREFIX}" \
-    "${SWG_WEBVIEW2_DIR}"
+    "${SWG_WEBVIEW2_DIR}" \
+    "${SWG_WINE_BIN}"
 
   lutris --list-games --json 2>/dev/null \
     | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \

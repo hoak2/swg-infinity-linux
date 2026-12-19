@@ -30,7 +30,9 @@ bash -c '
   run_as_root() {
     [[ "$1" == dnf && "$2" == -y && "$3" == install ]] || return 1
     shift 3
-    printf "%s\n" "$@" | grep -Fxq glibc.i686
+    for package in glibc.i686 gnutls.i686 mesa-libGL.i686 mesa-dri-drivers.i686 mesa-vulkan-drivers.i686 vulkan-loader.i686; do
+      printf "%s\n" "$@" | grep -Fxq "$package" || return 1
+    done
   }
   install_packages
 '
@@ -88,6 +90,7 @@ with tempfile.TemporaryDirectory() as temporary:
             "swg-infinity",
             str(prefix),
             str(temporary_path / "webview2"),
+            str(temporary_path / "runner with spaces" / "files/bin/wine"),
         ],
         check=True,
     )
@@ -100,9 +103,23 @@ with tempfile.TemporaryDirectory() as temporary:
     )
     assert config["game"]["prefix"] == str(prefix)
     assert config["game"]["exe"] == str(prefix / "drive_c/SWGInfinity/infinity-launcher.exe")
+    assert config["wine"]["version"] == "custom"
+    assert config["wine"]["custom_wine_path"] == str(temporary_path / "runner with spaces" / "files/bin/wine")
     assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == (
         "Z:" + str(temporary_path / "webview2").replace("/", "\\")
     )
+    config_file = temporary_path / "games" / f"{config_path}.yml"
+    config_file.write_text("wine:\n  version: old-runner\n", encoding="utf-8")
+    subprocess.run(
+        [
+            "python3", "scripts/register-lutris.py", str(database),
+            "lutris/swg-infinity.yml", str(temporary_path / "games"), "swg-infinity",
+            str(prefix), str(temporary_path / "webview2"),
+            str(temporary_path / "runner with spaces" / "files/bin/wine"),
+        ],
+        check=True,
+    )
+    assert yaml.safe_load(config_file.read_text(encoding="utf-8"))["wine"] == config["wine"]
     dpi_prefix = temporary_path / "dpi"
     dpi_prefix.mkdir()
     (dpi_prefix / "user.reg").write_text(
@@ -140,7 +157,8 @@ config = yaml.safe_load((root / "lutris/swg-infinity.yml").read_text(encoding="u
 assert config["runner"] == "wine"
 assert config["game"]["prefix"] == "$GAMEDIR"
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
-assert config["wine"]["version"] == "SWG-Proton-11.0-13-patched"
+assert config["wine"]["version"] == "custom"
+assert config["wine"]["custom_wine_path"] == "$SWG_WINE_BIN"
 assert config["wine"]["fsync"] is False
 assert config["system"]["gamemode"] is False
 assert config["wine"]["MouseWarpOverride"] == "disable"

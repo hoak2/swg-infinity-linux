@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
 import sqlite3
 import time
 from pathlib import Path
@@ -14,6 +15,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("slug")
     parser.add_argument("prefix", type=Path)
     parser.add_argument("webview_dir", type=Path)
+    parser.add_argument("wine_bin", type=Path)
     return parser.parse_args()
 
 
@@ -86,6 +88,7 @@ def main() -> None:
     config = args.source_config.read_text(encoding="utf-8")
     config = config.replace("$GAMEDIR", str(args.prefix))
     config = config.replace("$SWG_WEBVIEW2_DIR", windows_webview_dir)
+    config = config.replace("$SWG_WINE_BIN", json.dumps(str(args.wine_bin)))
     (args.config_dir / f"{config_path}.yml").write_text(config, encoding="utf-8")
 
 
