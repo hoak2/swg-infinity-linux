@@ -2,6 +2,46 @@
 
 # Fehleranalyse
 
+## Diagnose und Teststand
+
+```bash
+./bin/swg-infinity doctor
+lutris -d
+```
+
+Der Setup-Status liegt unter `~/.local/state/swg-infinity-linux`. Logs können
+Umgebungsvariablen oder andere sensible Daten enthalten; vor dem Teilen nur
+relevante Zeilen auswählen und persönliche Daten entfernen.
+
+Auf Fedora 45 mit KDE/Wayland und Intel UHD 630 startete der Launcher in
+einem getrennten Vergleichs-Prefix mit `SWG-Proton-11.0-13-patched`. Mit dem
+Proxy-Testbranch, getrenntem Cache und nach manuellem Anlegen der
+Cache-Unterordner wurden der Launcher-Download abgeschlossen und das Spiel
+gestartet. Eine große Datei wurde im Proxy-Cache auch per MD5 gegen das
+Manifest geprüft. Ein frisches Setup und das inzwischen implementierte
+automatische Anlegen der Unterordner wurden nicht end-to-end getestet.
+Der Testbranch ist nicht `main`.
+
+## Pakete und erster Lutris-Start
+
+Fehlende i686-Bibliotheken für OpenGL, Vulkan oder GnuTLS und eine fehlende
+32-Bit-FreeType-Bibliothek können den Start verhindern. Auf dem Testrechner
+wurden diese nachinstalliert. Die aktuelle Paketliste enthält noch keine
+explizite FreeType-i686-Abhängigkeit; die vollständige Einrichtung auf einem
+frischen System ist daher nicht bestätigt.
+
+Kollidieren bei Fedora i686- und x86_64-Pakete wegen unterschiedlicher
+Versionen, zuerst die Paketaktualisierung und den vorgeschlagenen
+Transaktionsumfang prüfen, z. B. mit `sudo dnf upgrade --refresh`. Danach die
+Installation erneut versuchen. Auf dem Testrechner verschwand der Konflikt
+nach einer Fedora-Aktualisierung.
+
+Lutris benötigt gegebenenfalls beim ersten Start zusätzliche Downloads.
+Lutris einmal öffnen und diese abschließen lassen, bevor ein Launcher-Problem
+weiter eingegrenzt wird. Im Test waren Laufzeitkomponenten anfangs nicht
+vollständig initialisiert; daraus folgt nicht, dass dies jede Startstörung
+erklärt.
+
 ## Weiße Launcher-Oberfläche
 
 **Ursache:** Die Evergreen-WebView2-Installation aus Winetricks funktioniert
@@ -13,6 +53,17 @@ mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
 Der gepatchte Runner `SWG-Proton-11.0-13-patched` ist ein eigener Fix: Er enthält
 einen Wine-ole32-Patch (keine Referenz auf das registrierte Drop-Target), der
 einen Absturz in `RevokeDragDrop` beim Schließen des Launcher-Fensters verhindert.
+Der Runner basiert auf dwproton 11.0-13, nicht auf GE-Proton. Die ursprüngliche
+Community-Anleitung nennt GE-Proton 10-34, deaktiviertes Fsync und den
+WebView2-Evergreen-Bootstrapper; dieses Projekt verwendet stattdessen den
+gepatchten Runner und die feste Runtime. Diese Ansätze nicht ungeprüft mischen.
+Ein transparenter Launcher mit GE-Proton 10-34 im alten Prefix und ein
+funktionierender Launcher in einem anderen Prefix belegen weder den Runner
+noch WebView2 allein als Ursache.
+
+Die Lutris-Konfiguration deaktiviert Fsync und Mouse Warp Override; außerdem
+werden GPU-Compositing und Vulkan nur für den eingebetteten WebView2-Browser
+deaktiviert, nicht für das Spiel.
 
 ## Launcher meldet CDN-Fehler beim Spiel-Download
 
@@ -20,14 +71,45 @@ einen Absturz in `RevokeDragDrop` beim Schließen des Launcher-Fensters verhinde
 `CDN_UNAVAILABLE` beziehungsweise unterbrochene Downloads. Gleichzeitig
 erreichen Linux `curl`, DNS und die SWG-CDN-Endpunkte den Server korrekt.
 
-**Ursache:** Die Windows-/reqwest-HTTPS-Schicht des Launchers baut unter
-Proton nicht zuverlässig direkte Verbindungen zum SWG-CDN auf. Dies ist kein
-Schreib-, Prefix- oder Speicherplatzproblem.
+**Mögliche Ursache:** Die Windows-/reqwest-HTTPS-Schicht des Launchers baut
+unter Proton nicht immer direkte Verbindungen zum SWG-CDN auf. Andere Ursachen
+wie Schreibfehler, fehlende Ordner oder Speicherplatz sind dadurch nicht
+ausgeschlossen.
 
 **Fix:** `./bin/swg-infinity start` erstellt eine lokale Zertifizierungsstelle,
 vertraut ihr im Wine-Prefix und startet einen lokalen HTTPS-Proxy. Der
-Launcher nutzt diesen Proxy über die Windows-Systemproxy-Einstellungen. Der
-Proxy beendet sich automatisch mit dem Launcher.
+Launcher nutzt diesen Proxy über die Windows-Systemproxy-Einstellungen. Das
+Startskript beendet den Proxy beim Beenden. Nach einem Abbruch können
+Download-Kindprozesse weiterlaufen; dies wurde im Test beobachtet.
+
+Die lokale CA und ihr Schlüssel liegen standardmäßig unter
+`~/.local/state/swg-infinity-linux/tls`; die CA wird im Wine-Prefix
+registriert, nicht systemweit installiert. Der Proxy akzeptiert die Hosts
+`updater.swginfinity.com`, `api2.swginfinity.com` und
+`repo.steampowered.com`. Er lädt Manifest und Spiel-Dateien mit Linux `curl`;
+die Spiel-Dateien werden vor der Antwort per Manifest-MD5 geprüft.
+
+### Wiederholte Downloads und `curl`-Fehler
+
+Im ursprünglichen Proxy führten wiederholte Anfragen im Test zu drei
+gleichzeitigen `curl`-Prozessen für dieselbe `.part`-Datei. Die resultierende
+Datei war größer als die im Manifest angegebene Größe. Die genaue Ursache
+der Beschädigung ist nicht abschließend bewiesen; parallele Schreibvorgänge
+sind eine plausible Erklärung, warum das Verhalten zwischen Rechnern variiert.
+
+Der Testbranch serialisiert Anfragen pro Datei und nutzt einen vom
+Spielverzeichnis getrennten Cache unter
+`~/.cache/swg-infinity-linux/proxy-game-lock-test`. Dort liegt eine zusätzliche
+Kopie der Dateien: ausreichend freien Speicher einplanen. Der Launcher legt
+seine eigenen Ordner im Prefix an, nicht die Ordner im Proxy-Cache. Der Proxy
+legt fehlende Cache-Unterordner inzwischen bei Bedarf an; diese Ergänzung ist
+noch nicht durchgehend mit einem frischen Download getestet.
+
+`curl: (23)` kann auf ein Schreibproblem hinweisen; im Test fehlten
+Cache-Unterordner, obwohl genügend Speicher frei war. `curl: (33)` betraf einen
+Fortsetzungsversuch; ein späterer Test für Byte 0 erhielt HTTP 206. Das beweist
+weder, dass jeder Fortsetzungsversuch funktioniert, noch dass der Server
+grundsätzlich keine Bytebereiche unterstützt.
 
 **Fallback:** `./bin/swg-infinity sync` lädt das aktuelle Manifest und alle
 benötigten Dateien über Linux `curl` herunter. Jede Datei wird mit der im
@@ -49,7 +131,7 @@ Die Dateien liegen unter:
 
 ## Grenzen des TLS-Fixes
 
-Der lokale Proxy behebt die direkte Windows-/reqwest-Verbindung zum SWG-CDN.
+Der lokale Proxy umgeht die direkte Windows-/reqwest-Verbindung zum SWG-CDN.
 Er ersetzt keine zukünftige Korrektur in der Launcher-/reqwest-Implementierung.
 Der native Sync bleibt für Reparaturen und automatisierte Installationen
 verfügbar.
@@ -82,8 +164,9 @@ Für einen vollständigen Updatelauf einschließlich Launcher und Runtime ist
 
 ## Verifizierung
 
-`./bin/swg-infinity doctor` prüft anhand des aktuellen Manifests, dass keine
-Datei fehlt und Größe sowie MD5 aller Dateien stimmen.
+`./bin/swg-infinity doctor` prüft Spiel-Dateien anhand des lokal gecachten
+Manifests auf Vollständigkeit, Größe und MD5. Ohne gecachtes Manifest meldet
+der Befehl eine fehlende Synchronisierung.
 
 ## Launcher zu klein / Skalierung
 

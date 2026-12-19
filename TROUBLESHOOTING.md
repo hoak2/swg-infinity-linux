@@ -2,6 +2,41 @@
 
 # Troubleshooting
 
+## Diagnosis and test status
+
+```bash
+./bin/swg-infinity doctor
+lutris -d
+```
+
+Setup state is stored in `~/.local/state/swg-infinity-linux`. Logs can contain
+environment variables or other sensitive data; share only relevant lines and
+remove personal data first.
+
+On Fedora 45 with KDE/Wayland and Intel UHD 630, the launcher opened in a
+separate comparison prefix using `SWG-Proton-11.0-13-patched`. With the proxy
+test branch, a separate cache and manually created cache directories, the
+launcher download completed and the game started. One large file was also
+verified against the manifest MD5 in the proxy cache. A fresh setup and the
+subsequently implemented automatic directory creation have not been tested
+end to end. The test branch is not `main`.
+
+## Packages and first Lutris launch
+
+Missing i686 OpenGL, Vulkan or GnuTLS libraries and a missing 32-bit FreeType
+library can prevent startup. They were installed on the test machine. The
+current package list does not explicitly depend on FreeType i686, so a
+complete fresh-system setup remains unverified.
+
+If Fedora i686 and x86_64 packages conflict due to different versions, first
+review and update packages, for example with `sudo dnf upgrade --refresh`,
+then retry installation. An update resolved the conflict on the test machine.
+
+Lutris may need additional downloads on first launch. Open Lutris once and
+let those finish before investigating launcher issues. Runtime components
+were initially not fully initialized in the test; that does not mean this
+explains every startup failure.
+
 ## White launcher window
 
 **Cause:** The Evergreen WebView2 installation from Winetricks does not work
@@ -13,6 +48,16 @@ to the launcher via `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`.
 The patched runner `SWG-Proton-11.0-13-patched` is a separate fix: it contains
 a Wine ole32 patch (no reference held on the registered drop target) that
 prevents a crash in `RevokeDragDrop` when the launcher window is closed.
+The runner is based on dwproton 11.0-13, not GE-Proton. The original community
+guide mentions GE-Proton 10-34, disabled fsync and the WebView2 Evergreen
+bootstrapper; this project uses the patched runner and fixed runtime instead.
+Do not mix these approaches without testing. A transparent launcher with
+GE-Proton 10-34 in the old prefix and a working launcher in another prefix
+do not establish the runner or WebView2 alone as the cause.
+
+The Lutris configuration disables fsync and Mouse Warp Override; GPU
+compositing and Vulkan are disabled only for the embedded WebView2 browser,
+not the game.
 
 ## Launcher reports CDN errors when downloading the game
 
@@ -20,14 +65,43 @@ prevents a crash in `RevokeDragDrop` when the launcher window is closed.
 interrupted downloads. At the same time, Linux `curl`, DNS and the SWG CDN
 endpoints reach the server correctly.
 
-**Cause:** Under Proton, the launcher's Windows/reqwest HTTPS layer does not
-reliably establish direct connections to the SWG CDN. This is not a write,
-prefix or disk space problem.
+**Possible cause:** Under Proton, the launcher's Windows/reqwest HTTPS layer
+does not always establish direct connections to the SWG CDN. This does not
+rule out other causes such as write errors, missing directories or disk space.
 
 **Fix:** `./bin/swg-infinity start` creates a local certificate authority,
 trusts it in the Wine prefix and starts a local HTTPS proxy. The launcher uses
-this proxy through the Windows system proxy settings. The proxy stops
-automatically together with the launcher.
+this proxy through the Windows system proxy settings. The start script stops
+the proxy on exit. Download child processes may remain after an interruption;
+this was observed during testing.
+
+The local CA and its key are stored by default in
+`~/.local/state/swg-infinity-linux/tls`; the CA is registered in the Wine
+prefix, not installed system-wide. The proxy accepts the hosts
+`updater.swginfinity.com`, `api2.swginfinity.com` and
+`repo.steampowered.com`. It uses Linux `curl` for the manifest and game files,
+and verifies game files against the manifest MD5 before responding.
+
+### Repeated downloads and `curl` errors
+
+In the original proxy, repeated requests led to three simultaneous `curl`
+processes for the same `.part` file during testing. The resulting file was
+larger than the size in the manifest. The exact cause of the corruption is not
+conclusively established; concurrent writes are a plausible explanation for
+behavior varying between machines.
+
+The test branch serializes requests per file and uses a cache separate from
+the game directory, under `~/.cache/swg-infinity-linux/proxy-game-lock-test`.
+This keeps an additional copy of the files, so allow sufficient disk space.
+The launcher creates its own directories in the prefix, not directories in
+the proxy cache. The proxy now creates missing cache directories on demand;
+this addition has not yet been tested end to end with a fresh download.
+
+`curl: (23)` can indicate a write problem; in the test, cache directories were
+missing despite sufficient disk space. `curl: (33)` occurred on a resume
+attempt; a later request for byte 0 returned HTTP 206. This neither proves
+that every resume attempt works nor that the server generally lacks range
+support.
 
 **Fallback:** `./bin/swg-infinity sync` downloads the current manifest and all
 required files with Linux `curl`. Every file is verified against the MD5 sum
@@ -49,7 +123,7 @@ The files are located at:
 
 ## Limits of the TLS fix
 
-The local proxy fixes the direct Windows/reqwest connection to the SWG CDN. It
+The local proxy avoids the direct Windows/reqwest connection to the SWG CDN. It
 does not replace a future fix in the launcher/reqwest implementation. The
 native sync remains available for repairs and automated installations.
 
@@ -79,8 +153,9 @@ update` is the right command.
 
 ## Verification
 
-`./bin/swg-infinity doctor` uses the current manifest to check that no file is
-missing and that size and MD5 of all files match.
+`./bin/swg-infinity doctor` checks game files against the locally cached
+manifest for completeness, size and MD5. Without a cached manifest, it reports
+that synchronization is missing.
 
 ## Launcher too small / scaling
 
