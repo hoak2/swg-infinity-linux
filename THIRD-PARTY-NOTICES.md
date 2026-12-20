@@ -47,6 +47,15 @@ Microsoft software, copyright Microsoft Corporation. The license notice is in
 `v1.0.1`). See the
 [WebView2 distribution documentation](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution).
 
+## UMU and Steam Linux Runtime
+
+`setup` downloads the official UMU 1.4.4 release of
+[umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) (GPLv3)
+after verifying its SHA-256 checksum; this project does not redistribute it.
+The zipapp bundles urllib3, six, python-xlib and truststore under their own
+licenses. On first use UMU downloads the Steam Linux Runtime from Valve into
+`~/.local/share/umu`; it keeps its own licenses.
+
 ## SWG Infinity
 
 This project is an unofficial compatibility layer. It does not distribute SWG

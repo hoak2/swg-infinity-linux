@@ -56,20 +56,22 @@ dem Ausführen lesen möchte, findet es in [install.sh](install.sh).
 `setup` installiert UMU automatisch, wenn kein funktionierendes `umu-run`
 gefunden wird: Es lädt das offizielle UMU-1.4.4-Zipapp-Release, prüft dessen
 SHA-256-Summe und installiert es nach
-`~/.local/share/lutris/runtime/umu/umu-run`. Beim ersten Start lädt UMU die
-Steam-Runtime (mehrere hundert MB) nach `~/.local/share/umu`.
+`~/.local/share/lutris/runtime/umu/umu-run`. Beim ersten Einsatz (während des
+Setups) lädt UMU die Steam-Runtime (rund 700 MB) nach `~/.local/share/umu`.
 
 Fedora 45 hat kein `umu-launcher`-Paket, und die RPMs aus dem UMU-Release
 lassen sich dort nicht installieren (sie erwarten eine ältere Python-ABI).
-Für eine manuelle Installation (Offline-Rechner oder eigenes `SWG_UMU_RUN`):
+Für eine manuelle Installation (Offline-Rechner oder eigenes `SWG_UMU_RUN`)
+vor dem Installieren beide SHA-256-Summen prüfen:
 
 ```bash
-# Archiv-SHA256: eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
 curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
+# Archiv-SHA256, erwartet: eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
+sha256sum umu-launcher-1.4.4-zipapp.tar
 tar -xf umu-launcher-1.4.4-zipapp.tar
+# Launcher-SHA256, erwartet: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
+sha256sum umu/umu-run
 install -Dm755 umu/umu-run ~/.local/bin/umu-run
-sha256sum ~/.local/bin/umu-run
-# erwartet: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
 ```
 
 Eine manuelle Installation unter `~/.local/bin` wird automatisch gefunden.
@@ -176,7 +178,8 @@ geändert wurden.
 Entfernt den Lutris-Eintrag, die Steam-Verknüpfung (Steam wird beendet und neu gestartet),
 Runner, WebView2-Runtime, Status inkl. lokaler TLS-Zertifikate, den Wine-Prefix
 mit den Spiel-Dateien und den Download-Cache. Das Repository, `config/local.env`
-und installierte Fedora-Pakete bleiben erhalten.
+und installierte Fedora-Pakete bleiben erhalten. Auch UMU und die Steam-Runtime
+bleiben erhalten (siehe [Bekannte Einschränkungen](#bekannte-einschränkungen)).
 
 Alternativ stehen dieselben Befehle über `make` bereit:
 
@@ -304,7 +307,7 @@ nicht im Linux-System oder Browser.
 
 Weitere Details stehen in [TROUBLESHOOTING.de.md](./TROUBLESHOOTING.de.md).
 
-## Aktualisierung auf einem neuen Rechner
+## Einrichtung auf einem neuen Rechner
 
 1. Repository klonen.
 2. `./bin/swg-infinity setup` ausführen.
@@ -339,7 +342,11 @@ lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
 - `update` installiert oder aktualisiert UMU nicht. Fehlt UMU (zum Beispiel
   vor dem Anlegen eines neuen Prefixes), einmal `setup` ausführen.
 - `uninstall` behält die UMU-Installation im Lutris-Runtime-Verzeichnis, da
-  Lutris sie mit anderen Spielen teilen kann.
+  Lutris sie mit anderen Spielen teilen kann. Auch die Steam-Runtime unter
+  `~/.local/share/umu` (rund 700 MB mit dem gepinnten Runner, mehr wenn weitere
+  Proton-Versionen genutzt werden) und der UMU-Cache unter `~/.cache/umu`
+  bleiben erhalten. Diese Verzeichnisse selbst löschen, sobald kein anderes
+  Spiel sie mehr braucht.
 - Downloads sind nicht gesperrt. `setup`, `update` und `start` nicht parallel
   ausführen.
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Transfer only committed project files to both Fedora test VMs as a Git bundle.
 # No credentials, config/local.env, logs, caches or untracked files are copied.
+# The default addresses, user and key name are the maintainer's local test
+# configuration, not part of the project configuration. Override them with the
+# environment variables listed in the usage text.
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,6 +21,9 @@ Usage: scripts/transfer-to-vms.sh [--dry-run]
 Erstellt ein Git-Bundle des aktuellen, sauberen Branches und überträgt es per
 SSH/SCP auf swg-test-gnome und swg-test-kde. Zugangsdaten, config/local.env,
 Logs, Caches und nicht committete Dateien werden nicht übertragen.
+
+Die Standardwerte für Adressen, Benutzer und Schlüssel sind die lokale
+Testkonfiguration des Maintainers. Für eigene VMs die Variablen unten setzen.
 
 Umgebungsvariablen:
   SWG_VM_GNOME, SWG_VM_KDE   IP-Adressen der VMs

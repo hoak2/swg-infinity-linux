@@ -17,7 +17,11 @@ mit einem Fehler ab, statt still auf reines Wine zurückzufallen. Vollständige
 bestehende Prefixe bleiben unverändert. Ein unvollständiger Prefix (eine der
 `*.reg`-Dateien fehlt) wird mit Warnung und ohne Löschen von Daten erneut über
 UMU initialisiert. Für einen neuen Prefix z. B. in `config/local.env` ein
-anderes `SWG_PREFIX` setzen und das Setup erneut ausführen.
+anderes `SWG_PREFIX` setzen und das Setup erneut ausführen. Die Spiel-Dateien
+bleiben im alten Prefix. Das Setup lädt das Spiel daher erneut vollständig in
+den neuen Prefix herunter, sofern der Ordner `drive_c/SWG Infinity` nicht
+zuvor aus dem alten Prefix übernommen wird; vorhandene Dateien werden dann per
+MD5 geprüft statt geladen.
 
 Der gepatchte Runner `SWG-Proton-11.0-13-patched` ist ein eigener Fix: Er enthält
 einen Wine-ole32-Patch (keine Referenz auf das registrierte Drop-Target), der

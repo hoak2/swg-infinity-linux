@@ -61,20 +61,23 @@ read the script before running it, it is in [install.sh](install.sh).
 
 `setup` installs UMU automatically when no working `umu-run` is found: it
 downloads the official UMU 1.4.4 zipapp release, verifies its SHA-256 checksum
-and installs it to `~/.local/share/lutris/runtime/umu/umu-run`. On first use UMU
-downloads the Steam runtime (several hundred MB) into `~/.local/share/umu`.
+and installs it to `~/.local/share/lutris/runtime/umu/umu-run`. On first use
+(during `setup`) UMU downloads the Steam runtime (about 700 MB) into
+`~/.local/share/umu`.
 
 Fedora 45 has no `umu-launcher` package, and the RPMs attached to the UMU
 release do not install there (they require an older Python ABI). For a manual
-installation (offline machine or custom `SWG_UMU_RUN`):
+installation (offline machine or custom `SWG_UMU_RUN`), verify both SHA-256
+checksums before installing:
 
 ```bash
-# archive sha256: eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
 curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
+# archive sha256, expected: eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
+sha256sum umu-launcher-1.4.4-zipapp.tar
 tar -xf umu-launcher-1.4.4-zipapp.tar
+# launcher sha256, expected: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
+sha256sum umu/umu-run
 install -Dm755 umu/umu-run ~/.local/bin/umu-run
-sha256sum ~/.local/bin/umu-run
-# expected: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
 ```
 
 A manual installation in `~/.local/bin` is detected automatically.
@@ -182,7 +185,8 @@ if runner or launcher versions have changed.
 Removes the Lutris entry, the Steam shortcut (Steam is closed and restarted), runner,
 WebView2 runtime, state incl. local TLS certificates, the Wine prefix with the
 game files and the download cache. The repository, `config/local.env` and
-installed Fedora packages are kept.
+installed Fedora packages are kept. UMU and the Steam runtime are kept as well
+(see [Known limitations](#known-limitations)).
 
 The same commands are also available through `make`:
 
@@ -343,7 +347,10 @@ intended process. Pure game updates can be caught up with
 - `update` does not install or update UMU. If UMU is missing (for example
   before creating a new prefix), run `setup` once.
 - `uninstall` keeps the UMU launcher under the Lutris runtime directory,
-  because Lutris may share it with other games.
+  because Lutris may share it with other games. The Steam runtime in
+  `~/.local/share/umu` (about 700 MB with the pinned runner, more if other
+  Proton versions are used) and UMU's cache in `~/.cache/umu` remain as well.
+  Delete these directories yourself once no other game needs them.
 - Downloads are not locked. Do not run `setup`, `update` or `start` in
   parallel.
 

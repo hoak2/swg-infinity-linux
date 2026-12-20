@@ -16,7 +16,11 @@ launcher white. New prefixes are therefore initialized through UMU/Proton
 of falling back to plain Wine. Complete existing prefixes are left untouched.
 An incomplete prefix (one of the `*.reg` files is missing) is retried through
 UMU with a warning and without deleting data. For a fresh prefix, set a
-different `SWG_PREFIX` (e.g. in `config/local.env`) and run setup again.
+different `SWG_PREFIX` (e.g. in `config/local.env`) and run setup again. The
+game files stay in the old prefix, so `setup` downloads the complete game
+again into the new prefix unless you copy `drive_c/SWG Infinity` from the old
+prefix first; files that are already there are verified by MD5 instead of
+downloaded.
 
 The patched runner `SWG-Proton-11.0-13-patched` is a separate fix: it contains
 a Wine ole32 patch (no reference held on the registered drop target) that

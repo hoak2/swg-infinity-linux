@@ -11,6 +11,14 @@ eine Uninstall-Testrunde bleiben optional offen.
 
 ## Testumgebung
 
+> **Lokale Testkonfiguration:** Die Adressen, der Benutzername und der
+> Schlüsseldateiname in dieser Tabelle und in den Standardwerten von
+> `scripts/transfer-to-vms.sh` beschreiben ausschließlich die lokalen Test-VMs
+> des Maintainers. Sie enthalten keine Zugangsdaten (keine Passwörter oder
+> Schlüssel), gehören nicht zur Projektkonfiguration und werden für die Nutzung
+> von SWG Infinity nicht benötigt. Für eigene VMs `SWG_VM_GNOME`, `SWG_VM_KDE`,
+> `SWG_SSH_USER` und `SWG_SSH_KEY` setzen.
+
 | VM | Zugang | Desktop | Host |
 | --- | --- | --- | --- |
 | `swg-test-gnome` | `swgtest@192.168.122.63` | Fedora 45 Workstation, GNOME/Wayland | `.63` |
