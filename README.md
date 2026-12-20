@@ -1,74 +1,118 @@
 **English** | [Deutsch](README.de.md)
 
-# SWG Infinity on Fedora (GNOME)
+# SWG Infinity on Fedora
 
-Install script to run the **SWG Infinity** launcher and game (Star Wars
-Galaxies emulator) on **Linux / Fedora** with **Lutris**, **Proton** and
-**WebView2**. It fixes the white launcher screen and the launcher download
-errors (`CDN_UNAVAILABLE`).
+Set up and run **SWG Infinity** (a Star Wars Galaxies emulator) on Fedora with
+Lutris, Proton and a fixed WebView2 runtime. One command installs everything
+the Windows launcher needs, registers the game in Lutris and works around the
+two problems that stop the launcher under Wine: the white launcher window and
+failed downloads (`CDN_UNAVAILABLE`).
 
-This repository sets up SWG Infinity on Fedora 45 (GNOME) with Lutris. The
-Infinity Launcher is a Windows program and runs here under Wine/Proton. Three
-building blocks make this work reliably:
+![Infinity Launcher on Fedora 45](docs/launcher.png)
 
-1. **Patched runner:** the pinned `SWG-Proton-11.0-13-patched` (dwproton
-   11.0-13 with a Wine ole32 patch). The patch stops the launcher from
-   crashing when its window is closed (`RevokeDragDrop`).
-2. **Fixed WebView2 runtime:** Microsoft's Fixed Version Runtime instead of
-   the Evergreen installation. This fixes the well-known white launcher screen.
-3. **Local TLS proxy:** lets the launcher download its manifest, updates and
-   game files itself under Proton (see [Network fix](#network-fix)). Without
-   it, downloads in the launcher fail with `CDN_UNAVAILABLE`.
+*The Infinity Launcher on Fedora 45 Workstation (GNOME, Wayland).*
 
-## Goal
+## Features
 
-After the first command, runner, Wine prefix, launcher and WebView2 are set up
-and the game is registered in Lutris. After that, start the game from the
-repository with `./bin/swg-infinity start`. The setup is designed to need as few
-manual steps as possible and to run identically on further machines.
+- One-command setup that installs Lutris, the runner, UMU, WebView2 and the
+  game files, and registers the game in Lutris.
+- Fixes the white launcher window with a fixed WebView2 runtime and a Wine
+  prefix created through Proton.
+- Lets the launcher download its manifest, updates and game files itself
+  through a local proxy.
+- Optional Steam shortcut, adjustable launcher scaling and an installation
+  check (`doctor`).
+- Removable: `uninstall` removes the prefix, runner, WebView2 runtime, proxy
+  certificates and caches.
 
-![Infinity Launcher on Fedora 45 on a Surface Pro 9](./docs/launcher.png)
+## Supported systems and requirements
 
-*The Infinity Launcher running on Fedora 45 Workstation with GNOME/Wayland (Surface Pro 9, display 2880×1920 @ 2x).*
+- Fedora 45 Workstation, x86_64, with GNOME. Testing was done on GNOME/Wayland;
+  KDE Plasma has not been tested.
+- A GPU with a working Vulkan driver.
+- Internet access for the downloads (the Steam runtime alone is about 700 MB).
+- Administrator rights: the packages are installed through Polkit (`pkexec`).
+- A graphical session: the game starts through Lutris.
 
-## Requirements
-
-- Fedora 45 Workstation (GNOME), x86_64 (KDE Plasma is not tested yet)
-- Internet access
-- Administrator rights via Polkit (`pkexec`)
-- A supported GPU with a Vulkan driver
-- Lutris (setup installs UMU automatically if it is missing)
+Lutris itself is installed by the setup, and no system-wide Wine is needed.
+Run all commands as a regular user, not as root.
 
 ## Installation
 
-### Quick install – one command
+### Quick install
 
-> [!TIP]
-> **Run in a terminal:**
->
-> ```bash
-> curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
-> ```
->
-> Clones the repository to `~/swg-infinity-linux` and starts the setup. A
-> password prompt appears when packages are installed. Afterwards start with
-> `cd ~/swg-infinity-linux && ./bin/swg-infinity start`.
+```bash
+curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
+```
 
-Choose a different target folder with `SWG_INSTALL_DIR=/path`. If you want to
-read the script before running it, it is in [install.sh](install.sh).
+The script clones the repository to `~/swg-infinity-linux` and starts the
+setup. A password prompt appears when the Fedora packages are installed. The
+script can be read in [install.sh](install.sh). To use another directory, set
+`SWG_INSTALL_DIR`.
 
-### UMU
+Then start the game:
 
-`setup` installs UMU automatically when no working `umu-run` is found: it
-downloads the official UMU 1.4.4 zipapp release, verifies its SHA-256 checksum
-and installs it to `~/.local/share/lutris/runtime/umu/umu-run`. On first use
-(during `setup`) UMU downloads the Steam runtime (about 700 MB) into
-`~/.local/share/umu`.
+```bash
+cd ~/swg-infinity-linux && ./bin/swg-infinity start
+```
 
-Fedora 45 has no `umu-launcher` package, and the RPMs attached to the UMU
-release do not install there (they require an older Python ABI). For a manual
-installation (offline machine or custom `SWG_UMU_RUN`), verify both SHA-256
-checksums before installing:
+### Manual install
+
+```bash
+git clone https://github.com/hoak2/swg-infinity-linux.git
+cd swg-infinity-linux
+./bin/swg-infinity setup
+```
+
+### What the setup does
+
+Except for the Fedora packages, the setup installs everything in your home
+directory:
+
+1. Installs Lutris and the required packages, including 32-bit graphics,
+   Vulkan, GnuTLS and glibc libraries.
+2. Downloads the pinned runner `SWG-Proton-11.0-13-patched` and verifies its
+   SHA-256 checksum.
+3. Installs UMU if it is missing and verifies its SHA-256 checksum.
+4. Creates a 64-bit Wine prefix at `~/Games/swg-infinity` through UMU and
+   Proton. On this first use, UMU downloads the Steam runtime (about 700 MB).
+5. Downloads the Infinity Launcher and extracts the launcher and anti-cheat
+   files into the prefix.
+6. Downloads the fixed WebView2 runtime, verifies its SHA-256 checksum and
+   makes it available to the launcher.
+7. Downloads the SWG Live game files and verifies each file by MD5.
+8. Registers the game in Lutris with the required settings and checks the
+   installation.
+
+The setup can be repeated at any time; components that are already installed
+are skipped.
+
+| Component | Location |
+| --- | --- |
+| Wine prefix | `~/Games/swg-infinity` |
+| Runner | `~/.local/share/lutris/runners/wine/SWG-Proton-11.0-13-patched` |
+| UMU | `~/.local/share/lutris/runtime/umu/umu-run` |
+| Steam runtime | `~/.local/share/umu` |
+| WebView2 runtime | `~/.local/share/swg-infinity/webview2-fixed` |
+| Download cache | `~/.cache/swg-infinity-linux` |
+| State and TLS certificates | `~/.local/state/swg-infinity-linux` |
+
+### The components
+
+- **SWG-Proton** is a Proton 11.0-13 build (dwproton) with a patch that stops
+  the launcher from crashing when its window is closed.
+- **WebView2** is Microsoft's browser component, which the launcher uses for
+  its interface. The setup provides a fixed version of the runtime, which
+  prevents the white, empty launcher window.
+- **UMU** is a small launcher that runs Proton outside Steam. It is used once
+  to create the Wine prefix together with the Steam runtime that Proton
+  expects.
+
+### Installing UMU manually
+
+Fedora 45 has no `umu-launcher` package, and the RPMs from the UMU release do
+not install on it. For an offline machine, or to use your own `umu-run`,
+download the release, verify both SHA-256 checksums and install the launcher:
 
 ```bash
 curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
@@ -80,98 +124,125 @@ sha256sum umu/umu-run
 install -Dm755 umu/umu-run ~/.local/bin/umu-run
 ```
 
-A manual installation in `~/.local/bin` is detected automatically.
-
-### Manual
-
-```bash
-git clone https://github.com/hoak2/swg-infinity-linux.git
-cd swg-infinity-linux
-./bin/swg-infinity setup
-```
-
-The setup performs these steps:
-
-1. Installs Lutris and the required Fedora packages, including 32-bit graphics,
-   Vulkan, GnuTLS and glibc libraries.
-2. Downloads the patched SWG-Proton-11.0-13-patched runner and verifies its
-   SHA-256 checksum.
-3. Installs UMU from the official release if no working UMU is present and
-   verifies its SHA-256 checksum.
-4. Creates a 64-bit Wine prefix at `~/Games/swg-infinity` through UMU/Proton.
-5. Downloads the current Infinity Launcher.
-6. Extracts the official launcher/anti-cheat files to `C:\SWGInfinity`.
-7. Downloads the fixed WebView2 runtime and verifies its SHA-256 checksum.
-8. Provides the runtime at `~/.local/share/swg-infinity/webview2-fixed`.
-9. Pre-downloads the SWG Live files with Linux `curl` and verifies them by MD5
-   (optional, see [Network fix](#network-fix); the launcher can also do this
-   itself via the proxy).
-10. Registers SWG Infinity in Lutris with the tested settings.
-
-Files are located here by default:
-
-- Prefix: `~/Games/swg-infinity`
-- SWG Proton: `~/.local/share/lutris/runners/wine/SWG-Proton-11.0-13-patched`
-- Fixed WebView2 runtime: `~/.local/share/swg-infinity/webview2-fixed`
-- Downloads: `~/.cache/swg-infinity-linux`
-- State: `~/.local/state/swg-infinity-linux`
+A `umu-run` in `~/.local/bin` is found automatically. Another location can be
+set with `SWG_UMU_RUN`.
 
 ## Usage
 
-The relative commands below require `cd ~/swg-infinity-linux` (or your chosen
-installation directory).
+Run the commands from the repository directory. The setup also creates the
+symlink `~/.local/bin/swg-infinity`, so they work from any directory as long
+as `~/.local/bin` is in your `PATH`.
+
+| Command | Description |
+| --- | --- |
+| `./bin/swg-infinity start` | Starts the local proxy and the launcher through Lutris |
+| `./bin/swg-infinity update` | Updates the runner, launcher, WebView2 runtime and game files |
+| `./bin/swg-infinity sync` | Checks the game files by MD5 and downloads missing or changed ones |
+| `./bin/swg-infinity doctor` | Checks the installation and lists errors |
+| `./bin/swg-infinity check` | Checks the prerequisites without changing anything |
+| `./bin/swg-infinity scale` | Shows or changes the launcher scaling |
+| `./bin/swg-infinity self-update` | Updates this tool with `git pull` |
+| `./bin/swg-infinity steam-add` | Adds the game to Steam as a non-Steam game |
+| `./bin/swg-infinity uninstall` | Removes the installation |
+
+Before the first setup, `check` also reports programs as missing that the
+setup installs itself.
+
+`make` provides the same targets, for example `make start` and `make doctor`.
+
+### Steam shortcut
+
+`./bin/swg-infinity steam-add` adds SWG Infinity to Steam as a non-Steam game.
+Steam only starts the `start` command; the game still runs through Lutris.
+Steam has to be closed for this and is restarted afterwards. A backup of
+`shortcuts.vdf` is created before every change, and running the command again
+updates the entry. The repository must not be moved afterwards. The command
+also sets an icon and artwork for the Steam library.
+
+### Lutris game profile
+
+The game is registered in Lutris with the `wine` runner and the settings
+below. `setup`, `update` and `start` write this profile again, so manual
+changes to it are overwritten.
+
+- The pinned runner is used as the Wine version.
+- fsync is disabled (`fsync: false`, `PROTON_NO_FSYNC=1`, `WINEFSYNC=0`).
+- `MouseWarpOverride` is set to `disable`.
+- The launcher interface uses the fixed WebView2 runtime and runs without GPU
+  acceleration (`--disable-gpu`, `--disable-gpu-compositing`, Vulkan disabled).
+  This affects only the launcher's embedded browser, not the game.
+- HTTP and HTTPS requests are sent to the local proxy (`127.0.0.1:18080`).
+- `WAYLAND_DISPLAY` is cleared, so Wine uses XWayland instead of its native
+  Wayland driver.
+
+### Configuration
+
+Machine-specific settings go into `config/local.env`, which is not checked
+into Git:
 
 ```bash
-./bin/swg-infinity start        # start proxy and open the launcher via Lutris
-./bin/swg-infinity update       # update runner, launcher, WebView2 and game files
-./bin/swg-infinity sync         # check/re-download game files with curl (fallback)
-./bin/swg-infinity self-update  # update this tool via git pull
-./bin/swg-infinity doctor       # check the installation
-./bin/swg-infinity check        # check prerequisites only
+cp config/local.env.example config/local.env
 ```
 
-### Steam integration
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `SWG_PREFIX` | Path of the Wine prefix | `~/Games/swg-infinity` |
+| `SWG_WINE_VERSION` | Name of the runner directory | `SWG-Proton-11.0-13-patched` |
+| `SWG_LUTRIS_RUNNER_DIR` | Directory that contains the runners | `~/.local/share/lutris/runners/wine` |
+| `SWG_AUTO_UPDATE_CHECK` | `false` disables the update prompt at start | `true` |
+| `SWG_LAUNCHER_SCALE` | Scaling of the launcher and the game | not set (1.0) |
+
+All other defaults are listed in [config/default.env](config/default.env) and
+described in [config/local.env.example](config/local.env.example).
+
+## Launcher scaling
+
+On high-DPI displays the launcher can be too small. `scale` sets its size
+permanently. No value is set by default, which corresponds to 1.0:
 
 ```bash
-./bin/swg-infinity steam-add   # offers to close and restart Steam
+./bin/swg-infinity scale          # show the current value
+./bin/swg-infinity scale 1.5      # for example 1.25, 1.5 or 2.0
+./bin/swg-infinity scale reset    # back to 1.0
 ```
 
-Adds SWG Infinity as a non-Steam game (`bin/swg-infinity start`). Proton still
-runs through Lutris; Steam only starts the script. A backup of `shortcuts.vdf`
-is created. Running it again updates the entry. The repository must not be
-moved afterwards.
+The value applies to the whole Wine prefix, so it enlarges the launcher and
+the game together. Scaling the launcher alone is not available. To keep the
+game small, reset the value and change the resolution and the interface size
+in the game options instead. Details and the launcher settings for the size of
+the game are in the
+[troubleshooting guide](TROUBLESHOOTING.md#launcher-too-small--scaling).
 
-`steam-add` also sets an icon and artwork:
+## Updates and uninstallation
 
-- **Icon:** profile picture of `github.com/swginfinity`, downloaded when the
-  shortcut is added and stored under `SWG_STATE_DIR`. The source can be changed
-  with `SWG_STEAM_ICON_URL`.
-- **Cover, capsule, banner:** generated from
-  [docs/steam-artwork.png](docs/steam-artwork.png) (motif only, without the
-  launcher menu) and written to `userdata/<id>/config/grid/`. This needs
-  `python3-pillow` (installed by `setup`).
-
-Steam has to be closed for this; if it is running, `steam-add` asks whether
-it may close it (`steam -shutdown`) and starts it again afterwards. Steam cannot show a description for non-Steam
-games. The images come from the launcher and from SWG Infinity and belong to
-their respective rights holders.
-
-Tested: starting through the Steam shortcut works on Fedora 45 Workstation
-(GNOME/Wayland).
-
-### Update prompt on start
+### Update prompt at start
 
 ![Update dialog when starting via Steam](docs/update-dialog.png)
 
-*Example: update dialog when starting via Steam (GNOME/Wayland).*
+Before the game starts, `start` checks for up to eight seconds whether the
+repository has new commits and asks whether to update. Without network access,
+with local changes in the repository or without a way to show a dialog, the
+game starts without asking. The prompt can be turned off with
+`SWG_AUTO_UPDATE_CHECK=false` in `config/local.env`.
 
-`start` briefly checks (max. 8 seconds) whether the repository has newer
-changes and asks whether to update. This also works as a Steam shortcut:
-without a terminal a dialog appears (`zenity` on GNOME). Without network, with
-local changes in the repository or without a way to show a dialog, the prompt
-is skipped and the game starts normally. Disable it in `config/local.env` with
-`SWG_AUTO_UPDATE_CHECK=false`. After an update, run `./bin/swg-infinity update`
-if runner or launcher versions have changed.
+After an update, run `./bin/swg-infinity update` if the runner or launcher
+version has changed.
+
+### Updating the game components
+
+`./bin/swg-infinity update` performs these steps:
+
+1. Checks and updates the patched `SWG-Proton-11.0-13-patched` runner.
+2. Checks the Wine prefix; an incomplete prefix is initialized through UMU.
+3. Downloads the current Infinity Launcher; a new file only replaces the
+   existing launcher installation.
+4. Checks the fixed WebView2 runtime and updates it when the version changes.
+5. Downloads the current SWG manifest with Linux `curl`.
+6. Checks all game files by MD5 and only re-downloads new or changed files.
+7. Updates the Lutris configuration and checks the whole installation.
+
+The launcher can also download game updates itself through the local proxy. If
+that fails, `./bin/swg-infinity sync` downloads the game files directly.
 
 ### Uninstall
 
@@ -182,168 +253,37 @@ if runner or launcher versions have changed.
 ./bin/swg-infinity uninstall --keep-cache   # keep the download cache
 ```
 
-Removes the Lutris entry, the Steam shortcut (Steam is closed and restarted), runner,
-WebView2 runtime, state incl. local TLS certificates, the Wine prefix with the
-game files and the download cache. The repository, `config/local.env` and
-installed Fedora packages are kept. UMU and the Steam runtime are kept as well
-(see [Known limitations](#known-limitations)).
-
-The same commands are also available through `make`:
-
-```bash
-make setup
-make update
-make start
-make sync
-make doctor
-make test
-```
-
-## Machine-specific settings
-
-For a different installation path or a different Lutris data location:
-
-```bash
-cp config/local.env.example config/local.env
-$EDITOR config/local.env
-```
-
-`config/local.env` is not checked into Git.
-
-### Launcher display size
-
-The launcher is a WebView2 (Chromium) application. Ctrl + mouse wheel changes
-the zoom only for the running session. To set the size permanently, use the
-Wine DPI value, which the launcher follows. The scale is **not** set by default
-(default = 1.0) and can be changed at any time:
-
-```bash
-./bin/swg-infinity scale          # show the current value
-./bin/swg-infinity scale 1.5      # e.g. 1.25, 1.5 or 2.0 for HiDPI displays
-./bin/swg-infinity scale reset    # back to default (1.0)
-```
-
-> **Note:** The value applies to the whole Wine prefix. It therefore enlarges
-> **launcher and game** together, including window sizes. A launcher-only scale
-> is not provided. If you want to keep the game small, reset the value
-> (`scale reset`) and adjust resolution and interface in the game options.
-
-**Why and what it was tested on:** On a Surface Pro 9 with a 13" display at
-2880×1920 (desktop scaling 2x), the launcher was barely readable at 100 %. The
-scale option was introduced and all tests were run at this resolution: 2.0 was
-easy to read but made the window very large, 1.8 was the best compromise. On
-displays with a normal resolution (e.g. 1920×1080) you usually do not need it.
-
-If the game is too small or too large, also adjust the options **Fullscreen
-downscale (4K monitor / TV)** and **Fullscreen downscale factor** in the
-launcher under **Settings → Quality of Life → Display & Scaling** (see
-[TROUBLESHOOTING.md](TROUBLESHOOTING.md)).
-
-![Launcher: Settings, Quality of Life, Display & Scaling](docs/launcher-display-settings.png)
-
-The command stores the value as `SWG_LAUNCHER_SCALE` in `config/local.env`
-(which can also be edited by hand). `start` shows the active value when it
-starts.
-
-`start` writes the value into the Wine prefix on startup
-(`LogPixels` = 96 × scale). Without the entry the setting stays unchanged; to
-reset it, set `SWG_LAUNCHER_SCALE=1.0` and start once. The Chromium option
-`--force-device-scale-factor` has no effect here because the launcher sets the
-WebView2 arguments itself.
-
-## Workarounds used
-
-- `fsync: false`
-- `PROTON_NO_FSYNC=1`
-- `WINEFSYNC=0`
-- `MouseWarpOverride: disable`
-- Fixed WebView2 runtime via `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
-- New Wine prefixes are initialized through UMU/Proton (`umu-run`); setup
-  stops with an error if UMU is missing. Existing prefixes are left untouched
-- Launcher UI (WebView2) with `--disable-gpu`, `--disable-gpu-compositing` and
-  Vulkan disabled for the launcher's embedded browser only; the game itself
-  still uses Vulkan via DXVK
-- Local TLS proxy with its own CA for the launcher downloads (see
-  [Network fix](#network-fix))
-- Optional: native file synchronisation via Linux `curl` as a fallback
-
-Disabling the GPU reduces mouse/rendering problems known from WebView2. If the
-mouse is still offset, first check the desktop scaling (GNOME) and use the
-option `Mouse Warp Override = disable` in the Lutris game profile.
+`uninstall` removes the Lutris entry, the Steam shortcut, the runner, the
+WebView2 runtime, the local TLS certificates, the Wine prefix with the game
+files and the download cache. It keeps the repository, `config/local.env`, the
+Fedora packages, UMU and the Steam runtime (see
+[Known limitations](#known-limitations)).
 
 ## Troubleshooting
 
+Run a check first:
+
 ```bash
 ./bin/swg-infinity doctor
-lutris -d
 ```
 
-Logs of the launcher and of Lutris are in the respective program data folders.
-The setup state is stored in `~/.local/state/swg-infinity-linux`.
+For detailed Lutris logs, start Lutris with `lutris -d`. The logs of the
+launcher and of Lutris are stored in their respective program data folders.
 
-## Network fix
-
-**Problem:** The Infinity Launcher downloads through a Windows/reqwest HTTPS
-layer. Under Proton it cannot connect to the SWG CDN. The launcher reports
-download errors (`CDN_UNAVAILABLE`) although the servers are reachable and
-`curl` works fine on Linux.
-
-**Solution:** `./bin/swg-infinity start` starts a local proxy
-([scripts/tls-proxy.py](./scripts/tls-proxy.py)) and routes the launcher
-through it:
-
-1. A local certificate authority (CA) is created and registered as trusted in
-   the Wine prefix
-   ([scripts/prepare-tls-proxy.py](./scripts/prepare-tls-proxy.py)). The
-   private key stays local in `~/.local/state/swg-infinity-linux/tls`.
-2. The Windows system proxy settings in the prefix point to `127.0.0.1:18080`.
-3. The proxy intercepts only the hosts `updater.swginfinity.com`,
-   `api2.swginfinity.com` and `repo.steampowered.com`. Everything else is
-   forwarded unchanged.
-4. The proxy downloads the manifest and game files with Linux `curl` (with
-   resume and MD5 verification) and passes them on to the launcher. The
-   launcher sees a normal, working download.
-5. The proxy only runs while the launcher runs and is stopped afterwards.
-
-This also makes updates directly in the launcher work. `sync` and `update`
-remain as a fallback, e.g. for interrupted downloads or for pre-downloading.
-
-**Security:** The CA is only valid in this Wine prefix and on this machine, not
-in the Linux system or the browser.
-
-More details are in [TROUBLESHOOTING.md](./TROUBLESHOOTING.md).
-
-## Setting up a new machine
-
-1. Clone the repository.
-2. Run `./bin/swg-infinity setup`.
-3. Adjust `config/local.env` if needed.
-4. Run `./bin/swg-infinity sync` if `setup` was interrupted.
-5. Run `./bin/swg-infinity start`.
-
-The setup is idempotent: components that are already installed are skipped and
-the launcher is only reinstalled when the download has changed.
-
-## Update process
-
-`./bin/swg-infinity update` performs these steps:
-
-1. Checks and updates the patched `SWG-Proton-11.0-13-patched` runner.
-2. Downloads the current Infinity Launcher; a new file only replaces the
-   existing launcher installation.
-3. Checks the fixed WebView2 runtime and updates it when the version changes.
-4. Downloads the current SWG manifest with Linux `curl`.
-5. Checks all game files by size and MD5 and only re-downloads new or changed
-   files.
-6. Updates the Lutris configuration and checks the whole installation.
-
-The launcher can download updates itself through the local TLS proxy. For a
-complete update of all components, `./bin/swg-infinity update` remains the
-intended process. Pure game updates can be caught up with
-`./bin/swg-infinity sync` if there are problems.
+| Problem | Solution |
+| --- | --- |
+| The launcher window stays white | See [White launcher window](TROUBLESHOOTING.md#white-launcher-window) |
+| The launcher reports `CDN_UNAVAILABLE` or interrupted downloads | Start the game with `./bin/swg-infinity start` so that the launcher uses the local proxy, or run `./bin/swg-infinity sync`. See [Launcher reports CDN errors](TROUBLESHOOTING.md#launcher-reports-cdn-errors-when-downloading-the-game) |
+| The UMU installation fails | See [UMU installation fails](TROUBLESHOOTING.md#umu-installation-fails) |
+| The launcher or the game has the wrong size | See [Launcher scaling](#launcher-scaling) and [Game too small or too large](TROUBLESHOOTING.md#game-too-small-or-too-large-zoom-in-game) |
+| The mouse pointer is offset in the launcher | Check the desktop scaling in GNOME first. The Lutris profile already disables mouse warping. |
 
 ## Known limitations
 
+- Only Fedora 45 with GNOME has been tested.
+- Existing Wine prefixes are left as they are. To get the current
+  configuration for the launcher, set up a new prefix as described in
+  [White launcher window](TROUBLESHOOTING.md#white-launcher-window).
 - `update` does not install or update UMU. If UMU is missing (for example
   before creating a new prefix), run `setup` once.
 - `uninstall` keeps the UMU launcher under the Lutris runtime directory,
@@ -354,30 +294,75 @@ intended process. Pure game updates can be caught up with
 - Downloads are not locked. Do not run `setup`, `update` or `start` in
   parallel.
 
-## Credits
+## Security and privacy
 
-License texts and third-party notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+**Local proxy.** `start` runs a proxy on `127.0.0.1:18080`. It is only
+reachable from this computer and stops when the launcher closes. It accepts
+connections only to `updater.swginfinity.com`, `api2.swginfinity.com` and
+`repo.steampowered.com` and rejects everything else. The launcher downloads
+its manifest and game files through this proxy.
+
+**Local certificate.** The proxy uses a certificate authority that is created
+on your machine. It is trusted only inside the game's Wine prefix, not in
+Fedora or in your browser. The keys are stored with restricted permissions in
+`~/.local/state/swg-infinity-linux/tls` and are removed by `uninstall`.
+
+**Downloads.** The runner, UMU and the WebView2 runtime are checked against
+pinned SHA-256 checksums before they are installed. Game files are checked
+against the MD5 sums in the SWG manifest. The launcher itself is downloaded
+over HTTPS from the SWG Infinity update server.
+
+**Network access.** The scripts connect to the internet only to download
+these components, the game files and the Steam runtime, to fetch the Steam
+icon (only with `steam-add`) and to check this repository for updates. They do
+not collect or send usage data.
+
+**Changes to the system.** Besides the files in your home directory, the setup
+installs Fedora packages with `dnf` and adds an entry to the Lutris database.
+Only `steam-add` changes Steam's `shortcuts.vdf`, after creating a backup.
+
+## License and third-party components
+
+### License
+
+The scripts in this repository are licensed under the
+[MIT License](LICENSE).
+
+### Third-party components
+
+The setup downloads or redistributes the following components, which keep
+their own licenses. The license texts and notices are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+| Component | License | Source |
+| --- | --- | --- |
+| Runner `SWG-Proton-11.0-13-patched` | MIT (build by Einharr); contains Proton, Wine, DXVK and vkd3d-proton under their licenses | Redistributed with release `v1.0.1` |
+| WebView2 Fixed Version Runtime | Microsoft license, see [WEBVIEW2-LICENSE.txt](WEBVIEW2-LICENSE.txt) | Redistributed with release `v1.0.1` |
+| UMU (umu-launcher) | GPLv3 | Downloaded from the official GitHub release |
+| Steam Linux Runtime | Valve | Downloaded by UMU |
+| Infinity Launcher and game files | SWG Infinity | Downloaded from the official servers |
+
+### Acknowledgements
 
 - **[Einharr](https://github.com/Einharr)** – for the patched Proton runner
-  (a [dwproton](https://github.com/dawn-winery/dwproton-mirror) build with the
-  Wine ole32 patch) and for the trimmed package of the WebView2 runtime, from
+  and the trimmed WebView2 package from
   [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
-  (MIT license). Both are redistributed here as release files; the runner is
-  Einharr's build `SWG-Proton-1-test1`, renamed to
-  `SWG-Proton-11.0-13-patched`.
-- **Microsoft** – the WebView2 runtime itself (Fixed Version Runtime, Microsoft
-  Edge WebView2) is Microsoft software (copyright Microsoft Corporation); its
-  license notice is included as [WEBVIEW2-LICENSE.txt](WEBVIEW2-LICENSE.txt).
-  See also
-  [developer.microsoft.com/microsoft-edge/webview2](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
+  (MIT license). The runner is Einharr's build `SWG-Proton-1-test1`, renamed
+  to `SWG-Proton-11.0-13-patched`.
+- **Microsoft** – for the WebView2 runtime (Fixed Version Runtime, Microsoft
+  Edge WebView2). The license notice is in
+  [WEBVIEW2-LICENSE.txt](WEBVIEW2-LICENSE.txt); see also the
+  [WebView2 documentation](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
 - **SWG Infinity** – [swginfinity.com](https://swginfinity.com)
 - **SWGEmu** – for the emulator project and its community:
   [swgemu.com](https://www.swgemu.com)
 - **Grumic** – for the community guide in the SWG Infinity Discord with the
   initial configuration (GE-Proton, disabled fsync, WebView2).
-- Valve (Proton), GloriousEggroll, Lutris and the Wine project.
+- Valve (Proton), GloriousEggroll, the
+  [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher)
+  project, Lutris and the Wine project.
 
-## Origin
+### About this project
 
-This project was created with the help of GitHub Copilot. It is an unofficial
-community project and is not affiliated with SWG Infinity.
+This is an unofficial community project and is not affiliated with SWG
+Infinity. It was created with the help of GitHub Copilot.

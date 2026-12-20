@@ -86,9 +86,9 @@ Der vorgesehene Update-Prozess ist:
 
 Dabei werden Runner, Launcher, feste WebView2-Runtime und Spiel-Dateien
 aktualisiert. Der Spiel-Sync lädt das aktuelle Manifest über Linux `curl`,
-vergleicht Größe und MD5 jeder Datei und lädt ausschließlich neue oder
-geänderte Dateien erneut herunter. Der Launcher selbst kann Updates über den
-lokalen TLS-Proxy herunterladen.
+vergleicht die MD5-Summe jeder Datei mit dem Manifest und lädt ausschließlich
+neue oder geänderte Dateien erneut herunter. Der Launcher selbst kann Updates
+über den lokalen TLS-Proxy herunterladen.
 
 Wenn der Launcher im UI einen Spiel-Update startet und dabei einen
 CDN-/Netzwerkfehler meldet, darf der interne Vorgang nicht als
@@ -105,7 +105,7 @@ Für einen vollständigen Updatelauf einschließlich Launcher und Runtime ist
 ## Verifizierung
 
 `./bin/swg-infinity doctor` prüft anhand des aktuellen Manifests, dass keine
-Datei fehlt und Größe sowie MD5 aller Dateien stimmen.
+Datei fehlt und die MD5-Summen aller Dateien stimmen.
 
 ## Launcher zu klein / Skalierung
 
@@ -124,6 +124,13 @@ Surface Pro 9 (13"-Display, 2880×1920, Desktop-Skalierung 2x), auf dem die
 Skalierung eingeführt und getestet wurde, wurden 1.8 bis 2.0 als gut lesbar getestet; bei 2.0 war das
 Fenster sehr groß. Läuft der Launcher beim Ändern noch, gilt der Wert erst
 nach dem nächsten Start.
+
+## Mauszeiger im Launcher versetzt
+
+Liegt der Mauszeiger abseits der Stelle, auf die der Launcher reagiert, zuerst
+die Desktop-Skalierung prüfen (GNOME: Einstellungen → Anzeigen → Skalierung).
+Die Skalierung des Launchers ist oben beschrieben. Das Lutris-Spielprofil setzt
+`MouseWarpOverride: disable` bereits, dort ist keine manuelle Änderung nötig.
 
 ## Spiel zu klein oder zu groß (Zoom im Spiel)
 
