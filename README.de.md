@@ -15,21 +15,21 @@ Lutris ein.
 
 - Einrichtung mit einem Befehl: Das Setup installiert Lutris, Runner, UMU,
   WebView2 und die Spiel-Dateien und trägt das Spiel in Lutris ein.
-- Behebt das weiße Launcher-Fenster mit einer gepinnten WebView2-Runtime und
-  einem über UMU/Proton erstellten Wine-Prefix.
-- Ermöglicht dem Launcher, Manifest, Updates und Spiel-Dateien selbst über
-  einen lokalen Proxy herunterzuladen.
+- Behebt das weiße Launcher-Fenster durch das Anlegen des Wine-Prefixes über
+  UMU/Proton. Das Setup installiert außerdem eine gepinnte WebView2-Runtime.
+- Leitet Manifest-, Update- und Spiel-Datei-Anfragen des Launchers über einen
+  lokalen Proxy.
 - Optionale Steam-Verknüpfung, einstellbare Launcher-Skalierung und eine
   Installationsprüfung (`doctor`).
 - Wieder entfernbar: `uninstall` entfernt Prefix, Runner, WebView2-Runtime,
-  Proxy-Zertifikate und Caches.
+  Proxy-Zertifikate und den Download-Cache.
 
 ## Unterstützte Systeme und Voraussetzungen
 
 - Fedora 45, x86_64. Getestet: Launcher, Skalierung und Spielstart unter
   GNOME/Wayland auf echter Fedora-45-Hardware; Launcher und lokaler TLS-Proxy
-  unter KDE Plasma/Wayland in einer Fedora-45-VM. Ein vollständiger Spielstart
-  unter KDE ist nicht bestätigt.
+  auf Fedora 45 KDE Plasma in einer VM. Ein vollständiger Spielstart unter KDE
+  ist nicht bestätigt.
 - Für das Spiel: eine GPU mit funktionierendem Vulkan-Treiber. Das Setup
   installiert die Mesa- und Vulkan-Pakete, prüft die GPU aber nicht.
 - Internetzugang für die Downloads (allein die Steam-Runtime umfasst rund
@@ -50,10 +50,11 @@ Auf einem frischen Fedora-System genügt ein Befehl:
 curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
 ```
 
-Er klont das Repository nach `~/swg-infinity-linux` und startet das Setup.
-Beim Installieren der Fedora-Pakete erscheint eine Passwortabfrage. Das Skript
-kann vorab als [install.sh](install.sh) nachgelesen werden; ein anderes
-Zielverzeichnis wird mit `SWG_INSTALL_DIR` festgelegt.
+Er klont das Repository nach `~/swg-infinity-linux` (oder aktualisiert einen
+vorhandenen Klon) und startet das Setup. Beim Installieren der Fedora-Pakete
+erscheint eine Passwortabfrage. Das Skript kann vorab als
+[install.sh](install.sh) nachgelesen werden; ein anderes Zielverzeichnis wird
+mit `SWG_INSTALL_DIR` festgelegt.
 
 Anschließend das Spiel starten:
 
@@ -77,20 +78,20 @@ Das Setup installiert alles außer den Fedora-Paketen im Home-Verzeichnis:
    Bibliotheken für Grafik, Vulkan, GnuTLS und glibc.
 2. Lädt den gepinnten Runner `SWG-Proton-11.0-13-patched` herunter und prüft
    seine SHA-256-Summe.
-3. Installiert UMU, falls es fehlt, und prüft seine SHA-256-Summe.
+3. Installiert UMU, falls nötig, und prüft seine SHA-256-Summe.
 4. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity` über UMU
    und Proton. Bei diesem ersten Einsatz lädt UMU die Steam-Runtime herunter
    (rund 700 MB).
-5. Lädt den Infinity Launcher herunter und entpackt die Launcher- und
-   Anti-Cheat-Dateien in den Prefix.
-6. Lädt die feste WebView2-Runtime herunter, prüft ihre SHA-256-Summe und
+5. Lädt den Infinity Launcher herunter.
+6. Entpackt die Launcher- und Anti-Cheat-Dateien in den Prefix.
+7. Lädt die feste WebView2-Runtime herunter, prüft ihre SHA-256-Summe und
    stellt sie dem Launcher bereit.
-7. Lädt die Spiel-Dateien von SWG Live herunter und prüft jede Datei per MD5.
-8. Trägt das Spiel mit den benötigten Einstellungen in Lutris ein und prüft
-   die Installation.
+8. Lädt die Spiel-Dateien von SWG Live herunter und prüft jede Datei per MD5.
+9. Trägt das Spiel mit den benötigten Einstellungen in Lutris ein.
+10. Prüft die Installation.
 
-Das Setup kann jederzeit wiederholt werden; bereits installierte Komponenten
-werden übersprungen.
+Das Setup kann wiederholt werden; bereits installierte Komponenten werden
+übersprungen.
 
 | Komponente | Speicherort |
 | --- | --- |
@@ -105,24 +106,24 @@ werden übersprungen.
 ### Die Komponenten
 
 - **SWG-Proton** ist ein Proton-Build auf Basis von Proton 11.0-13 (dwproton)
-  mit einem Patch, der verhindert, dass der Launcher beim Schließen seines
-  Fensters abstürzt.
+  mit einem Wine-Patch, der verhindern soll, dass der Launcher beim Schließen
+  seines Fensters abstürzt.
 - **WebView2** ist die Browserkomponente von Microsoft, die der Launcher für
   seine Oberfläche verwendet. Das Setup stellt eine gepinnte Version der
   WebView2 Fixed Version Runtime bereit. Das weiße Launcher-Fenster wurde
   letztlich durch die Initialisierung eines frischen Wine-Prefixes über
-  UMU/Proton behoben; allein der Wechsel der WebView2-Version half nicht.
+  UMU/Proton behoben; ein direkt mit Wine angelegter Prefix kann das Fenster
+  weiß lassen, und allein der Wechsel der WebView2-Version half nicht.
   Bestehende Prefixe werden nicht automatisch migriert.
-- **UMU** ist ein kleines Startwerkzeug, das Proton außerhalb von Steam
-  ausführt. Es wird einmalig benutzt, um den Wine-Prefix zusammen mit der
-  Steam-Runtime anzulegen, die Proton erwartet.
+- **UMU** ist ein Runtime-Verwalter, der Proton außerhalb von Steam ausführt.
+  Das Setup legt damit den Wine-Prefix zusammen mit der Steam-Runtime an, die
+  Proton erwartet; Lutris startet den Launcher ebenfalls über UMU.
 
 ### UMU von Hand installieren
 
-Fedora 45 hat kein `umu-launcher`-Paket, und die RPMs aus dem UMU-Release
-lassen sich dort nicht installieren. Für einen Offline-Rechner oder ein eigenes
-`umu-run` das Release herunterladen, beide SHA-256-Summen prüfen und den
-Launcher installieren:
+Das Setup installiert UMU automatisch, falls nötig. Für einen Offline-Rechner
+oder ein eigenes `umu-run` das Release herunterladen, beide SHA-256-Summen
+prüfen und den Launcher installieren:
 
 ```bash
 curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
@@ -140,13 +141,14 @@ lässt sich mit `SWG_UMU_RUN` festlegen.
 ## Bedienung
 
 Die Befehle werden im Repository-Verzeichnis ausgeführt. Das Setup legt
-außerdem die Verknüpfung `~/.local/bin/swg-infinity` an; damit funktionieren
-die Befehle aus jedem Verzeichnis, sofern `~/.local/bin` im `PATH` liegt.
+außerdem die Verknüpfung `~/.local/bin/swg-infinity` an, sofern dort noch keine
+Datei existiert; damit funktionieren die Befehle aus jedem Verzeichnis, sofern
+`~/.local/bin` im `PATH` liegt.
 
 | Befehl | Funktion |
 | --- | --- |
 | `./bin/swg-infinity start` | Startet den lokalen Proxy und den Launcher über Lutris |
-| `./bin/swg-infinity update` | Aktualisiert Runner, Launcher, WebView2-Runtime und Spiel-Dateien |
+| `./bin/swg-infinity update` | Aktualisiert Runner, Launcher, WebView2-Runtime, Spiel-Dateien und Lutris-Eintrag |
 | `./bin/swg-infinity sync` | Prüft die Spiel-Dateien per MD5 und lädt fehlende oder geänderte nach |
 | `./bin/swg-infinity doctor` | Prüft die Installation und listet Fehler |
 | `./bin/swg-infinity check` | Prüft die Voraussetzungen, ohne etwas zu ändern |
@@ -158,8 +160,8 @@ die Befehle aus jedem Verzeichnis, sofern `~/.local/bin` im `PATH` liegt.
 Vor dem ersten Setup meldet `check` auch Programme als fehlend, die das Setup
 selbst installiert.
 
-`make` stellt dieselben Ziele bereit, zum Beispiel `make start` und
-`make doctor`.
+`make` stellt diese Ziele bereit: `setup`, `update`, `start`, `sync`,
+`doctor`, `check` und `test`.
 
 ### Steam-Verknüpfung
 
@@ -273,10 +275,11 @@ direkt.
 ```
 
 `uninstall` entfernt den Lutris-Eintrag, die Steam-Verknüpfung, den Runner,
-die WebView2-Runtime, die lokalen TLS-Zertifikate, den Wine-Prefix mit den
-Spiel-Dateien und den Download-Cache. Es wird nicht alles entfernt: Das
-Repository, `config/local.env`, die Fedora-Pakete, UMU und die Steam-Runtime
-unter `~/.local/share/umu` bleiben erhalten (siehe
+die WebView2-Runtime, die lokalen TLS-Zertifikate, die vom Setup angelegte
+Verknüpfung `~/.local/bin/swg-infinity`, den Wine-Prefix mit den Spiel-Dateien
+und den Download-Cache. Es wird nicht alles entfernt: Das Repository,
+`config/local.env`, die Fedora-Pakete, UMU und die Steam-Runtime unter
+`~/.local/share/umu` bleiben erhalten (siehe
 [Bekannte Einschränkungen](#bekannte-einschränkungen)).
 
 ## Fehlerbehebung
@@ -302,10 +305,15 @@ liegen in den jeweiligen Programmdaten.
 
 - Ein vollständiger Launcher-Download auf einem frischen System ist nicht
   durchgehend verifiziert.
-- Vorhandene Wine-Prefixe bleiben unverändert. Um die aktuelle Konfiguration
-  für den Launcher zu bekommen, wie unter
+- Vollständige vorhandene Wine-Prefixe bleiben unverändert; eine automatische
+  Migration gibt es nicht. Ein unvollständiger Prefix kann erneut über UMU
+  initialisiert werden und sich dabei verändern, vorhandene Daten werden aber
+  nicht gelöscht. Um die aktuelle Konfiguration für den Launcher zu bekommen,
+  einen neuen Prefix anlegen, wie unter
   [Weiße Launcher-Oberfläche](TROUBLESHOOTING.de.md#weiße-launcher-oberfläche)
-  beschrieben einen neuen Prefix anlegen.
+  beschrieben.
+- Ein unvollständiger Proton-Runner wird nicht automatisch repariert. Fehlt
+  `proton`, bricht `setup` mit einem Fehler ab, statt den Runner zu ersetzen.
 - `update` installiert oder aktualisiert UMU nicht. Fehlt UMU (zum Beispiel
   vor dem Anlegen eines neuen Prefixes), einmal `setup` ausführen.
 - `uninstall` behält die UMU-Installation im Lutris-Runtime-Verzeichnis, da
@@ -323,8 +331,9 @@ liegen in den jeweiligen Programmdaten.
 nur von diesem Rechner aus erreichbar und wird beendet, sobald der Launcher
 schließt. Er akzeptiert ausschließlich Verbindungen zu
 `updater.swginfinity.com`, `api2.swginfinity.com` und
-`repo.steampowered.com` und weist alles andere ab. Der Launcher lädt Manifest
-und Spiel-Dateien über diesen Proxy.
+`repo.steampowered.com` und weist alles andere ab. Der Launcher ist so
+konfiguriert, dass er Manifest-, Update- und Spiel-Datei-Anfragen über diesen
+Proxy sendet.
 
 **Lokales Zertifikat.** Der Proxy verwendet eine Zertifizierungsstelle, die auf
 diesem Rechner erzeugt wird. Sie ist nur innerhalb des Wine-Prefix des Spiels
@@ -382,7 +391,8 @@ Sie behalten ihre eigenen Lizenzen. Die Lizenztexte und Hinweise stehen in
 - **SWGEmu** – für das Emulator-Projekt und seine Community:
   [swgemu.com](https://www.swgemu.com)
 - **Grumic** – für die Community-Anleitung im SWG-Infinity-Discord mit der
-  Ausgangskonfiguration (GE-Proton, deaktiviertes fsync, WebView2).
+  historischen Ausgangskonfiguration (GE-Proton, deaktiviertes fsync,
+  WebView2). GE-Proton ist für dieses Setup nicht erforderlich.
 - Valve (Proton), GloriousEggroll, das Projekt
   [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher),
   Lutris und das Wine-Projekt.
