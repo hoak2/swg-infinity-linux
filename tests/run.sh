@@ -12,6 +12,7 @@ done
 test_home="$(mktemp -d)"
 trap 'rm -rf -- "${test_home}"' EXIT
 HOME="${test_home}" bash -c '
+  set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
   install_user_command
   install_user_command
@@ -24,6 +25,7 @@ grep -Fxq existing "${test_home}/.local/bin/swg-infinity"
 
 # Exercise the real package selection without running dnf or requiring Fedora.
 bash -c '
+  set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
   check_fedora() { :; }
   require_command() { :; }
@@ -39,6 +41,7 @@ bash -c '
 
 # Prefix creation requires UMU and never falls back to plain Wine.
 HOME="${test_home}" bash -c '
+  set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
   export PATH="/usr/bin:/bin"
   export SWG_PREFIX="${HOME}/prefix"
@@ -107,6 +110,7 @@ EOF
 
 # UMU installation: verified download, existing install kept, bad checksum fails.
 HOME="${test_home}" bash -c '
+  set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
   export PATH="/usr/bin:/bin"
   export SWG_UMU_RUN="${HOME}/umu/bin/umu-run"
@@ -141,6 +145,32 @@ EOF
   fi
   grep -q "checksum mismatch" "${HOME}/umu-stderr"
   [[ ! -e "${SWG_UMU_RUN}" ]]
+'
+
+# An incomplete runner (wine present, proton missing) is never replaced or deleted.
+HOME="${test_home}" bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  export PATH="/usr/bin:/bin"
+  mkdir -p "${SWG_RUNNER_DIR}/files/bin"
+  for file in wine wineserver; do
+    : > "${SWG_RUNNER_DIR}/files/bin/${file}"; chmod +x "${SWG_RUNNER_DIR}/files/bin/${file}"
+  done
+  rm -f "${SWG_RUNNER_DIR}/proton"
+  printf "keep\n" > "${SWG_RUNNER_DIR}/marker"
+  export SWG_PROTON_URL="file://${HOME}/missing.tar.xz"
+
+  if ( install_proton ) 2>"${HOME}/proton-stderr"; then
+    echo "install_proton unexpectedly succeeded without proton" >&2; exit 1
+  fi
+  grep -q "is incomplete" "${HOME}/proton-stderr"
+  grep -q "Safe fix" "${HOME}/proton-stderr"
+  grep -Fxq "keep" "${SWG_RUNNER_DIR}/marker"
+  [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]
+
+  # Restore a complete runner for any following test.
+  printf "#!/bin/bash\nexit 0\n" > "${SWG_RUNNER_DIR}/proton"
+  chmod +x "${SWG_RUNNER_DIR}/proton"
 '
 
 python3 - <<'PY'

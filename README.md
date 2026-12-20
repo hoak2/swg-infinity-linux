@@ -88,7 +88,7 @@ sha256sum ~/.local/bin/umu-run
 # expected: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
 ```
 
-`~/.local/bin` must be in `PATH` for this manual variant.
+A manual installation in `~/.local/bin` is detected automatically.
 
 ### Manual
 

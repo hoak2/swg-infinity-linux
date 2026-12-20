@@ -85,8 +85,13 @@ install_packages() {
 
 install_proton() {
   if [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]; then
-    log "${SWG_WINE_VERSION} is already installed."
-    return
+    if [[ -x "${SWG_RUNNER_DIR}/proton" ]]; then
+      log "${SWG_WINE_VERSION} is already installed."
+      return
+    fi
+    die "The runner ${SWG_RUNNER_DIR} is incomplete: 'proton' is missing, but UMU needs it. Nothing was changed. \
+Safe fix: move the runner aside (mv '${SWG_RUNNER_DIR}' '${SWG_RUNNER_DIR}.incomplete') and run setup again, \
+or select a complete Proton runner in config/local.env (SWG_WINE_VERSION / SWG_LUTRIS_RUNNER_DIR)."
   fi
 
   require_command curl
@@ -105,8 +110,8 @@ install_proton() {
   rm -rf -- "${SWG_RUNNER_DIR}"
   mv "${extraction}" "${SWG_RUNNER_DIR}"
 
-  [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
-    || die "${SWG_WINE_VERSION} was not fully installed."
+  [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" && -x "${SWG_RUNNER_DIR}/proton" ]] \
+    || die "${SWG_WINE_VERSION} was not fully installed (wine, wineserver or proton is missing)."
   log "${SWG_WINE_VERSION} is installed."
 }
 
