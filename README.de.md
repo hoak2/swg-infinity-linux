@@ -4,10 +4,8 @@
 
 **SWG Infinity** (ein Star-Wars-Galaxies-Emulator) unter Fedora mit Lutris,
 Proton und einer festen WebView2-Runtime einrichten und starten: Ein Befehl
-installiert alles, was der Windows-Launcher benötigt, trägt das Spiel in Lutris
-ein und umgeht die beiden Probleme, an denen der Launcher unter Wine scheitert:
-das weiße Launcher-Fenster und fehlgeschlagene Downloads
-(`CDN_UNAVAILABLE`).
+installiert alles, was der Windows-Launcher benötigt, und trägt das Spiel in
+Lutris ein.
 
 ![Infinity Launcher unter Fedora 45](docs/launcher.png)
 
@@ -17,8 +15,8 @@ das weiße Launcher-Fenster und fehlgeschlagene Downloads
 
 - Einrichtung mit einem Befehl: Das Setup installiert Lutris, Runner, UMU,
   WebView2 und die Spiel-Dateien und trägt das Spiel in Lutris ein.
-- Behebt das weiße Launcher-Fenster mit einer festen WebView2-Runtime und einem
-  über Proton erstellten Wine-Prefix.
+- Behebt das weiße Launcher-Fenster mit einer gepinnten WebView2-Runtime und
+  einem über UMU/Proton erstellten Wine-Prefix.
 - Ermöglicht dem Launcher, Manifest, Updates und Spiel-Dateien selbst über
   einen lokalen Proxy herunterzuladen.
 - Optionale Steam-Verknüpfung, einstellbare Launcher-Skalierung und eine
@@ -28,10 +26,11 @@ das weiße Launcher-Fenster und fehlgeschlagene Downloads
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Fedora 45, x86_64. Getestet unter GNOME/Wayland; der Launcher läuft auch
-  unter KDE/Wayland. Der Spielstart unter KDE und ein vollständiges KDE-Setup
-  sind nicht verifiziert.
-- Eine GPU mit funktionierendem Vulkan-Treiber.
+- Fedora 45, x86_64. Getestet: Launcher und lokaler TLS-Proxy unter
+  GNOME/Wayland und KDE/Wayland sowie Launcher, Skalierung und Spielstart auf
+  einem physischen Fedora-KDE-Laptop.
+- Für das Spiel: eine GPU mit funktionierendem Vulkan-Treiber. Das Setup
+  installiert die Mesa- und Vulkan-Pakete, prüft die GPU aber nicht.
 - Internetzugang für die Downloads (allein die Steam-Runtime umfasst rund
   700 MB).
 - Administrationsrechte: Die Pakete werden über Polkit (`pkexec`) installiert.
@@ -44,13 +43,15 @@ nötig. Alle Befehle als normaler Benutzer ausführen, nicht als root.
 
 ### Schnellinstallation
 
+Auf einem frischen Fedora-System genügt ein Befehl:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
 ```
 
-Das Skript klont das Repository nach `~/swg-infinity-linux` und startet das
-Setup. Beim Installieren der Fedora-Pakete erscheint eine Passwortabfrage. Das
-Skript kann vorab als [install.sh](install.sh) nachgelesen werden; ein anderes
+Er klont das Repository nach `~/swg-infinity-linux` und startet das Setup.
+Beim Installieren der Fedora-Pakete erscheint eine Passwortabfrage. Das Skript
+kann vorab als [install.sh](install.sh) nachgelesen werden; ein anderes
 Zielverzeichnis wird mit `SWG_INSTALL_DIR` festgelegt.
 
 Anschließend das Spiel starten:
@@ -106,8 +107,11 @@ werden übersprungen.
   mit einem Patch, der verhindert, dass der Launcher beim Schließen seines
   Fensters abstürzt.
 - **WebView2** ist die Browserkomponente von Microsoft, die der Launcher für
-  seine Oberfläche verwendet. Das Setup stellt eine feste Version der Runtime
-  bereit; dadurch bleibt das Launcher-Fenster nicht mehr leer und weiß.
+  seine Oberfläche verwendet. Das Setup stellt eine gepinnte Version der
+  WebView2 Fixed Version Runtime bereit. Das weiße Launcher-Fenster wurde
+  letztlich durch die Initialisierung eines frischen Wine-Prefixes über
+  UMU/Proton behoben; allein der Wechsel der WebView2-Version half nicht.
+  Bestehende Prefixe werden nicht automatisch migriert.
 - **UMU** ist ein kleines Startwerkzeug, das Proton außerhalb von Steam
   ausführt. Es wird einmalig benutzt, um den Wine-Prefix zusammen mit der
   Steam-Runtime anzulegen, die Proton erwartet.
@@ -222,6 +226,8 @@ Größe der Oberfläche in den Spieloptionen anpassen. Details und die
 Launcher-Einstellungen für die Größe des Spiels stehen in der
 [Fehlerbehebung](TROUBLESHOOTING.de.md#launcher-zu-klein--skalierung).
 
+![Launcher: Settings, Quality of Life, Display & Scaling](docs/launcher-display-settings.png)
+
 ## Updates und Deinstallation
 
 ### Update-Abfrage beim Start
@@ -267,8 +273,9 @@ direkt.
 
 `uninstall` entfernt den Lutris-Eintrag, die Steam-Verknüpfung, den Runner,
 die WebView2-Runtime, die lokalen TLS-Zertifikate, den Wine-Prefix mit den
-Spiel-Dateien und den Download-Cache. Das Repository, `config/local.env`, die
-Fedora-Pakete, UMU und die Steam-Runtime bleiben erhalten (siehe
+Spiel-Dateien und den Download-Cache. Es wird nicht alles entfernt: Das
+Repository, `config/local.env`, die Fedora-Pakete, UMU und die Steam-Runtime
+unter `~/.local/share/umu` bleiben erhalten (siehe
 [Bekannte Einschränkungen](#bekannte-einschränkungen)).
 
 ## Fehlerbehebung
@@ -288,12 +295,12 @@ liegen in den jeweiligen Programmdaten.
 | Der Launcher meldet `CDN_UNAVAILABLE` oder abgebrochene Downloads | Das Spiel mit `./bin/swg-infinity start` starten, damit der Launcher den lokalen Proxy verwendet, oder `./bin/swg-infinity sync` ausführen. Siehe [Launcher meldet CDN-Fehler](TROUBLESHOOTING.de.md#launcher-meldet-cdn-fehler-beim-spiel-download) |
 | Die UMU-Installation schlägt fehl | Siehe [UMU-Installation schlägt fehl](TROUBLESHOOTING.de.md#umu-installation-schlägt-fehl) |
 | Launcher oder Spiel haben die falsche Größe | Siehe [Launcher-Skalierung](#launcher-skalierung) und [Spiel zu klein oder zu groß](TROUBLESHOOTING.de.md#spiel-zu-klein-oder-zu-groß-zoom-im-spiel) |
-| Der Mauszeiger ist im Launcher versetzt | Zuerst die Desktop-Skalierung unter GNOME prüfen. Das Lutris-Profil deaktiviert das Mouse-Warping bereits. |
+| Der Mauszeiger ist im Launcher versetzt | Zuerst die Desktop-Skalierung prüfen. Das Lutris-Profil deaktiviert das Mouse-Warping bereits. |
 
 ## Bekannte Einschränkungen
 
-- Getestet ist nur Fedora 45; das Spiel selbst wurde nur unter GNOME/Wayland
-  verifiziert.
+- Ein vollständiger Launcher-Download auf einem frischen System ist nicht
+  durchgehend verifiziert.
 - Vorhandene Wine-Prefixe bleiben unverändert. Um die aktuelle Konfiguration
   für den Launcher zu bekommen, wie unter
   [Weiße Launcher-Oberfläche](TROUBLESHOOTING.de.md#weiße-launcher-oberfläche)

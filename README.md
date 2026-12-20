@@ -4,9 +4,7 @@
 
 Set up and run **SWG Infinity** (a Star Wars Galaxies emulator) on Fedora with
 Lutris, Proton and a fixed WebView2 runtime. One command installs everything
-the Windows launcher needs, registers the game in Lutris and works around the
-two problems that stop the launcher under Wine: the white launcher window and
-failed downloads (`CDN_UNAVAILABLE`).
+the Windows launcher needs and registers the game in Lutris.
 
 ![Infinity Launcher on Fedora 45](docs/launcher.png)
 
@@ -16,8 +14,8 @@ failed downloads (`CDN_UNAVAILABLE`).
 
 - One-command setup that installs Lutris, the runner, UMU, WebView2 and the
   game files, and registers the game in Lutris.
-- Fixes the white launcher window with a fixed WebView2 runtime and a Wine
-  prefix created through Proton.
+- Fixes the white launcher window with a pinned WebView2 runtime and a Wine
+  prefix created through UMU/Proton.
 - Lets the launcher download its manifest, updates and game files itself
   through a local proxy.
 - Optional Steam shortcut, adjustable launcher scaling and an installation
@@ -27,9 +25,11 @@ failed downloads (`CDN_UNAVAILABLE`).
 
 ## Supported systems and requirements
 
-- Fedora 45, x86_64. Tested on GNOME/Wayland; the launcher also runs under
-  KDE/Wayland. The game start on KDE and a complete KDE setup are unverified.
-- A GPU with a working Vulkan driver.
+- Fedora 45, x86_64. Tested: the launcher and the local TLS proxy on
+  GNOME/Wayland and KDE/Wayland, and the launcher, scaling and game start on a
+  physical Fedora KDE laptop.
+- For the game: a GPU with a working Vulkan driver. The setup installs the
+  Mesa and Vulkan packages but does not check the GPU.
 - Internet access for the downloads (the Steam runtime alone is about 700 MB).
 - Administrator rights: the packages are installed through Polkit (`pkexec`).
 - A graphical session: the game starts through Lutris.
@@ -41,13 +41,15 @@ Run all commands as a regular user, not as root.
 
 ### Quick install
 
+On a fresh Fedora system, one command is enough:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
 ```
 
-The script clones the repository to `~/swg-infinity-linux` and starts the
-setup. A password prompt appears when the Fedora packages are installed. The
-script can be read in [install.sh](install.sh). To use another directory, set
+It clones the repository to `~/swg-infinity-linux` and starts the setup. A
+password prompt appears when the Fedora packages are installed. The script can
+be read in [install.sh](install.sh); to use another directory, set
 `SWG_INSTALL_DIR`.
 
 Then start the game:
@@ -102,8 +104,10 @@ are skipped.
 - **SWG-Proton** is a Proton 11.0-13 build (dwproton) with a patch that stops
   the launcher from crashing when its window is closed.
 - **WebView2** is Microsoft's browser component, which the launcher uses for
-  its interface. The setup provides a fixed version of the runtime, which
-  prevents the white, empty launcher window.
+  its interface. The setup provides a pinned version of the WebView2 Fixed
+  Version Runtime. What actually fixed the white launcher window was
+  initializing a fresh Wine prefix through UMU/Proton; switching the WebView2
+  version alone did not help. Existing prefixes are not migrated automatically.
 - **UMU** is a small launcher that runs Proton outside Steam. It is used once
   to create the Wine prefix together with the Steam runtime that Proton
   expects.
@@ -213,6 +217,8 @@ in the game options instead. Details and the launcher settings for the size of
 the game are in the
 [troubleshooting guide](TROUBLESHOOTING.md#launcher-too-small--scaling).
 
+![Launcher: Settings, Quality of Life, Display & Scaling](docs/launcher-display-settings.png)
+
 ## Updates and uninstallation
 
 ### Update prompt at start
@@ -255,9 +261,9 @@ that fails, `./bin/swg-infinity sync` downloads the game files directly.
 
 `uninstall` removes the Lutris entry, the Steam shortcut, the runner, the
 WebView2 runtime, the local TLS certificates, the Wine prefix with the game
-files and the download cache. It keeps the repository, `config/local.env`, the
-Fedora packages, UMU and the Steam runtime (see
-[Known limitations](#known-limitations)).
+files and the download cache. It does not remove everything: the repository,
+`config/local.env`, the Fedora packages, UMU and the Steam runtime in
+`~/.local/share/umu` remain (see [Known limitations](#known-limitations)).
 
 ## Troubleshooting
 
@@ -276,12 +282,12 @@ launcher and of Lutris are stored in their respective program data folders.
 | The launcher reports `CDN_UNAVAILABLE` or interrupted downloads | Start the game with `./bin/swg-infinity start` so that the launcher uses the local proxy, or run `./bin/swg-infinity sync`. See [Launcher reports CDN errors](TROUBLESHOOTING.md#launcher-reports-cdn-errors-when-downloading-the-game) |
 | The UMU installation fails | See [UMU installation fails](TROUBLESHOOTING.md#umu-installation-fails) |
 | The launcher or the game has the wrong size | See [Launcher scaling](#launcher-scaling) and [Game too small or too large](TROUBLESHOOTING.md#game-too-small-or-too-large-zoom-in-game) |
-| The mouse pointer is offset in the launcher | Check the desktop scaling in GNOME first. The Lutris profile already disables mouse warping. |
+| The mouse pointer is offset in the launcher | Check the desktop scaling first. The Lutris profile already disables mouse warping. |
 
 ## Known limitations
 
-- Only Fedora 45 has been tested. The game itself was verified only on
-  GNOME/Wayland.
+- A complete launcher download on a fresh system has not been verified end to
+  end.
 - Existing Wine prefixes are left as they are. To get the current
   configuration for the launcher, set up a new prefix as described in
   [White launcher window](TROUBLESHOOTING.md#white-launcher-window).
