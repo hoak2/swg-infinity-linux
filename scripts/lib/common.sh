@@ -58,6 +58,21 @@ require_command() {
   command -v "$1" >/dev/null 2>&1 || die "Required program is missing: $1"
 }
 
+# Print the UMU launcher installed by Lutris (or from PATH), if available.
+find_umu_run() {
+  local candidate
+  for candidate in \
+    "${SWG_UMU_RUN:-}" \
+    "${SWG_XDG_DATA_HOME}/lutris/runtime/umu/umu-run" \
+    "${SWG_XDG_DATA_HOME}/lutris/runtime/umu/umu_run.py"; do
+    if [[ -n "${candidate}" && -x "${candidate}" ]]; then
+      printf '%s\n' "${candidate}"
+      return 0
+    fi
+  done
+  command -v umu-run 2>/dev/null
+}
+
 run_as_root() {
   if [[ "${EUID}" -eq 0 ]]; then
     "$@"

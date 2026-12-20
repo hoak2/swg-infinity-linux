@@ -37,6 +37,74 @@ bash -c '
   install_packages
 '
 
+# Prefix creation requires UMU and never falls back to plain Wine.
+HOME="${test_home}" bash -c '
+  source bin/swg-infinity help >/dev/null
+  export PATH="/usr/bin:/bin"
+  export SWG_PREFIX="${HOME}/prefix"
+  mkdir -p "${SWG_PREFIX}" "${SWG_RUNNER_DIR}/files/bin" "${SWG_XDG_DATA_HOME}/lutris/runtime/umu"
+  : > "${SWG_RUNNER_DIR}/proton"; chmod +x "${SWG_RUNNER_DIR}/proton"
+
+  cat > "${SWG_WINE_BIN}" <<EOF
+#!/bin/bash
+: > "${HOME}/wine-calls"
+EOF
+  printf "#!/bin/bash\nexit 0\n" > "${SWG_WINESERVER_BIN}"
+  chmod +x "${SWG_WINE_BIN}" "${SWG_WINESERVER_BIN}"
+
+  cat > "${SWG_UMU_RUN}" <<EOF
+#!/bin/bash
+if [ -f "\${WINEPREFIX}/system.reg" ]; then
+  printf "pre:%s\n" "\$(cat "\${WINEPREFIX}/system.reg")" >> "${HOME}/umu-calls"
+fi
+printf "%s|%s|%s\n" "\${PROTONPATH}" "\${WINEPREFIX}" "\${GAMEID}" >> "${HOME}/umu-calls"
+[[ "\${UMU_FAIL:-0}" == 1 ]] && exit 1
+mkdir -p "\${WINEPREFIX}"
+: > "\${WINEPREFIX}/system.reg"
+: > "\${WINEPREFIX}/user.reg"
+: > "\${WINEPREFIX}/userdef.reg"
+EOF
+  chmod +x "${SWG_UMU_RUN}"
+
+  # UMU available: correct runner, prefix and game id are passed.
+  initialize_prefix
+  grep -Fxq "${SWG_RUNNER_DIR}|${SWG_PREFIX}|umu-default" "${HOME}/umu-calls"
+
+  # Repeated run with an existing prefix is a no-op (no migration).
+  rm -f "${HOME}/umu-calls"
+  initialize_prefix
+  [[ ! -e "${HOME}/umu-calls" ]]
+
+  # Partial prefix: retried via UMU, existing registry data is not deleted first.
+  rm -f "${HOME}/umu-calls"
+  printf "keep\n" > "${SWG_PREFIX}/system.reg"
+  rm -f "${SWG_PREFIX}/user.reg" "${SWG_PREFIX}/userdef.reg"
+  initialize_prefix 2>"${HOME}/partial-stderr"
+  grep -q "Incomplete Wine prefix" "${HOME}/partial-stderr"
+  grep -Fxq "pre:keep" "${HOME}/umu-calls"
+
+  # UMU initialization failure: non-zero, clear error, no Wine fallback.
+  rm -rf "${SWG_PREFIX}"; mkdir -p "${SWG_PREFIX}"
+  rm -f "${HOME}/umu-calls" "${HOME}/wine-calls"
+  export UMU_FAIL=1
+  if ( initialize_prefix ) 2>"${HOME}/fail-stderr"; then
+    echo "initialize_prefix unexpectedly succeeded" >&2; exit 1
+  fi
+  unset UMU_FAIL
+  grep -q "UMU could not create the Wine prefix" "${HOME}/fail-stderr"
+  [[ ! -e "${HOME}/wine-calls" ]]
+
+  # UMU missing: hard error, no silent Wine initialization.
+  mv "${SWG_UMU_RUN}" "${SWG_UMU_RUN}.off"
+  rm -rf "${SWG_PREFIX}"; mkdir -p "${SWG_PREFIX}"
+  if ( initialize_prefix ) 2>"${HOME}/missing-stderr"; then
+    echo "initialize_prefix unexpectedly succeeded without UMU" >&2; exit 1
+  fi
+  grep -q "UMU runtime not found" "${HOME}/missing-stderr"
+  [[ ! -e "${HOME}/wine-calls" ]]
+  mv "${SWG_UMU_RUN}.off" "${SWG_UMU_RUN}"
+'
+
 python3 - <<'PY'
 import sqlite3
 import subprocess

@@ -110,17 +110,41 @@ install_proton() {
   log "${SWG_WINE_VERSION} is installed."
 }
 
+prefix_is_initialized() {
+  [[ -f "${SWG_PREFIX}/system.reg" \
+    && -f "${SWG_PREFIX}/user.reg" \
+    && -f "${SWG_PREFIX}/userdef.reg" ]]
+}
+
 initialize_prefix() {
-  if [[ -f "${SWG_PREFIX}/system.reg" ]]; then
+  if prefix_is_initialized; then
     log "Wine prefix already exists."
     return
   fi
 
-  log "Creating 64-bit Wine prefix ..."
-  wine_environment
-  "${SWG_WINE_BIN}" cmd /c exit
-  "${SWG_WINESERVER_BIN}" -w
-  [[ -f "${SWG_PREFIX}/system.reg" ]] || die "Could not create Wine prefix."
+  local umu_run
+  umu_run="$(find_umu_run || true)"
+  if [[ -z "${umu_run}" ]]; then
+    die "UMU runtime not found (looked for ${SWG_UMU_RUN} and 'umu-run' in PATH). Start Lutris once so it installs its runtime, then run setup again."
+  fi
+  [[ -x "${SWG_RUNNER_DIR}/proton" && -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
+    || die "The ${SWG_WINE_VERSION} runner is incomplete: ${SWG_RUNNER_DIR}. Run setup again."
+
+  if [[ -e "${SWG_PREFIX}/system.reg" || -e "${SWG_PREFIX}/user.reg" || -e "${SWG_PREFIX}/userdef.reg" ]]; then
+    warn "Incomplete Wine prefix found in ${SWG_PREFIX}; retrying UMU initialization without deleting existing data."
+  fi
+
+  # Prefixes created by UMU/Proton start the launcher's WebView2 reliably;
+  # a plain "wine cmd /c exit" prefix does not. UMU is therefore required here.
+  log "Creating 64-bit Wine prefix via UMU ..."
+  if ! env WINEPREFIX="${SWG_PREFIX}" PROTONPATH="${SWG_RUNNER_DIR}" GAMEID=umu-default \
+    PROTON_NO_FSYNC=1 WINEFSYNC=0 \
+    "${umu_run}" 'C:\windows\system32\cmd.exe' /c exit; then
+    die "UMU could not create the Wine prefix in ${SWG_PREFIX}. The prefix may be incomplete; do not delete it without a backup. Fix the UMU runtime and run setup again, or use a different SWG_PREFIX."
+  fi
+  prefix_is_initialized \
+    || die "UMU finished, but the Wine prefix in ${SWG_PREFIX} is incomplete (system.reg/user.reg/userdef.reg missing). Do not delete it without a backup; fix the UMU runtime and run setup again."
+  log "Wine prefix created."
 }
 
 download_launcher() {
@@ -381,8 +405,8 @@ doctor() {
     warn "${SWG_WINE_VERSION} is missing: ${SWG_WINE_BIN}"
     failures=$((failures + 1))
   }
-  [[ -f "${SWG_PREFIX}/system.reg" ]] || {
-    warn "Wine prefix is missing: ${SWG_PREFIX}"
+  prefix_is_initialized || {
+    warn "Wine prefix is missing or incomplete: ${SWG_PREFIX}"
     failures=$((failures + 1))
   }
   [[ -x "${SWG_LAUNCHER_EXE}" ]] || {
@@ -393,6 +417,11 @@ doctor() {
     warn "WebView2 marker is missing: ${SWG_WEBVIEW2_MARKER}"
     failures=$((failures + 1))
   }
+
+  if [[ -z "$(find_umu_run || true)" ]]; then
+    warn "UMU runtime not found (${SWG_UMU_RUN}); new prefixes cannot be created and the launcher may not start."
+    warn "Start Lutris once so it installs its runtime, then run setup again."
+  fi
 
   if [[ -f "${SWG_CACHE_DIR}/game/manifest.json" ]]; then
     python3 "${SWG_PROJECT_DIR}/scripts/sync-game.py" \
@@ -435,6 +464,10 @@ check_prerequisites() {
   done
   if [[ ! -x /lib/ld-linux.so.2 ]]; then
     warn "Missing 32-bit glibc loader /lib/ld-linux.so.2. Install it with: sudo dnf install glibc.i686"
+    missing=$((missing + 1))
+  fi
+  if [[ -z "$(find_umu_run || true)" ]]; then
+    warn "Missing UMU runtime (${SWG_UMU_RUN}). Install UMU before setup; see README."
     missing=$((missing + 1))
   fi
   [[ "${missing}" -eq 0 ]] || die "${missing} prerequisites are missing."

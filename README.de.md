@@ -32,6 +32,7 @@ wenig manuelle Schritte ausgelegt und soll auf weiteren Rechnern identisch laufe
 - Internetzugang
 - Administrationsrechte über Polkit (`pkexec`)
 - Eine unterstützte GPU mit Vulkan-Treiber
+- Lutris und UMU (`umu-launcher`)
 
 ## Installation
 
@@ -50,6 +51,35 @@ wenig manuelle Schritte ausgelegt und soll auf weiteren Rechnern identisch laufe
 Einen anderen Zielordner wählst du mit `SWG_INSTALL_DIR=/pfad`. Wer das Skript vor
 dem Ausführen lesen möchte, findet es in [install.sh](install.sh).
 
+> [!IMPORTANT]
+> Dieser Branch (`dev/phase4-test-vms`) ist noch nicht in `main` gemergt. Die
+> Ein-Befehl-Installation oben installiert `main`. Für diesen Testbranch
+> explizit klonen:
+>
+> ```bash
+> git clone -b dev/phase4-test-vms https://github.com/hoak2/swg-infinity-linux.git
+> cd swg-infinity-linux
+> ./bin/swg-infinity setup
+> ```
+
+### UMU (erforderlich)
+
+Fedora 45 hat kein `umu-launcher`-Paket, und die RPMs aus dem UMU-Release
+lassen sich dort nicht installieren (sie erwarten eine ältere Python-ABI).
+Stattdessen das offizielle UMU-1.4.4-Zipapp installieren:
+
+```bash
+# Archiv-SHA256: eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
+curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
+tar -xf umu-launcher-1.4.4-zipapp.tar
+install -Dm755 umu/umu-run ~/.local/bin/umu-run
+sha256sum ~/.local/bin/umu-run
+# erwartet: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
+```
+
+`~/.local/bin` muss in `PATH` liegen. Beim ersten Start lädt UMU die
+Steam-Runtime (mehrere hundert MB) nach `~/.local/share/umu`.
+
 ### Von Hand
 
 ```bash
@@ -64,7 +94,7 @@ Das Setup führt diese Schritte aus:
    Bibliotheken für Grafik, Vulkan, GnuTLS und glibc.
 2. Lädt den gepatchten SWG-Proton-11.0-13-patched-Runner herunter und prüft die
    SHA-256-Summe.
-3. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity`.
+3. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity` über UMU/Proton.
 4. Lädt den aktuellen Infinity Launcher herunter.
 5. Extrahiert die offiziellen Launcher-/Anti-Cheat-Dateien nach `C:\SWGInfinity`.
 6. Lädt die feste WebView2-Runtime herunter und prüft ihre SHA-256-Summe.
@@ -223,6 +253,8 @@ weil der Launcher die WebView2-Argumente selbst setzt.
 - `WINEFSYNC=0`
 - `MouseWarpOverride: disable`
 - Feste WebView2-Runtime über `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`
+- Neue Wine-Prefixe werden über UMU/Proton (`umu-run`) initialisiert; fehlt
+  UMU, bricht das Setup mit einem Fehler ab. Bestehende Prefixe bleiben unverändert
 - Launcher-Oberfläche (WebView2) mit `--disable-gpu`, `--disable-gpu-compositing`
   und deaktiviertem Vulkan nur für den eingebetteten Browser des Launchers; das
   Spiel selbst nutzt weiterhin Vulkan über DXVK

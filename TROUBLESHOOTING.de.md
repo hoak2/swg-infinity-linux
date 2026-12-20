@@ -10,9 +10,24 @@ mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
 **Lösung:** Das Projekt verwendet eine feste WebView2-Runtime. Der Pfad wird über
 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` an den Launcher übergeben.
 
+Ein Prefix, das nur mit `wineboot`/`wine cmd /c exit` erstellt wurde, kann die
+Launcher-Oberfläche ebenfalls weiß lassen. Neue Prefixe werden deshalb über
+UMU/Proton (`umu-run`) initialisiert. Fehlt die UMU-Runtime, bricht das Setup
+mit einem Fehler ab, statt still auf reines Wine zurückzufallen. Bestehende
+Prefixe sind davon nicht betroffen und werden nicht automatisch migriert; für
+einen neuen Prefix z. B. in `config/local.env` ein anderes `SWG_PREFIX` setzen
+und das Setup erneut ausführen.
+
 Der gepatchte Runner `SWG-Proton-11.0-13-patched` ist ein eigener Fix: Er enthält
 einen Wine-ole32-Patch (keine Referenz auf das registrierte Drop-Target), der
 einen Absturz in `RevokeDragDrop` beim Schließen des Launcher-Fensters verhindert.
+
+## Setup bricht mit "UMU runtime not found" ab
+
+Fedora 45 paketiert UMU nicht. Das offizielle UMU-Zipapp wie in der README
+beschrieben installieren (Abschnitt "UMU (erforderlich)"). Die RPMs aus dem
+UMU-Release erwarten ältere Python-Versionen und lassen sich auf Fedora 45
+nicht installieren.
 
 ## Launcher meldet CDN-Fehler beim Spiel-Download
 
