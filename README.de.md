@@ -26,9 +26,10 @@ Lutris ein.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Fedora 45, x86_64. Getestet: Launcher und lokaler TLS-Proxy unter
-  GNOME/Wayland und KDE/Wayland sowie Launcher, Skalierung und Spielstart auf
-  einem physischen Fedora-KDE-Laptop.
+- Fedora 45, x86_64. Getestet: Launcher, Skalierung und Spielstart unter
+  GNOME/Wayland auf echter Fedora-45-Hardware; Launcher und lokaler TLS-Proxy
+  unter KDE Plasma/Wayland in einer Fedora-45-VM. Ein vollständiger Spielstart
+  unter KDE ist nicht bestätigt.
 - Für das Spiel: eine GPU mit funktionierendem Vulkan-Treiber. Das Setup
   installiert die Mesa- und Vulkan-Pakete, prüft die GPU aber nicht.
 - Internetzugang für die Downloads (allein die Steam-Runtime umfasst rund

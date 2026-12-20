@@ -25,9 +25,10 @@ the Windows launcher needs and registers the game in Lutris.
 
 ## Supported systems and requirements
 
-- Fedora 45, x86_64. Tested: the launcher and the local TLS proxy on
-  GNOME/Wayland and KDE/Wayland, and the launcher, scaling and game start on a
-  physical Fedora KDE laptop.
+- Fedora 45, x86_64. Tested: the launcher, scaling and game start on
+  GNOME/Wayland on real Fedora 45 hardware; the launcher and the local TLS
+  proxy under KDE Plasma/Wayland in a Fedora 45 VM. A full game start under
+  KDE is not confirmed.
 - For the game: a GPU with a working Vulkan driver. The setup installs the
   Mesa and Vulkan packages but does not check the GPU.
 - Internet access for the downloads (the Steam runtime alone is about 700 MB).
