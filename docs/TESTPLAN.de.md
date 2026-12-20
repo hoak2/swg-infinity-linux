@@ -1,7 +1,9 @@
 # Testplan: SWG Infinity auf Fedora 45 (GNOME und KDE)
 
-Stand: Merge-Vorbereitung (Dezember 2026). Der Branch wurde auf einem echten
-Fedora-45-Laptop installiert und getestet: UMU-Installation,
+Stand: Dezember 2026. Die UMU-Integration ist seit dem 20.12.2026 per
+Fast-Forward-Merge in `main` (Commit `8fd835d`); der vorherige Stand von `main`
+ist als Branch `archive/main-before-umu` gesichert. Vor dem Merge wurde sie auf
+einem echten Fedora-45-Laptop installiert und getestet: UMU-Installation,
 Prefix-Initialisierung, `SWG-Proton-11.0-13-patched`, bedienbarer Launcher,
 Launcher-Skalierung, TLS-Proxy mit Update-Check und tatsächlicher Spielstart.
 Zusätzlich auf dem Host automatisiert geprüft: `tests/run.sh`,
@@ -65,7 +67,8 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
   `git rev-parse --abbrev-ref HEAD`, `git rev-parse HEAD` stimmen mit dem Host überein.
 - Keine `config/local.env`, keine SSH-/Git-Schlüssel, keine Logs im Zielordner.
 - `bash -n bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh`
-- `tests/run.sh` läuft durch (benötigt nur Python, PyYAML, Pillow).
+- `tests/run.sh` läuft durch (benötigt `python3` mit PyYAML, `bash`, `tar`, `grep`
+  sowie coreutils, findutils und diffutils).
 
 ### 2. Voraussetzungen und Setup (auf dem Laptop durchgeführt, auf den VMs optional)
 
