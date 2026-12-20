@@ -1,7 +1,13 @@
 # Testplan: SWG Infinity auf Fedora 45 (GNOME und KDE)
 
-Stand: Phase 4 – Vorbereitung. In dieser Phase wird noch keine Software auf den
-VMs installiert und nichts nach GitHub gepusht.
+Stand: Merge-Vorbereitung (Dezember 2026). Der Branch wurde auf einem echten
+Fedora-45-Laptop installiert und getestet: UMU-Installation,
+Prefix-Initialisierung, `SWG-Proton-11.0-13-patched`, bedienbarer Launcher,
+Launcher-Skalierung, TLS-Proxy mit Update-Check und tatsächlicher Spielstart.
+Zusätzlich auf dem Host automatisiert geprüft: `tests/run.sh`,
+Launcher-Download und -Extraktion sowie die UMU-Installation aus dem offiziellen
+Release inklusive SHA-256-Prüfung. Der GNOME/KDE-Vergleich auf den Test-VMs und
+eine Uninstall-Testrunde bleiben optional offen.
 
 ## Testumgebung
 
@@ -12,8 +18,8 @@ VMs installiert und nichts nach GitHub gepusht.
 
 Beide VMs sind per SSH mit `~/.ssh/swg-test_ed25519` erreichbar. Vor
 GUI-Tests muss auf beiden VMs eine grafische Sitzung für `swgtest` angemeldet
-sein (aktuell steht jeweils der Desktop-Anmeldebildschirm bzw. die
-Ersteinrichtung).
+sein. Die Tabelle beschreibt die vorbereitete Testumgebung; ein vollständiger
+GNOME/KDE-Durchlauf auf den VMs ist nicht dokumentiert.
 
 ## Übertragung
 
@@ -53,7 +59,7 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
 - `bash -n bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh`
 - `tests/run.sh` läuft durch (benötigt nur Python, PyYAML, Pillow).
 
-### 2. Voraussetzungen und Setup (nächste Phase, noch nicht ausführen)
+### 2. Voraussetzungen und Setup (auf dem Laptop durchgeführt, auf den VMs optional)
 
 - `./bin/swg-infinity check` zeigt vor dem Setup die fehlenden Pakete an.
 - `./bin/swg-infinity setup` installiert Pakete/Runner, erstellt Prefix,

@@ -51,17 +51,6 @@ wenig manuelle Schritte ausgelegt und soll auf weiteren Rechnern identisch laufe
 Einen anderen Zielordner wählst du mit `SWG_INSTALL_DIR=/pfad`. Wer das Skript vor
 dem Ausführen lesen möchte, findet es in [install.sh](install.sh).
 
-> [!IMPORTANT]
-> Dieser Branch (`dev/phase4-test-vms`) ist noch nicht in `main` gemergt. Die
-> Ein-Befehl-Installation oben installiert `main`. Für diesen Testbranch
-> explizit klonen:
->
-> ```bash
-> git clone -b dev/phase4-test-vms https://github.com/hoak2/swg-infinity-linux.git
-> cd swg-infinity-linux
-> ./bin/swg-infinity setup
-> ```
-
 ### UMU
 
 `setup` installiert UMU automatisch, wenn kein funktionierendes `umu-run`
@@ -344,6 +333,15 @@ Der Launcher kann Updates über den lokalen TLS-Proxy selbst herunterladen.
 Für eine vollständige Aktualisierung aller Komponenten bleibt
 `./bin/swg-infinity update` der vorgesehene Prozess. Reine Spiel-Updates
 lassen sich bei Problemen mit `./bin/swg-infinity sync` nachholen.
+
+## Bekannte Einschränkungen
+
+- `update` installiert oder aktualisiert UMU nicht. Fehlt UMU (zum Beispiel
+  vor dem Anlegen eines neuen Prefixes), einmal `setup` ausführen.
+- `uninstall` behält die UMU-Installation im Lutris-Runtime-Verzeichnis, da
+  Lutris sie mit anderen Spielen teilen kann.
+- Downloads sind nicht gesperrt. `setup`, `update` und `start` nicht parallel
+  ausführen.
 
 ## Danksagung
 
