@@ -5,26 +5,55 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
-for script in bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh; do
+for script in bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh; do
   bash -n "${script}"
 done
 
 test_home="$(mktemp -d)"
 trap 'rm -rf -- "${test_home}"' EXIT
-HOME="${test_home}" bash -c '
+mkdir -p "${test_home}/tmp"
+
+# Run a test in a clean environment. Only PATH comes from the caller: HOME and
+# the XDG directories lie in the test directory, WINEPREFIX and all SWG_*
+# variables are unset. No test can modify a real Wine prefix, runner, UMU
+# installation or XDG directory.
+sandbox() {
+  env -i \
+    PATH="${PATH:-/usr/bin:/bin}" \
+    HOME="${test_home}" \
+    TMPDIR="${test_home}/tmp" \
+    XDG_DATA_HOME="${test_home}/.local/share" \
+    XDG_CACHE_HOME="${test_home}/.cache" \
+    XDG_STATE_HOME="${test_home}/.local/state" \
+    XDG_CONFIG_HOME="${test_home}/.config" \
+    "$@"
+}
+
+# Stop a test before it writes anything if a project path leads outside the
+# test directory, for example through config/local.env.
+cat > "${test_home}/assert-isolated.sh" <<'EOF'
+for variable in SWG_PREFIX SWG_RUNNER_DIR SWG_WINE_BIN SWG_WINESERVER_BIN SWG_UMU_RUN SWG_UMU_CACHE SWG_CACHE_DIR SWG_STATE_DIR; do
+  if [[ "${!variable}" != "${HOME}/"* ]]; then
+    echo "Test isolation violated: ${variable}=${!variable}" >&2
+    exit 1
+  fi
+done
+EOF
+
+sandbox bash -c '
   set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
   install_user_command
   install_user_command
 '
-(cd "${test_home}" && HOME="${test_home}" ./.local/bin/swg-infinity help >/dev/null)
+(cd "${test_home}" && sandbox ./.local/bin/swg-infinity help >/dev/null)
 rm "${test_home}/.local/bin/swg-infinity"
 printf 'existing\n' > "${test_home}/.local/bin/swg-infinity"
-HOME="${test_home}" bash -c 'source bin/swg-infinity help >/dev/null; install_user_command'
+sandbox bash -c 'source bin/swg-infinity help >/dev/null; install_user_command'
 grep -Fxq existing "${test_home}/.local/bin/swg-infinity"
 
 # Exercise the real package selection without running dnf or requiring Fedora.
-bash -c '
+sandbox bash -c '
   set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
   check_fedora() { :; }
@@ -40,9 +69,10 @@ bash -c '
 '
 
 # Prefix creation requires UMU and never falls back to plain Wine.
-HOME="${test_home}" bash -c '
+sandbox bash -c '
   set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
+  . "${HOME}/assert-isolated.sh"
   export PATH="/usr/bin:/bin"
   export SWG_PREFIX="${HOME}/prefix"
   mkdir -p "${SWG_PREFIX}" "${SWG_RUNNER_DIR}/files/bin" "${SWG_XDG_DATA_HOME}/lutris/runtime/umu"
@@ -105,13 +135,17 @@ EOF
   fi
   grep -q "UMU runtime not found" "${HOME}/missing-stderr"
   [[ ! -e "${HOME}/wine-calls" ]]
-  mv "${SWG_UMU_RUN}.off" "${SWG_UMU_RUN}"
+
+  # Remove the stubs: the following tests must start without any UMU or runner.
+  rm -f -- "${SWG_UMU_RUN}.off" "${SWG_UMU_RUN}" "${SWG_WINE_BIN}" "${SWG_WINESERVER_BIN}" "${SWG_RUNNER_DIR}/proton"
+  [[ ! -e "${SWG_UMU_RUN}" && ! -e "${SWG_WINE_BIN}" && ! -e "${SWG_RUNNER_DIR}/proton" ]]
 '
 
 # UMU installation: verified download, existing install kept, bad checksum fails.
-HOME="${test_home}" bash -c '
+sandbox bash -c '
   set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
+  . "${HOME}/assert-isolated.sh"
   export PATH="/usr/bin:/bin"
   export SWG_UMU_RUN="${HOME}/umu/bin/umu-run"
   mkdir -p "${HOME}/fixture/umu"
@@ -126,7 +160,9 @@ EOF
   export SWG_UMU_RUN_SHA256="$(sha256sum "${HOME}/fixture/umu/umu-run" | cut -d" " -f1)"
   download_file() { mkdir -p "$(dirname "$2")"; cp "${1#file://}" "$2"; }
 
-  install_umu
+  # No UMU exists at this point: nothing is reported as broken or replaced.
+  install_umu 2>"${HOME}/install-stderr"
+  ! grep -q "is not working" "${HOME}/install-stderr"
   [ -x "${SWG_UMU_RUN}" ]
   "${SWG_UMU_RUN}" --version | grep -q "1.4.4"
 
@@ -148,9 +184,10 @@ EOF
 '
 
 # An incomplete runner (wine present, proton missing) is never replaced or deleted.
-HOME="${test_home}" bash -c '
+sandbox bash -c '
   set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
+  . "${HOME}/assert-isolated.sh"
   export PATH="/usr/bin:/bin"
   mkdir -p "${SWG_RUNNER_DIR}/files/bin"
   for file in wine wineserver; do
@@ -168,12 +205,12 @@ HOME="${test_home}" bash -c '
   grep -Fxq "keep" "${SWG_RUNNER_DIR}/marker"
   [[ -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]]
 
-  # Restore a complete runner for any following test.
-  printf "#!/bin/bash\nexit 0\n" > "${SWG_RUNNER_DIR}/proton"
-  chmod +x "${SWG_RUNNER_DIR}/proton"
+  # Remove the stubs: nothing may survive this block.
+  rm -f -- "${SWG_WINE_BIN}" "${SWG_WINESERVER_BIN}" "${SWG_RUNNER_DIR}/proton" "${SWG_RUNNER_DIR}/marker"
+  [[ ! -e "${SWG_RUNNER_DIR}/proton" && ! -e "${SWG_RUNNER_DIR}/marker" ]]
 '
 
-python3 - <<'PY'
+sandbox python3 - <<'PY'
 import sqlite3
 import subprocess
 import tempfile
@@ -281,7 +318,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert proxy_text.count("Internet Settings]") == 1 and '"a"="b"' in proxy_text
 PY
 
-python3 - "${ROOT}" <<'PY'
+sandbox python3 - "${ROOT}" <<'PY'
 import pathlib
 import sys
 
@@ -305,7 +342,7 @@ assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == "$SWG_WE
 assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 PY
 
-python3 - <<'PY'
+sandbox python3 - <<'PY'
 import contextlib
 import importlib.util
 import io
@@ -386,7 +423,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert "SWG Live fully synchronized: 1 file." in output.getvalue()
 PY
 
-python3 - <<'PY'
+sandbox python3 - <<'PY'
 import os
 import pty
 import subprocess
@@ -405,10 +442,61 @@ for answer, expected in (("y", 0), ("yes", 0), ("j", 0), ("ja", 0), ("n", 1)):
     os.close(master)
 PY
 
+# Regression test (review findings H1, M1): a complete run must leave a Wine
+# prefix, runners, UMU installations and XDG directories untouched even when
+# the environment points the tests at them.
+if [[ -z "${SWG_TEST_ISOLATION_CHECK:-}" ]]; then
+  outside="$(mktemp -d "${test_home}/outside.XXXXXX")"
+  runner="lutris/runners/wine/SWG-Proton-11.0-13-patched"
+  files=(
+    "home/.local/bin/umu-run"
+    "home/Games/swg-infinity/system.reg" "home/Games/swg-infinity/user.reg" "home/Games/swg-infinity/userdef.reg"
+    "xdg-cache/swg-infinity-linux/keep" "xdg-state/keep" "xdg-config/keep"
+    "prefix/system.reg" "prefix/user.reg" "prefix/userdef.reg"
+  )
+  for root in "home/.local/share" "xdg-data"; do
+    for file in "${runner}/proton" "${runner}/files/bin/wine" "${runner}/files/bin/wineserver" "lutris/runtime/umu/umu-run"; do
+      files+=("${root}/${file}")
+    done
+  done
+  for file in "${files[@]}"; do
+    mkdir -p "${outside}/$(dirname "${file}")"
+    printf 'keep\n' > "${outside}/${file}"
+  done
+  chmod +x "${outside}/home/.local/bin/umu-run" "${outside}/xdg-data/lutris/runtime/umu/umu-run"
+
+  snapshot() {
+    (cd "${outside}" && find . | LC_ALL=C sort && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+  }
+  snapshot > "${test_home}/outside.before"
+
+  if ! env -i \
+    PATH="${PATH:-/usr/bin:/bin}" HOME="${outside}/home" TMPDIR="${test_home}" \
+    WINEPREFIX="${outside}/prefix" \
+    XDG_DATA_HOME="${outside}/xdg-data" XDG_CACHE_HOME="${outside}/xdg-cache" \
+    XDG_STATE_HOME="${outside}/xdg-state" XDG_CONFIG_HOME="${outside}/xdg-config" \
+    SWG_PREFIX="${outside}/home/Games/swg-infinity" \
+    SWG_UMU_RUN="${outside}/xdg-data/lutris/runtime/umu/umu-run" \
+    SWG_LUTRIS_RUNNER_DIR="${outside}/xdg-data/lutris/runners/wine" \
+    SWG_TEST_ISOLATION_CHECK=1 \
+    bash tests/run.sh > "${test_home}/outside.log" 2>&1; then
+    cat "${test_home}/outside.log" >&2
+    echo "Isolation check failed: the run with a foreign WINEPREFIX and XDG directories did not pass." >&2
+    exit 1
+  fi
+  snapshot > "${test_home}/outside.after"
+  if ! cmp --silent "${test_home}/outside.before" "${test_home}/outside.after"; then
+    diff "${test_home}/outside.before" "${test_home}/outside.after" >&2 || true
+    echo "Isolation check failed: the run changed files outside its test directory." >&2
+    exit 1
+  fi
+  echo "Isolation check passed: WINEPREFIX, runners, UMU installations and XDG directories were left untouched."
+fi
+
 if grep -RIn '/home/ano/' . --exclude-dir=.git --exclude='*.log' --exclude='run.sh'; then
   echo "Hardcoded user path found." >&2
   exit 1
 fi
 
-./bin/swg-infinity --help >/dev/null
+sandbox ./bin/swg-infinity --help >/dev/null
 echo "All tests passed."
