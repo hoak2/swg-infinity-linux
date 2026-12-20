@@ -27,8 +27,8 @@ failed downloads (`CDN_UNAVAILABLE`).
 
 ## Supported systems and requirements
 
-- Fedora 45 Workstation, x86_64, with GNOME. Testing was done on GNOME/Wayland;
-  KDE Plasma has not been tested.
+- Fedora 45, x86_64. Tested on GNOME/Wayland; the launcher also runs under
+  KDE/Wayland. The game start on KDE and a complete KDE setup are unverified.
 - A GPU with a working Vulkan driver.
 - Internet access for the downloads (the Steam runtime alone is about 700 MB).
 - Administrator rights: the packages are installed through Polkit (`pkexec`).
@@ -280,7 +280,8 @@ launcher and of Lutris are stored in their respective program data folders.
 
 ## Known limitations
 
-- Only Fedora 45 with GNOME has been tested.
+- Only Fedora 45 has been tested. The game itself was verified only on
+  GNOME/Wayland.
 - Existing Wine prefixes are left as they are. To get the current
   configuration for the launcher, set up a new prefix as described in
   [White launcher window](TROUBLESHOOTING.md#white-launcher-window).

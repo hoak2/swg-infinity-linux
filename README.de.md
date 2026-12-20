@@ -28,8 +28,9 @@ das weiße Launcher-Fenster und fehlgeschlagene Downloads
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Fedora 45 Workstation, x86_64, mit GNOME. Getestet wurde unter GNOME/Wayland;
-  KDE Plasma ist nicht getestet.
+- Fedora 45, x86_64. Getestet unter GNOME/Wayland; der Launcher läuft auch
+  unter KDE/Wayland. Der Spielstart unter KDE und ein vollständiges KDE-Setup
+  sind nicht verifiziert.
 - Eine GPU mit funktionierendem Vulkan-Treiber.
 - Internetzugang für die Downloads (allein die Steam-Runtime umfasst rund
   700 MB).
@@ -291,7 +292,8 @@ liegen in den jeweiligen Programmdaten.
 
 ## Bekannte Einschränkungen
 
-- Getestet ist nur Fedora 45 mit GNOME.
+- Getestet ist nur Fedora 45; das Spiel selbst wurde nur unter GNOME/Wayland
+  verifiziert.
 - Vorhandene Wine-Prefixe bleiben unverändert. Um die aktuelle Konfiguration
   für den Launcher zu bekommen, wie unter
   [Weiße Launcher-Oberfläche](TROUBLESHOOTING.de.md#weiße-launcher-oberfläche)
