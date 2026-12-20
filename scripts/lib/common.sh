@@ -21,12 +21,13 @@ SWG_CACHE_DIR="${SWG_XDG_CACHE_HOME}/swg-infinity-linux"
 SWG_LOG_DIR="${SWG_PROJECT_DIR}/logs"
 SWG_LAUNCHER_CACHE="${SWG_CACHE_DIR}/Infinity-Launcher-Setup.exe"
 SWG_PROTON_CACHE="${SWG_CACHE_DIR}/${SWG_WINE_VERSION}.tar.xz"
+SWG_UMU_CACHE="${SWG_CACHE_DIR}/umu-launcher-${SWG_UMU_VERSION}-zipapp.tar"
 SWG_WEBVIEW2_CACHE="${SWG_CACHE_DIR}/webview2-fixed.zip"
 SWG_WEBVIEW2_MARKER="${SWG_STATE_DIR}/webview2-installed"
 SWG_LAUNCHER_HASH="${SWG_STATE_DIR}/launcher-installed.sha256"
 
 readonly SWG_RUNNER_DIR SWG_WINE_BIN SWG_WINESERVER_BIN SWG_LAUNCHER_EXE
-readonly SWG_STATE_DIR SWG_CACHE_DIR SWG_LOG_DIR SWG_LAUNCHER_CACHE SWG_PROTON_CACHE
+readonly SWG_STATE_DIR SWG_CACHE_DIR SWG_LOG_DIR SWG_LAUNCHER_CACHE SWG_PROTON_CACHE SWG_UMU_CACHE
 readonly SWG_WEBVIEW2_CACHE SWG_WEBVIEW2_MARKER SWG_LAUNCHER_HASH
 
 log() {
@@ -63,6 +64,7 @@ find_umu_run() {
   local candidate
   for candidate in \
     "${SWG_UMU_RUN:-}" \
+    "${HOME}/.local/bin/umu-run" \
     "${SWG_XDG_DATA_HOME}/lutris/runtime/umu/umu-run" \
     "${SWG_XDG_DATA_HOME}/lutris/runtime/umu/umu_run.py"; do
     if [[ -n "${candidate}" && -x "${candidate}" ]]; then

@@ -22,12 +22,14 @@ Der gepatchte Runner `SWG-Proton-11.0-13-patched` ist ein eigener Fix: Er enthä
 einen Wine-ole32-Patch (keine Referenz auf das registrierte Drop-Target), der
 einen Absturz in `RevokeDragDrop` beim Schließen des Launcher-Fensters verhindert.
 
-## Setup bricht mit "UMU runtime not found" ab
+## UMU-Installation schlägt fehl
 
-Fedora 45 paketiert UMU nicht. Das offizielle UMU-Zipapp wie in der README
-beschrieben installieren (Abschnitt "UMU (erforderlich)"). Die RPMs aus dem
-UMU-Release erwarten ältere Python-Versionen und lassen sich auf Fedora 45
-nicht installieren.
+`setup` installiert UMU automatisch aus dem offiziellen Release und prüft die
+SHA-256-Summe. Schlägt das fehl, Internetverbindung prüfen und ein beschädigtes
+Cache-Archiv unter `~/.cache/swg-infinity-linux/` entfernen, dann das Setup
+erneut ausführen. Eine manuelle Installation ist in der README beschrieben.
+Die RPMs aus dem UMU-Release lassen sich auf Fedora 45 nicht installieren (sie
+erwarten eine ältere Python-ABI).
 
 ## Launcher meldet CDN-Fehler beim Spiel-Download
 

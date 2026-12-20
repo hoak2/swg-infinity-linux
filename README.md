@@ -37,7 +37,7 @@ manual steps as possible and to run identically on further machines.
 - Internet access
 - Administrator rights via Polkit (`pkexec`)
 - A supported GPU with a Vulkan driver
-- Lutris and UMU (`umu-launcher`)
+- Lutris (setup installs UMU automatically if it is missing)
 
 ## Installation
 
@@ -68,11 +68,16 @@ read the script before running it, it is in [install.sh](install.sh).
 > ./bin/swg-infinity setup
 > ```
 
-### UMU (required)
+### UMU
+
+`setup` installs UMU automatically when no working `umu-run` is found: it
+downloads the official UMU 1.4.4 zipapp release, verifies its SHA-256 checksum
+and installs it to `~/.local/share/lutris/runtime/umu/umu-run`. On first use UMU
+downloads the Steam runtime (several hundred MB) into `~/.local/share/umu`.
 
 Fedora 45 has no `umu-launcher` package, and the RPMs attached to the UMU
-release do not install there (they require an older Python ABI). Install the
-official UMU 1.4.4 zipapp instead:
+release do not install there (they require an older Python ABI). For a manual
+installation (offline machine or custom `SWG_UMU_RUN`):
 
 ```bash
 # archive sha256: eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
@@ -83,8 +88,7 @@ sha256sum ~/.local/bin/umu-run
 # expected: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
 ```
 
-`~/.local/bin` must be in `PATH`. On first use UMU downloads the Steam
-runtime (several hundred MB) into `~/.local/share/umu`.
+`~/.local/bin` must be in `PATH` for this manual variant.
 
 ### Manual
 
@@ -100,15 +104,17 @@ The setup performs these steps:
    Vulkan, GnuTLS and glibc libraries.
 2. Downloads the patched SWG-Proton-11.0-13-patched runner and verifies its
    SHA-256 checksum.
-3. Creates a 64-bit Wine prefix at `~/Games/swg-infinity` through UMU/Proton.
-4. Downloads the current Infinity Launcher.
-5. Extracts the official launcher/anti-cheat files to `C:\SWGInfinity`.
-6. Downloads the fixed WebView2 runtime and verifies its SHA-256 checksum.
-7. Provides the runtime at `~/.local/share/swg-infinity/webview2-fixed`.
-8. Pre-downloads the SWG Live files with Linux `curl` and verifies them by MD5
+3. Installs UMU from the official release if no working UMU is present and
+   verifies its SHA-256 checksum.
+4. Creates a 64-bit Wine prefix at `~/Games/swg-infinity` through UMU/Proton.
+5. Downloads the current Infinity Launcher.
+6. Extracts the official launcher/anti-cheat files to `C:\SWGInfinity`.
+7. Downloads the fixed WebView2 runtime and verifies its SHA-256 checksum.
+8. Provides the runtime at `~/.local/share/swg-infinity/webview2-fixed`.
+9. Pre-downloads the SWG Live files with Linux `curl` and verifies them by MD5
    (optional, see [Network fix](#network-fix); the launcher can also do this
    itself via the proxy).
-9. Registers SWG Infinity in Lutris with the tested settings.
+10. Registers SWG Infinity in Lutris with the tested settings.
 
 Files are located here by default:
 

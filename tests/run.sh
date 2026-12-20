@@ -105,6 +105,44 @@ EOF
   mv "${SWG_UMU_RUN}.off" "${SWG_UMU_RUN}"
 '
 
+# UMU installation: verified download, existing install kept, bad checksum fails.
+HOME="${test_home}" bash -c '
+  source bin/swg-infinity help >/dev/null
+  export PATH="/usr/bin:/bin"
+  export SWG_UMU_RUN="${HOME}/umu/bin/umu-run"
+  mkdir -p "${HOME}/fixture/umu"
+  cat > "${HOME}/fixture/umu/umu-run" <<EOF
+#!/bin/bash
+echo "umu-launcher version 1.4.4"
+EOF
+  chmod +x "${HOME}/fixture/umu/umu-run"
+  tar -cf "${HOME}/umu.tar" -C "${HOME}/fixture" umu
+  export SWG_UMU_URL="file://${HOME}/umu.tar"
+  export SWG_UMU_ARCHIVE_SHA256="$(sha256sum "${HOME}/umu.tar" | cut -d" " -f1)"
+  export SWG_UMU_RUN_SHA256="$(sha256sum "${HOME}/fixture/umu/umu-run" | cut -d" " -f1)"
+  download_file() { mkdir -p "$(dirname "$2")"; cp "${1#file://}" "$2"; }
+
+  install_umu
+  [ -x "${SWG_UMU_RUN}" ]
+  "${SWG_UMU_RUN}" --version | grep -q "1.4.4"
+
+  # An existing working UMU is not replaced or downloaded again.
+  cp "${SWG_UMU_RUN}" "${HOME}/good-umu"
+  export SWG_UMU_URL="file://${HOME}/missing.tar"
+  install_umu
+  cmp "${SWG_UMU_RUN}" "${HOME}/good-umu"
+
+  # A checksum mismatch aborts and does not install anything.
+  rm -f "${SWG_UMU_RUN}" "${SWG_UMU_CACHE}"
+  export SWG_UMU_URL="file://${HOME}/umu.tar"
+  export SWG_UMU_ARCHIVE_SHA256="0000000000000000000000000000000000000000000000000000000000000000"
+  if ( install_umu ) 2>"${HOME}/umu-stderr"; then
+    echo "install_umu unexpectedly succeeded" >&2; exit 1
+  fi
+  grep -q "checksum mismatch" "${HOME}/umu-stderr"
+  [[ ! -e "${SWG_UMU_RUN}" ]]
+'
+
 python3 - <<'PY'
 import sqlite3
 import subprocess

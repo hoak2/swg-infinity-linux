@@ -110,6 +110,47 @@ install_proton() {
   log "${SWG_WINE_VERSION} is installed."
 }
 
+install_umu() {
+  local umu_run
+  umu_run="$(find_umu_run || true)"
+  if [[ -n "${umu_run}" ]] && "${umu_run}" --version >/dev/null 2>&1; then
+    log "UMU is already installed: ${umu_run}"
+    return
+  fi
+  if [[ -n "${umu_run}" ]]; then
+    warn "UMU at ${umu_run} is not working; installing a verified copy."
+  fi
+
+  case "${SWG_UMU_RUN}" in
+    "${HOME}"/*) ;;
+    *) die "Refusing to install UMU outside the home directory: ${SWG_UMU_RUN}. Set SWG_UMU_RUN in config/local.env." ;;
+  esac
+
+  require_command curl
+  require_command sha256sum
+  require_command tar
+
+  log "Downloading UMU ${SWG_UMU_VERSION} ..."
+  download_file "${SWG_UMU_URL}" "${SWG_UMU_CACHE}"
+  printf '%s  %s\n' "${SWG_UMU_ARCHIVE_SHA256}" "${SWG_UMU_CACHE}" | sha256sum --check - \
+    || die "UMU download checksum mismatch. Delete ${SWG_UMU_CACHE} and run setup again."
+
+  local extraction="${TMP_DIR}/umu"
+  rm -rf -- "${extraction}"
+  mkdir -p "${extraction}"
+  tar -xf "${SWG_UMU_CACHE}" -C "${extraction}"
+  [[ -f "${extraction}/umu/umu-run" ]] || die "The UMU archive is incomplete."
+  printf '%s  %s\n' "${SWG_UMU_RUN_SHA256}" "${extraction}/umu/umu-run" | sha256sum --check - \
+    || die "The UMU launcher failed its checksum verification."
+
+  mkdir -p "$(dirname "${SWG_UMU_RUN}")"
+  install -m 0755 "${extraction}/umu/umu-run" "${SWG_UMU_RUN}" \
+    || die "Could not install UMU to ${SWG_UMU_RUN}."
+  "${SWG_UMU_RUN}" --version >/dev/null 2>&1 \
+    || die "The installed UMU launcher does not run: ${SWG_UMU_RUN}"
+  log "UMU installed: ${SWG_UMU_RUN}"
+}
+
 prefix_is_initialized() {
   [[ -f "${SWG_PREFIX}/system.reg" \
     && -f "${SWG_PREFIX}/user.reg" \
@@ -247,10 +288,11 @@ install_user_command() {
 }
 
 setup() {
-  STEP_TOTAL=9
+  STEP_TOTAL=10
   ensure_dirs
   run_step "Install Fedora packages" install_packages
   run_step "Set up the Proton runner" install_proton
+  run_step "Install UMU" install_umu
   run_step "Create Wine prefix" initialize_prefix
   run_step "Download Infinity Launcher" download_launcher
   run_step "Install Infinity Launcher" install_launcher
@@ -467,8 +509,7 @@ check_prerequisites() {
     missing=$((missing + 1))
   fi
   if [[ -z "$(find_umu_run || true)" ]]; then
-    warn "Missing UMU runtime (${SWG_UMU_RUN}). Install UMU before setup; see README."
-    missing=$((missing + 1))
+    warn "UMU runtime not found (${SWG_UMU_RUN}); setup will install it from the official release."
   fi
   [[ "${missing}" -eq 0 ]] || die "${missing} prerequisites are missing."
   log "Prerequisites are satisfied."

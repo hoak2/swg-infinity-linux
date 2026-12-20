@@ -32,7 +32,7 @@ wenig manuelle Schritte ausgelegt und soll auf weiteren Rechnern identisch laufe
 - Internetzugang
 - Administrationsrechte über Polkit (`pkexec`)
 - Eine unterstützte GPU mit Vulkan-Treiber
-- Lutris und UMU (`umu-launcher`)
+- Lutris (das Setup installiert UMU bei Bedarf automatisch)
 
 ## Installation
 
@@ -62,11 +62,17 @@ dem Ausführen lesen möchte, findet es in [install.sh](install.sh).
 > ./bin/swg-infinity setup
 > ```
 
-### UMU (erforderlich)
+### UMU
+
+`setup` installiert UMU automatisch, wenn kein funktionierendes `umu-run`
+gefunden wird: Es lädt das offizielle UMU-1.4.4-Zipapp-Release, prüft dessen
+SHA-256-Summe und installiert es nach
+`~/.local/share/lutris/runtime/umu/umu-run`. Beim ersten Start lädt UMU die
+Steam-Runtime (mehrere hundert MB) nach `~/.local/share/umu`.
 
 Fedora 45 hat kein `umu-launcher`-Paket, und die RPMs aus dem UMU-Release
 lassen sich dort nicht installieren (sie erwarten eine ältere Python-ABI).
-Stattdessen das offizielle UMU-1.4.4-Zipapp installieren:
+Für eine manuelle Installation (Offline-Rechner oder eigenes `SWG_UMU_RUN`):
 
 ```bash
 # Archiv-SHA256: eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
@@ -77,8 +83,7 @@ sha256sum ~/.local/bin/umu-run
 # erwartet: d0005a58602041229cc467dab03dc0c0b9e8cce09a8145b16b7683244cf17804
 ```
 
-`~/.local/bin` muss in `PATH` liegen. Beim ersten Start lädt UMU die
-Steam-Runtime (mehrere hundert MB) nach `~/.local/share/umu`.
+`~/.local/bin` muss bei dieser manuellen Variante in `PATH` liegen.
 
 ### Von Hand
 
@@ -94,15 +99,17 @@ Das Setup führt diese Schritte aus:
    Bibliotheken für Grafik, Vulkan, GnuTLS und glibc.
 2. Lädt den gepatchten SWG-Proton-11.0-13-patched-Runner herunter und prüft die
    SHA-256-Summe.
-3. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity` über UMU/Proton.
-4. Lädt den aktuellen Infinity Launcher herunter.
-5. Extrahiert die offiziellen Launcher-/Anti-Cheat-Dateien nach `C:\SWGInfinity`.
-6. Lädt die feste WebView2-Runtime herunter und prüft ihre SHA-256-Summe.
-7. Stellt die Runtime unter `~/.local/share/swg-infinity/webview2-fixed` bereit.
-8. Lädt die SWG-Live-Dateien vorab über Linux `curl` und prüft sie per MD5
+3. Installiert UMU aus dem offiziellen Release, falls kein funktionierendes UMU
+   vorhanden ist, und prüft die SHA-256-Summe.
+4. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity` über UMU/Proton.
+5. Lädt den aktuellen Infinity Launcher herunter.
+6. Extrahiert die offiziellen Launcher-/Anti-Cheat-Dateien nach `C:\SWGInfinity`.
+7. Lädt die feste WebView2-Runtime herunter und prüft ihre SHA-256-Summe.
+8. Stellt die Runtime unter `~/.local/share/swg-infinity/webview2-fixed` bereit.
+9. Lädt die SWG-Live-Dateien vorab über Linux `curl` und prüft sie per MD5
    (optional, siehe [Netzwerk-Fix](#netzwerk-fix); der Launcher kann das
    über den Proxy auch selbst).
-9. Registriert SWG Infinity in Lutris mit den getesteten Einstellungen.
+10. Registriert SWG Infinity in Lutris mit den getesteten Einstellungen.
 
 Die Dateien liegen standardmäßig hier:
 
