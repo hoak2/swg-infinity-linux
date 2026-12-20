@@ -9,7 +9,7 @@ Lutris ein.
 
 ![Infinity Launcher unter Fedora 45](docs/launcher.png)
 
-*Der Infinity Launcher unter Fedora 45 Workstation (GNOME, Wayland).*
+*Der Infinity Launcher unter Fedora 45 (Wayland).*
 
 ## Funktionen
 
@@ -26,12 +26,14 @@ Lutris ein.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Fedora 45, x86_64. Getestet: Launcher, Skalierung und Spielstart unter
-  GNOME/Wayland auf echter Fedora-45-Hardware; Launcher und lokaler TLS-Proxy
-  auf Fedora 45 KDE Plasma in einer VM. Ein vollständiger Spielstart unter KDE
-  ist nicht bestätigt.
-- Für das Spiel: eine GPU mit funktionierendem Vulkan-Treiber. Das Setup
-  installiert die Mesa- und Vulkan-Pakete, prüft die GPU aber nicht.
+- Fedora 45, x86_64, mit GNOME oder KDE Plasma. Fedora 45 Workstation (GNOME)
+  und Fedora 45 KDE Plasma Desktop werden gleichwertig unterstützt:
+  Installation, Launcher und Anmeldung, Spiel-Download und Dateiprüfung, der
+  TLS-Proxy sowie der Spielstart mit sichtbarem Spielfenster wurden auf echter
+  Hardware erfolgreich getestet.
+- Integrierte GPUs werden unterstützt; eine dedizierte Grafikkarte ist nicht
+  erforderlich. Das Setup installiert die Mesa- und Vulkan-Pakete, prüft die
+  GPU aber nicht.
 - Internetzugang für die Downloads (allein die Steam-Runtime umfasst rund
   700 MB).
 - Administrationsrechte: Die Pakete werden über Polkit (`pkexec`) installiert.
