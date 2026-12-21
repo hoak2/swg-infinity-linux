@@ -315,8 +315,6 @@ liegen in den jeweiligen Programmdaten.
 
 ## Bekannte Einschränkungen
 
-- Ein vollständiger Launcher-Download auf einem frischen System ist nicht
-  durchgehend verifiziert.
 - Vollständige vorhandene Wine-Prefixe bleiben unverändert; eine automatische
   Migration gibt es nicht. Ein unvollständiger Prefix kann erneut über UMU
   initialisiert werden und sich dabei verändern, vorhandene Daten werden aber

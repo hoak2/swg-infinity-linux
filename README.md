@@ -301,8 +301,6 @@ launcher and of Lutris are stored in their respective program data folders.
 
 ## Known limitations
 
-- A complete launcher download on a fresh system has not been verified end to
-  end.
 - Complete existing Wine prefixes are left as they are; there is no automatic
   migration. An incomplete prefix can be initialized again through UMU and
   may change in the process, although existing data is not deleted. To get the
