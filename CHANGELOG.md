@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## v1.5.0 - 2026-12-21
+
 ### Added
 
 - Test Center branch support in the local TLS proxy: `manifest-tc.json` and
