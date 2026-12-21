@@ -168,6 +168,9 @@ Steam only starts the `start` command; the game still runs through Lutris.
 Steam has to be closed for this and is restarted afterwards. A backup of
 `shortcuts.vdf` is created before every change, and running the command again
 updates the entry. The repository must not be moved afterwards. The command
+
+  Flatpak Steam is not supported: it runs in a sandbox where host binaries
+  such as Lutris and this tool are unreachable.
 also sets an icon and artwork for the Steam library.
 
 ### Lutris game profile

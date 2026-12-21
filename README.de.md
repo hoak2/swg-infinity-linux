@@ -175,6 +175,9 @@ ein. Steam startet nur den Befehl `start`; das Spiel läuft weiterhin über
 Lutris. Dafür muss Steam beendet werden und wird danach wieder gestartet. Vor
 jeder Änderung wird eine Sicherung von `shortcuts.vdf` angelegt; ein erneuter
 Aufruf aktualisiert den Eintrag. Das Repository darf danach nicht verschoben
+
+  Flatpak-Steam wird nicht unterstützt: Es läuft in einer Sandbox, in der
+  Host-Binaries wie Lutris und dieses Werkzeug nicht erreichbar sind.
 werden. Der Befehl setzt außerdem ein Icon und Bilder für die Steam-Bibliothek.
 
 ### Lutris-Spielprofil
