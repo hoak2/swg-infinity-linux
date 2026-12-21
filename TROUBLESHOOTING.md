@@ -145,3 +145,22 @@ Display & Scaling**:
 
 Changes are saved immediately and apply at the next game start. Together with
 `./bin/swg-infinity scale` (see above) the size can be adjusted.
+
+## Xalia `TaskCanceledException` warnings in the log
+
+**Observation:** The log contains repeated warnings like:
+
+```text
+WARNING: Exception ignored:
+System.Threading.Tasks.TaskCanceledException: A task was canceled.
+  at Xalia.Win32.CommandThread.OnBackgroundThread[T] ...
+  at Xalia.Win32.AccessibleProvider.FetchLocation (System.Boolean polling) ...
+```
+
+**Cause:** Xalia is Wine's accessibility bridge (MSAA/UIA to AT-SPI). It polls
+the screen location of UI elements on a background thread. When a window or
+element is closed while polling, the task is cancelled and Wine discards the
+exception by design ("Exception ignored").
+
+**Solution:** None needed. The warnings are harmless and do not affect the
+launcher, downloads or the game. They come from Wine, not from this project.
