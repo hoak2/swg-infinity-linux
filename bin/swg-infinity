@@ -25,7 +25,7 @@ Usage: ./bin/swg-infinity <command>
 
 Commands:
   setup      Set up Fedora packages, SWG-Proton, prefix, launcher, WebView2, game files, and Lutris
-  update     Update the launcher and Lutris configuration
+  update     Check the runner, update the launcher, WebView2, game files and Lutris configuration
   start      Start SWG Infinity through Lutris
   scale      Show or change launcher scaling (e.g. scale 1.5, scale reset)
   self-update Update this tool using git pull

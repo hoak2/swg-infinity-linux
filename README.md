@@ -32,6 +32,8 @@ the Windows launcher needs and registers the game in Lutris.
   hardware.
 - Integrated GPUs are supported; a dedicated graphics card is not required.
   The setup installs the Mesa and Vulkan packages but does not check the GPU.
+  With the proprietary NVIDIA driver, the 32-bit driver libraries are needed
+  as well (for example `xorg-x11-drv-nvidia-libs.i686` from RPM Fusion).
 - Internet access for the downloads (the Steam runtime alone is about 700 MB).
 - Administrator rights: the packages are installed through Polkit (`pkexec`).
 - A graphical session: the game starts through Lutris.
@@ -142,6 +144,7 @@ any directory as long as `~/.local/bin` is in your `PATH`.
 
 | Command | Description |
 | --- | --- |
+| `./bin/swg-infinity setup` | Runs the full setup (first install or repair) |
 | `./bin/swg-infinity start` | Starts the local proxy and the launcher through Lutris |
 | `./bin/swg-infinity update` | Updates the runner, launcher, WebView2 runtime, game files and Lutris entry |
 | `./bin/swg-infinity sync` | Checks the game files by MD5 and downloads missing or changed ones |
@@ -203,6 +206,9 @@ cp config/local.env.example config/local.env
 All other defaults are listed in [config/default.env](config/default.env) and
 described in [config/local.env.example](config/local.env.example).
 
+The file is read by the shell: use `${HOME}` instead of `~` and quote paths
+that contain spaces.
+
 ## Launcher scaling
 
 On high-DPI displays the launcher can be too small. `scale` sets its size
@@ -242,14 +248,15 @@ version has changed.
 
 `./bin/swg-infinity update` performs these steps:
 
-1. Checks and updates the patched `SWG-Proton-11.0-13-patched` runner.
+1. Checks the patched `SWG-Proton-11.0-13-patched` runner; an existing
+   installation is kept as it is.
 2. Checks the Wine prefix; an incomplete prefix is initialized through UMU.
 3. Downloads the current Infinity Launcher; a new file only replaces the
    existing launcher installation.
 4. Checks the fixed WebView2 runtime and updates it when the version changes.
 5. Downloads the current SWG manifest with Linux `curl`.
 6. Checks all game files by MD5 and only re-downloads new or changed files.
-7. Updates the Lutris configuration and checks the whole installation.
+7. Updates the Lutris configuration.
 
 The launcher can also download game updates itself through the local proxy. If
 that fails, `./bin/swg-infinity sync` downloads the game files directly.

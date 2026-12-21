@@ -33,7 +33,9 @@ Lutris ein.
   Hardware erfolgreich getestet.
 - Integrierte GPUs werden unterstützt; eine dedizierte Grafikkarte ist nicht
   erforderlich. Das Setup installiert die Mesa- und Vulkan-Pakete, prüft die
-  GPU aber nicht.
+  GPU aber nicht. Mit dem proprietären NVIDIA-Treiber werden zusätzlich die
+  32-Bit-Treiberbibliotheken benötigt (zum Beispiel
+  `xorg-x11-drv-nvidia-libs.i686` aus RPM Fusion).
 - Internetzugang für die Downloads (allein die Steam-Runtime umfasst rund
   700 MB).
 - Administrationsrechte: Die Pakete werden über Polkit (`pkexec`) installiert.
@@ -149,6 +151,7 @@ Datei existiert; damit funktionieren die Befehle aus jedem Verzeichnis, sofern
 
 | Befehl | Funktion |
 | --- | --- |
+| `./bin/swg-infinity setup` | Führt das komplette Setup aus (Erstinstallation oder Reparatur) |
 | `./bin/swg-infinity start` | Startet den lokalen Proxy und den Launcher über Lutris |
 | `./bin/swg-infinity update` | Aktualisiert Runner, Launcher, WebView2-Runtime, Spiel-Dateien und Lutris-Eintrag |
 | `./bin/swg-infinity sync` | Prüft die Spiel-Dateien per MD5 und lädt fehlende oder geänderte nach |
@@ -212,6 +215,9 @@ cp config/local.env.example config/local.env
 Alle weiteren Standardwerte stehen in [config/default.env](config/default.env)
 und werden in [config/local.env.example](config/local.env.example) beschrieben.
 
+Die Datei wird von der Shell gelesen: `${HOME}` statt `~` verwenden und Pfade
+mit Leerzeichen in Anführungszeichen setzen.
+
 ## Launcher-Skalierung
 
 Auf Displays mit hoher Pixeldichte kann der Launcher zu klein sein. `scale`
@@ -252,7 +258,8 @@ Version von Runner oder Launcher geändert hat.
 
 `./bin/swg-infinity update` führt diese Schritte aus:
 
-1. Prüft und aktualisiert den gepatchten `SWG-Proton-11.0-13-patched`-Runner.
+1. Prüft den gepatchten `SWG-Proton-11.0-13-patched`-Runner; eine vorhandene
+   Installation bleibt unverändert.
 2. Prüft den Wine-Prefix; ein unvollständiger Prefix wird über UMU initialisiert.
 3. Lädt den aktuellen Infinity Launcher herunter; eine neue Datei ersetzt
    nur die vorhandene Launcher-Installation.
@@ -261,7 +268,7 @@ Version von Runner oder Launcher geändert hat.
 5. Lädt das aktuelle SWG-Manifest über Linux `curl` herunter.
 6. Prüft alle Spiel-Dateien per MD5 und lädt nur neue oder geänderte Dateien
    erneut herunter.
-7. Aktualisiert die Lutris-Konfiguration und prüft die gesamte Installation.
+7. Aktualisiert die Lutris-Konfiguration.
 
 Der Launcher kann Spiel-Updates auch selbst über den lokalen Proxy
 herunterladen. Scheitert das, lädt `./bin/swg-infinity sync` die Spiel-Dateien
