@@ -42,11 +42,12 @@ EOF
 
 check_fedora() {
   [[ -r /etc/os-release ]] || die "/etc/os-release is not readable."
-  # shellcheck disable=SC1091
-  source /etc/os-release
-  [[ "${ID:-}" == "fedora" ]] || die "This setup is for Fedora."
-  if [[ "${VERSION_ID:-}" != "45" ]]; then
-    warn "Tested on Fedora 45; detected Fedora ${VERSION_ID:-unknown}."
+  local os_id os_version_id
+  os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+  os_version_id="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
+  [[ "${os_id}" == "fedora" ]] || die "This setup is for Fedora."
+  if [[ "${os_version_id}" != "45" ]]; then
+    warn "Tested on Fedora 45; detected Fedora ${os_version_id:-unknown}."
   fi
 }
 
@@ -66,7 +67,6 @@ install_packages() {
     xz
     7zip
     openssl
-    cabextract
     unzip
     glibc.i686
     gnutls.i686
@@ -620,8 +620,14 @@ uninstall() {
     [[ "$(readlink "${HOME}/.local/bin/swg-infinity")" == "${SWG_PROJECT_DIR}/bin/swg-infinity" ]]; then
     rm -- "${HOME}/.local/bin/swg-infinity"
   fi
-  [[ "${keep_prefix}" == true ]] || rm -rf -- "${SWG_PREFIX}"
+  if [[ "${keep_prefix}" != true ]]; then
+    case "${SWG_PREFIX}" in
+      ""|"/"|"${HOME}") die "Refusing to remove '${SWG_PREFIX}'. Check SWG_PREFIX." ;;
+    esac
+    rm -rf -- "${SWG_PREFIX}"
+  fi
   [[ "${keep_cache}" == true ]] || rm -rf -- "${SWG_CACHE_DIR}"
+  rmdir --ignore-fail-on-non-empty "${SWG_XDG_DATA_HOME}/swg-infinity" 2>/dev/null || true
   log "Uninstall complete. Fedora packages (Lutris, etc.) remain installed."
 }
 
@@ -668,7 +674,18 @@ scale() {
   fi
 
   if [[ "${value}" == reset ]]; then
-    value="1.0"
+    if [[ -f "${env_file}" ]] && grep -q '^SWG_LAUNCHER_SCALE=' "${env_file}"; then
+      sed -i '/^SWG_LAUNCHER_SCALE=/d' "${env_file}"
+    fi
+    if [[ -d "${SWG_PREFIX}" ]]; then
+      if ! pgrep -u "${EUID}" -f 'infinity-launcher|wineserver' >/dev/null; then
+        python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" 1.0
+      else
+        warn "The launcher is running; close it and run 'scale reset' again to restore 96 DPI."
+      fi
+    fi
+    log "Launcher scaling reset (default, 1.0)."
+    return
   fi
   [[ "${value}" =~ ^[0-9]+(\.[0-9]+)?$ ]] \
     || die "Invalid value '${value}'. Example: ./bin/swg-infinity scale 1.5"
@@ -682,7 +699,7 @@ scale() {
     printf 'SWG_LAUNCHER_SCALE=%s\n' "${value}" >> "${env_file}"
   fi
 
-  if [[ -d "${SWG_PREFIX}" ]] && ! pgrep -f 'infinity-launcher|wineserver' >/dev/null; then
+  if [[ -d "${SWG_PREFIX}" ]] && ! pgrep -u "${EUID}" -f 'infinity-launcher|wineserver' >/dev/null; then
     python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${value}"
   else
     log "The value will take effect on the next launch."

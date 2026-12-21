@@ -102,8 +102,9 @@ REMOTE
     continue
   fi
 
-  ssh "${SSH_OPTS[@]}" "$target" \
-    "mkdir -p \"\$HOME/${REMOTE_STAGE_DIR}\""
+  ssh "${SSH_OPTS[@]}" "$target" bash -s -- "${REMOTE_STAGE_DIR}" <<'REMOTE'
+mkdir -p "${HOME}/$1"
+REMOTE
   scp "${SSH_OPTS[@]}" "$BUNDLE" \
     "${target}:${REMOTE_STAGE_DIR}/swg-infinity-linux.bundle"
   printf '%s  swg-infinity-linux.bundle\n' "$BUNDLE_SHA256" \

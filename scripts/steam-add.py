@@ -27,7 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--icon", default="")
     parser.add_argument("--icon-url", default="", help="Icon to download")
     parser.add_argument("--icon-cache", default="", help="Destination file for the icon")
-    parser.add_argument("--artwork", default="", help="Image for cover, banner, and logo")
+    parser.add_argument("--artwork", default="", help="Image for the cover and hero banner")
     parser.add_argument("--remove", action="store_true", help="Remove shortcut")
     parser.add_argument(
         "--exists",
@@ -92,6 +92,7 @@ def app_id(exe: str, name: str) -> int:
 
 
 GRID_SUFFIXES = (".png", "p.png", "_hero.png", "_logo.png", "_icon.png", ".jpg", "_hero.jpg")
+MAX_ICON_BYTES = 10 * 1024 * 1024
 
 
 def fetch_icon(url: str, target: str) -> str:
@@ -104,7 +105,11 @@ def fetch_icon(url: str, target: str) -> str:
             path.parent.mkdir(parents=True, exist_ok=True)
             request = urllib.request.Request(url, headers={"User-Agent": "swg-infinity-linux"})
             with urllib.request.urlopen(request, timeout=15) as response:
-                path.write_bytes(response.read())
+                data = response.read(MAX_ICON_BYTES + 1)
+            if len(data) > MAX_ICON_BYTES:
+                print("Warning: icon is too large; skipped.", file=sys.stderr)
+                return ""
+            path.write_bytes(data)
     except OSError as error:
         print(f"Warning: could not download icon: {error}", file=sys.stderr)
         return ""

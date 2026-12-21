@@ -11,7 +11,9 @@ log() { printf '[swg-infinity-install] %s\n' "$*"; }
 die() { printf '[swg-infinity-install] ERROR: %s\n' "$*" >&2; exit 1; }
 
 [[ "${EUID}" -ne 0 ]] || die "Please do not run as root."
-[[ -r /etc/fedora-release ]] || die "This script is intended for Fedora."
+[[ -r /etc/os-release ]] || die "This script is intended for Fedora."
+os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+[[ "${os_id}" == "fedora" ]] || die "This script is intended for Fedora."
 command -v curl >/dev/null 2>&1 || die "curl is missing."
 
 if ! command -v git >/dev/null 2>&1; then

@@ -18,7 +18,6 @@ SWG_WINESERVER_BIN="${SWG_RUNNER_DIR}/files/bin/wineserver"
 SWG_LAUNCHER_EXE="${SWG_PREFIX}/drive_c/SWGInfinity/infinity-launcher.exe"
 SWG_STATE_DIR="${SWG_XDG_STATE_HOME}/swg-infinity-linux"
 SWG_CACHE_DIR="${SWG_XDG_CACHE_HOME}/swg-infinity-linux"
-SWG_LOG_DIR="${SWG_PROJECT_DIR}/logs"
 SWG_LAUNCHER_CACHE="${SWG_CACHE_DIR}/Infinity-Launcher-Setup.exe"
 SWG_PROTON_CACHE="${SWG_CACHE_DIR}/${SWG_WINE_VERSION}.tar.xz"
 SWG_UMU_CACHE="${SWG_CACHE_DIR}/umu-launcher-${SWG_UMU_VERSION}-zipapp.tar"
@@ -27,7 +26,7 @@ SWG_WEBVIEW2_MARKER="${SWG_STATE_DIR}/webview2-installed"
 SWG_LAUNCHER_HASH="${SWG_STATE_DIR}/launcher-installed.sha256"
 
 readonly SWG_RUNNER_DIR SWG_WINE_BIN SWG_WINESERVER_BIN SWG_LAUNCHER_EXE
-readonly SWG_STATE_DIR SWG_CACHE_DIR SWG_LOG_DIR SWG_LAUNCHER_CACHE SWG_PROTON_CACHE SWG_UMU_CACHE
+readonly SWG_STATE_DIR SWG_CACHE_DIR SWG_LAUNCHER_CACHE SWG_PROTON_CACHE SWG_UMU_CACHE
 readonly SWG_WEBVIEW2_CACHE SWG_WEBVIEW2_MARKER SWG_LAUNCHER_HASH
 
 log() {
@@ -113,18 +112,6 @@ download_file() {
   mv "${temporary}" "${destination}"
 }
 
-wine_environment() {
-  export WINEPREFIX="${SWG_PREFIX}"
-  export WINEARCH=win64
-  export WINEDEBUG=-all
-  export PROTON_NO_FSYNC=1
-  export WINEFSYNC=0
-  export WINEDLLOVERRIDES="mscoree=d;mshtml=d"
-  export WINE="${SWG_WINE_BIN}"
-  export WINELOADER="${SWG_WINE_BIN}"
-  export WINESERVER="${SWG_WINESERVER_BIN}"
-}
-
 ensure_dirs() {
-  mkdir -p "${SWG_PREFIX}" "${SWG_STATE_DIR}" "${SWG_CACHE_DIR}" "${SWG_LOG_DIR}"
+  mkdir -p "${SWG_PREFIX}" "${SWG_STATE_DIR}" "${SWG_CACHE_DIR}"
 }

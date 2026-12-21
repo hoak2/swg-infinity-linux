@@ -479,6 +479,19 @@ with tempfile.TemporaryDirectory() as temporary:
     assert "SWG Live fully synchronized: 1 file." in output.getvalue()
 PY
 
+# scale reset removes the override instead of pinning it to 1.0.
+sandbox bash -c '
+  set -Eeuo pipefail
+  mkdir -p "$HOME/project/config"
+  cp -a bin scripts "$HOME/project/"
+  cp -a config/default.env config/local.env.example "$HOME/project/config/"
+  cd "$HOME/project"
+  ./bin/swg-infinity scale 1.5 >/dev/null
+  grep -Fxq "SWG_LAUNCHER_SCALE=1.5" config/local.env
+  ./bin/swg-infinity scale reset >/dev/null
+  ! grep -q "^SWG_LAUNCHER_SCALE=" config/local.env
+'
+
 sandbox python3 - <<'PY'
 import importlib.util
 import sys
