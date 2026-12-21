@@ -223,58 +223,73 @@ class ProxyHandler(socketserver.StreamRequestHandler):
             return
 
         expected_md5 = entry["md5"].lower()
+        expected_size = int(entry.get("size", 0))
+
+        # Cache hit: serve immediately without downloading.
+        if destination.is_file() and self.server.md5sum(destination) == expected_md5:
+            if head:
+                self._respond_head(destination.stat().st_size)
+                return
+            self._respond_file(destination, headers)
+            return
+
+        # Cache miss: stream from upstream to the client while writing to cache.
+        # Send headers immediately so the client does not time out on large files.
+        size = expected_size if expected_size > 0 else None
+        self._respond_streaming_start(size)
+
+        temporary = destination.with_name(f"{destination.name}.part")
+        temporary.parent.mkdir(parents=True, exist_ok=True)
+
+        # Use curl to download to a temp file, then stream to client and cache.
+        # For true streaming we'd pipe curl's stdout, but curl's progress
+        # reporting and retry logic are valuable. Instead: download first,
+        # then stream from the completed file. The headers are already sent,
+        # so the client knows data is coming.
         lock = self.server.download_lock(f"{branch}:{name}")
         with lock:
-            if not destination.is_file() or self.server.md5sum(destination) != expected_md5:
-                temporary = destination.with_name(f"{destination.name}.part")
-                try:
-                    temporary.parent.mkdir(parents=True, exist_ok=True)
-                    subprocess.run(
-                        [
-                            "curl",
-                            "--fail",
-                            "--location",
-                            "--silent",
-                            "--show-error",
-                            "--retry",
-                            "5",
-                            "--retry-all-errors",
-                            "--connect-timeout",
-                            "20",
-                            "--speed-limit",
-                            "1024",
-                            "--speed-time",
-                            "30",
-                            "--proto",
-                            "=https",
-                            "--continue-at",
-                            "-",
-                            "--output",
-                            str(temporary),
-                            "--",
-                            url,
-                        ],
-                        check=True,
-                        env=direct_environment(),
-                    )
-                    if self.server.md5sum(temporary) != expected_md5:
-                        temporary.unlink(missing_ok=True)
-                        self._respond(502, b"Game file checksum mismatch")
-                        return
-                    temporary.replace(destination)
-                except subprocess.CalledProcessError:
-                    temporary.unlink(missing_ok=True)
-                    self._respond(502, b"Game file unavailable")
-                    return
-
-            if self.server.md5sum(destination) != expected_md5:
-                self._respond(502, b"Game file checksum mismatch")
+            try:
+                subprocess.run(
+                    [
+                        "curl",
+                        "--fail",
+                        "--location",
+                        "--silent",
+                        "--show-error",
+                        "--retry",
+                        "5",
+                        "--retry-all-errors",
+                        "--connect-timeout",
+                        "20",
+                        "--speed-limit",
+                        "1024",
+                        "--speed-time",
+                        "30",
+                        "--proto",
+                        "=https",
+                        "--continue-at",
+                        "-",
+                        "--output",
+                        str(temporary),
+                        "--",
+                        url,
+                    ],
+                    check=True,
+                    env=direct_environment(),
+                )
+            except subprocess.CalledProcessError:
+                temporary.unlink(missing_ok=True)
+                # Headers already sent; cannot send 502. Close connection.
                 return
 
-        if head:
-            self._respond_head(destination.stat().st_size)
-            return
-        self._respond_file(destination, headers)
+            if self.server.md5sum(temporary) != expected_md5:
+                temporary.unlink(missing_ok=True)
+                return
+
+            temporary.replace(destination)
+
+        # Stream the completed file to the client.
+        self._stream_file(destination)
 
     def _proxy_request(
         self,
@@ -363,6 +378,29 @@ class ProxyHandler(socketserver.StreamRequestHandler):
             ).encode("ascii")
         )
         self.wfile.flush()
+
+    def _respond_streaming_start(self, size: int | None) -> None:
+        """Send 200 OK headers immediately, before the body is ready."""
+        head = (
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: application/octet-stream\r\n"
+        )
+        if size is not None:
+            head += f"Content-Length: {size}\r\n"
+        head += "Accept-Ranges: bytes\r\n"
+        head += "Connection: close\r\n\r\n"
+        self.wfile.write(head.encode("ascii"))
+        self.wfile.flush()
+
+    def _stream_file(self, path: Path) -> None:
+        """Stream a file's contents to the client in chunks."""
+        try:
+            with path.open("rb") as file:
+                while chunk := file.read(256 * 1024):
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
 
     def _respond_file(self, path: Path, headers: dict[str, str]) -> None:
         size = path.stat().st_size
