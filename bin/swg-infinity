@@ -171,7 +171,7 @@ initialize_prefix() {
   local umu_run
   umu_run="$(find_umu_run || true)"
   if [[ -z "${umu_run}" ]]; then
-    die "UMU runtime not found (looked for ${SWG_UMU_RUN} and 'umu-run' in PATH). Start Lutris once so it installs its runtime, then run setup again."
+    die "UMU runtime not found (looked for ${SWG_UMU_RUN} and 'umu-run' in PATH). Run './bin/swg-infinity setup' to install it, or install it manually (see README)."
   fi
   [[ -x "${SWG_RUNNER_DIR}/proton" && -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
     || die "The ${SWG_WINE_VERSION} runner is incomplete: ${SWG_RUNNER_DIR}. Run setup again."
@@ -437,7 +437,7 @@ doctor() {
   local status
 
   status=ok
-  for command in curl file jq lutris openssl 7z sha256sum unzip; do
+  for command in curl file jq lutris openssl 7z sha256sum unzip python3 tar; do
     if ! command -v "${command}" >/dev/null 2>&1; then
       warn "Missing program: ${command}"
       failures=$((failures + 1))
@@ -448,6 +448,14 @@ doctor() {
     warn "${SWG_WINE_VERSION} is missing: ${SWG_WINE_BIN}"
     failures=$((failures + 1))
   }
+  [[ -x "${SWG_WINESERVER_BIN}" ]] || {
+    warn "${SWG_WINE_VERSION} is incomplete: ${SWG_WINESERVER_BIN} is missing"
+    failures=$((failures + 1))
+  }
+  [[ -x "${SWG_RUNNER_DIR}/proton" ]] || {
+    warn "${SWG_WINE_VERSION} is incomplete: ${SWG_RUNNER_DIR}/proton is missing (UMU needs it)"
+    failures=$((failures + 1))
+  }
   prefix_is_initialized || {
     warn "Wine prefix is missing or incomplete: ${SWG_PREFIX}"
     failures=$((failures + 1))
@@ -456,29 +464,31 @@ doctor() {
     warn "Launcher is missing: ${SWG_LAUNCHER_EXE}"
     failures=$((failures + 1))
   }
-  [[ -f "${SWG_WEBVIEW2_MARKER}" ]] || {
+  if [[ ! -f "${SWG_WEBVIEW2_MARKER}" ]]; then
     warn "WebView2 marker is missing: ${SWG_WEBVIEW2_MARKER}"
     failures=$((failures + 1))
-  }
+  elif [[ "$(cat "${SWG_WEBVIEW2_MARKER}")" != "${SWG_WEBVIEW2_ARCHIVE_SHA256}" ]]; then
+    warn "WebView2 marker does not match the pinned runtime: ${SWG_WEBVIEW2_MARKER}"
+    failures=$((failures + 1))
+  elif [[ ! -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]]; then
+    warn "WebView2 runtime is incomplete: ${SWG_WEBVIEW2_DIR}"
+    failures=$((failures + 1))
+  fi
 
   if [[ -z "$(find_umu_run || true)" ]]; then
     warn "UMU runtime not found (${SWG_UMU_RUN}); new prefixes cannot be created and the launcher may not start."
-    warn "Start Lutris once so it installs its runtime, then run setup again."
-  fi
-
-  if [[ -f "${SWG_CACHE_DIR}/game/manifest.json" ]]; then
-    python3 "${SWG_PROJECT_DIR}/scripts/sync-game.py" \
-      --check-only \
-      "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
-      "${SWG_CACHE_DIR}/game" \
-      >/dev/null || {
-      warn "SWG Live is incomplete or out of date."
-      failures=$((failures + 1))
-    }
-  else
-    warn "SWG Live has not been synchronized yet."
+    warn "Run setup once to install UMU from the official release."
     failures=$((failures + 1))
   fi
+
+  python3 "${SWG_PROJECT_DIR}/scripts/sync-game.py" \
+    --check-only \
+    "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
+    "${SWG_CACHE_DIR}/game" \
+    >/dev/null || {
+    warn "SWG Live is incomplete or out of date."
+    failures=$((failures + 1))
+  }
 
   if command -v lutris >/dev/null 2>&1; then
     if ! lutris --list-games --json 2>/dev/null \
