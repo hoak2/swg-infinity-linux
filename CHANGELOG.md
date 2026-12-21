@@ -61,11 +61,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## v1.8.0 - 2026-12-21
 
-### Fixed
+### Added
 
-- The proxy now stores downloads in its own cache directory instead of the
-  Wine prefix, so proxy and launcher no longer write to the same file.
-- Live and Test Center downloads are kept in separate subdirectories.
+- Fedora-based distributions such as Nobara are now supported (via
+  `ID_LIKE` in `/etc/os-release`). Immutable variants (Bazzite, Silverblue,
+  Kinoite) and Arch-based distributions remain unsupported.
 
 ## Unreleased
 
