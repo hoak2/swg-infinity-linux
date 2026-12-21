@@ -210,6 +210,23 @@ sandbox bash -c '
   [[ ! -e "${SWG_RUNNER_DIR}/proton" && ! -e "${SWG_RUNNER_DIR}/marker" ]]
 '
 
+# Downloads resume by default, but a stale .part file must not block them.
+sandbox bash -c '
+  set -Eeuo pipefail
+  source scripts/lib/common.sh
+  mkdir -p "$HOME/downloads"
+  printf "hello world\n" > "$HOME/downloads/source"
+  printf "hello " > "$HOME/downloads/partial.part"
+  download_file "file://$HOME/downloads/source" "$HOME/downloads/partial"
+  cmp "$HOME/downloads/source" "$HOME/downloads/partial"
+  printf "stale-and-longer-than-source\n" > "$HOME/downloads/stale.part"
+  download_file "file://$HOME/downloads/source" "$HOME/downloads/stale"
+  cmp "$HOME/downloads/source" "$HOME/downloads/stale"
+  printf "stale\n" > "$HOME/downloads/dynamic.part"
+  download_file "file://$HOME/downloads/source" "$HOME/downloads/dynamic" no
+  cmp "$HOME/downloads/source" "$HOME/downloads/dynamic"
+'
+
 sandbox python3 - <<'PY'
 import sqlite3
 import subprocess
@@ -405,12 +422,34 @@ with tempfile.TemporaryDirectory() as temporary:
     assert result.returncode != 0
     assert "SWG Live is out of date: test.txt" in result.stderr
 
+    # Offline: a failed manifest refresh falls back to the cached manifest.
+    (target / "test.txt").write_bytes(b"test")
+    result = subprocess.run(
+        [
+            "python3",
+            "scripts/sync-game.py",
+            "--check-only",
+            "--manifest-url",
+            (cache / "missing.json").as_uri(),
+            str(target),
+            str(cache),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "using the cached copy" in result.stderr
+    assert "SWG Live fully verified: 1 file." in result.stdout
+
+    # Restore the corrupt file: the mocked run below must exercise a download.
+    (target / "test.txt").write_bytes(b"bad!")
+
     sys.dont_write_bytecode = True
     spec = importlib.util.spec_from_file_location("sync_game", "scripts/sync-game.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
-    def fake_download(url, destination):
+    def fake_download(url, destination, resume=True):
         if destination.name != "manifest.json":
             destination.write_bytes(b"test")
 

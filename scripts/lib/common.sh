@@ -85,15 +85,31 @@ run_as_root() {
   fi
 }
 
+# Download a file with curl. Resuming is the default and is right for large,
+# versioned archives; pass "no" for URLs whose content changes in place
+# (manifests, the launcher), where a stale .part file would corrupt the result.
 download_file() {
   local url="$1"
   local destination="$2"
+  local resume="${3:-yes}"
   local temporary="${destination}.part"
+  local -a options=(
+    --fail --location --retry 3 --retry-all-errors
+    --connect-timeout 20 --output "${temporary}"
+  )
 
   mkdir -p "$(dirname "${destination}")"
-  curl --fail --location --retry 3 --retry-all-errors \
-    --connect-timeout 20 --continue-at - \
-    --output "${temporary}" "${url}"
+  if [[ "${resume}" == yes ]]; then
+    # A stale or already complete .part file makes curl fail with a range
+    # error on every later run: start over once, without resuming.
+    if ! curl "${options[@]}" --continue-at - "${url}"; then
+      rm -f -- "${temporary}"
+      curl "${options[@]}" "${url}"
+    fi
+  else
+    rm -f -- "${temporary}"
+    curl "${options[@]}" "${url}"
+  fi
   mv "${temporary}" "${destination}"
 }
 

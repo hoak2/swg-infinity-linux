@@ -21,11 +21,12 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def download(url: str, destination: Path) -> None:
+def download(url: str, destination: Path, resume: bool = True) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(f"{destination.name}.part")
-    subprocess.run(
-        [
+
+    def run(resume_transfer: bool) -> None:
+        command = [
             "curl",
             "--fail",
             "--location",
@@ -34,14 +35,22 @@ def download(url: str, destination: Path) -> None:
             "--retry-all-errors",
             "--connect-timeout",
             "20",
-            "--continue-at",
-            "-",
             "--output",
             str(temporary),
-            url,
-        ],
-        check=True,
-    )
+        ]
+        if resume_transfer:
+            command += ["--continue-at", "-"]
+        subprocess.run(command + [url], check=True)
+
+    try:
+        run(resume)
+    except subprocess.CalledProcessError:
+        if not resume:
+            raise
+        # A stale or already complete .part file makes curl fail with a range
+        # error on every later run: start over once, without resuming.
+        temporary.unlink(missing_ok=True)
+        run(False)
     temporary.replace(destination)
 
 
@@ -71,7 +80,15 @@ def main() -> None:
     args = parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     manifest_path = args.cache / "manifest.json"
-    download(args.manifest_url, manifest_path)
+    try:
+        download(args.manifest_url, manifest_path, resume=False)
+    except subprocess.CalledProcessError:
+        if not manifest_path.is_file():
+            raise
+        print(
+            "Warning: could not refresh the manifest; using the cached copy.",
+            file=sys.stderr,
+        )
 
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

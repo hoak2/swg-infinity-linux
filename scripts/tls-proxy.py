@@ -182,6 +182,10 @@ class ProxyHandler(socketserver.StreamRequestHandler):
                         check=True,
                         env=direct_environment(),
                     )
+                    if self.server.md5sum(temporary) != expected_md5:
+                        temporary.unlink(missing_ok=True)
+                        self._respond(502, b"Game file checksum mismatch")
+                        return
                     temporary.replace(destination)
                 except subprocess.CalledProcessError:
                     self._respond(502, b"Game file unavailable")

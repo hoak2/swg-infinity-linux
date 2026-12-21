@@ -197,7 +197,7 @@ download_launcher() {
   require_command curl
   require_command file
 
-  download_file "${SWG_LAUNCHER_URL}" "${SWG_LAUNCHER_CACHE}"
+  download_file "${SWG_LAUNCHER_URL}" "${SWG_LAUNCHER_CACHE}" no
   file "${SWG_LAUNCHER_CACHE}" | grep -q 'PE32 executable' \
     || die "The downloaded launcher is not a Windows PE file."
 }
