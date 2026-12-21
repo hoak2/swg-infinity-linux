@@ -89,6 +89,15 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   HTTP range requests, and concurrent downloads of the same file are
   serialized so they cannot corrupt each other.
 
+## v1.9.1 - 2026-12-21
+
+### Fixed
+
+- Paused game downloads now resume from the already downloaded byte offset
+  instead of restarting from the beginning: the proxy honours `Range`
+  requests on cache misses and streams the remainder while continuing the
+  cached download.
+
 ## Unreleased
 
 ## Releasing
