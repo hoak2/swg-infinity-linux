@@ -5,6 +5,7 @@ import hashlib
 import http.client
 import json
 import os
+import socket
 import socketserver
 import ssl
 import subprocess
