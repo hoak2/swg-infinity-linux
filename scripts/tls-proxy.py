@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import socketserver
@@ -20,6 +21,10 @@ UPSTREAM_HOSTS = {
     UPSTREAM_HOST,
     "api2.swginfinity.com",
     "repo.steampowered.com",
+}
+MANIFESTS = {
+    "live": "manifest.json",
+    "tc": "manifest-tc.json",
 }
 
 
@@ -99,17 +104,19 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         if content_length := headers.get("content-length"):
             body = self.rfile.read(int(content_length))
 
-        if host == UPSTREAM_HOST and method == "GET" and path == "/manifest.json":
-            self._serve_manifest()
+        if host == UPSTREAM_HOST and method == "GET" and path in {f"/{name}" for name in MANIFESTS.values()}:
+            self._serve_manifest(path.removeprefix("/"))
             return
-        if host == UPSTREAM_HOST and method == "GET" and path.startswith("/files/live/"):
-            self._serve_game_file(path.removeprefix("/files/live/"))
-            return
+        if host == UPSTREAM_HOST and method == "GET" and path.startswith("/files/"):
+            branch, _, name = path.removeprefix("/files/").partition("/")
+            if branch in MANIFESTS and name:
+                self._serve_game_file(branch, name)
+                return
 
         self._proxy_request(host, method, path, headers, body)
 
-    def _serve_manifest(self) -> None:
-        manifest_path = self.server.cache / "manifest.json"
+    def _serve_manifest(self, name: str) -> None:
+        manifest_path = self.server.cache / name
         manifest_age = time.time() - manifest_path.stat().st_mtime if manifest_path.is_file() else None
         if manifest_age is None or manifest_age >= 60:
             try:
@@ -124,7 +131,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
                         "3",
                         "--output",
                         str(manifest_path),
-                        f"https://{UPSTREAM_HOST}/manifest.json",
+                        f"https://{UPSTREAM_HOST}/{name}",
                     ],
                     check=True,
                     env=direct_environment(),
@@ -137,9 +144,13 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         print(f"manifest served ({manifest_path.stat().st_size} bytes)", file=sys.stderr, flush=True)
         self._respond(200, manifest_path.read_bytes(), "application/json")
 
-    def _serve_game_file(self, name: str) -> None:
+    def _serve_game_file(self, branch: str, name: str) -> None:
         destination = self.server.safe_destination(name)
-        manifest = self.server.load_manifest()
+        try:
+            manifest = self.server.load_manifest(branch)
+        except RuntimeError:
+            self._respond(502, b"Manifest unavailable")
+            return
         entry = next((item for item in manifest.get("required", []) if item["name"] == name), None)
         if entry is None:
             self._respond(404, b"Unknown game file")
@@ -148,6 +159,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         if not destination.is_file() or self.server.md5sum(destination) != entry["md5"].lower():
             temporary = destination.with_name(f"{destination.name}.part")
             try:
+                temporary.parent.mkdir(parents=True, exist_ok=True)
                 subprocess.run(
                     [
                         "curl",
@@ -198,18 +210,38 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         )
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         try:
-            with opener.open(request, timeout=30) as response:
-                content = response.read()
-                status = response.status
-                content_type = response.headers.get_content_type()
+            response = opener.open(request, timeout=30)
         except urllib.error.HTTPError as error:
-            content = error.read()
-            status = error.code
-            content_type = error.headers.get_content_type()
+            response = error
         except urllib.error.URLError:
             self._respond(502, b"Upstream unavailable")
             return
-        self._respond(status, content, content_type)
+
+        try:
+            status = response.status
+            reason = http.client.responses.get(status, "Upstream Response")
+            self.wfile.write(f"HTTP/1.1 {status} {reason}\r\n".encode("ascii"))
+            for key in (
+                "Content-Type",
+                "Content-Length",
+                "Content-Encoding",
+                "Content-Range",
+                "Accept-Ranges",
+                "ETag",
+                "Last-Modified",
+                "Cache-Control",
+            ):
+                if (value := response.headers.get(key)) is not None:
+                    self.wfile.write(f"{key}: {value}\r\n".encode("latin-1"))
+            self.wfile.write(b"Connection: close\r\n\r\n")
+            self.wfile.flush()
+            while chunk := response.read(256 * 1024):
+                self.wfile.write(chunk)
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError, http.client.HTTPException):
+            pass
+        finally:
+            response.close()
 
     def _respond(
         self,
@@ -267,8 +299,8 @@ class ProxyServer(socketserver.ThreadingTCPServer):
         self.target = target
         self.cache = cache
 
-    def load_manifest(self) -> dict:
-        manifest_path = self.cache / "manifest.json"
+    def load_manifest(self, branch: str) -> dict:
+        manifest_path = self.cache / MANIFESTS[branch]
         if not manifest_path.is_file():
             raise RuntimeError("Manifest unavailable")
         return json.loads(manifest_path.read_text(encoding="utf-8"))
