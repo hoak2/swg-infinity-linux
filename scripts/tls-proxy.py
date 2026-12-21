@@ -9,6 +9,7 @@ import socketserver
 import ssl
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 import urllib.error
@@ -110,7 +111,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         if host == UPSTREAM_HOST and method == "GET" and path.startswith("/files/"):
             branch, _, name = path.removeprefix("/files/").partition("/")
             if branch in MANIFESTS and name:
-                self._serve_game_file(branch, name)
+                self._serve_game_file(branch, name, headers)
                 return
 
         self._proxy_request(host, method, path, headers, body)
@@ -144,7 +145,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         print(f"manifest served ({manifest_path.stat().st_size} bytes)", file=sys.stderr, flush=True)
         self._respond(200, manifest_path.read_bytes(), "application/json")
 
-    def _serve_game_file(self, branch: str, name: str) -> None:
+    def _serve_game_file(self, branch: str, name: str, headers: dict[str, str]) -> None:
         destination = self.server.safe_destination(name)
         try:
             manifest = self.server.load_manifest(branch)
@@ -156,38 +157,41 @@ class ProxyHandler(socketserver.StreamRequestHandler):
             self._respond(404, b"Unknown game file")
             return
 
-        if not destination.is_file() or self.server.md5sum(destination) != entry["md5"].lower():
-            temporary = destination.with_name(f"{destination.name}.part")
-            try:
-                temporary.parent.mkdir(parents=True, exist_ok=True)
-                subprocess.run(
-                    [
-                        "curl",
-                        "--fail",
-                        "--location",
-                        "--silent",
-                        "--show-error",
-                        "--retry",
-                        "5",
-                        "--retry-all-errors",
-                        "--continue-at",
-                        "-",
-                        "--output",
-                        str(temporary),
-                        entry["url"],
-                    ],
-                    check=True,
-                    env=direct_environment(),
-                )
-                temporary.replace(destination)
-            except subprocess.CalledProcessError:
-                self._respond(502, b"Game file unavailable")
+        expected_md5 = entry["md5"].lower()
+        with self.server.download_lock(name):
+            if not destination.is_file() or self.server.md5sum(destination) != expected_md5:
+                temporary = destination.with_name(f"{destination.name}.part")
+                try:
+                    temporary.parent.mkdir(parents=True, exist_ok=True)
+                    subprocess.run(
+                        [
+                            "curl",
+                            "--fail",
+                            "--location",
+                            "--silent",
+                            "--show-error",
+                            "--retry",
+                            "5",
+                            "--retry-all-errors",
+                            "--continue-at",
+                            "-",
+                            "--output",
+                            str(temporary),
+                            entry["url"],
+                        ],
+                        check=True,
+                        env=direct_environment(),
+                    )
+                    temporary.replace(destination)
+                except subprocess.CalledProcessError:
+                    self._respond(502, b"Game file unavailable")
+                    return
+
+            if self.server.md5sum(destination) != expected_md5:
+                self._respond(502, b"Game file checksum mismatch")
                 return
 
-        if self.server.md5sum(destination) != entry["md5"].lower():
-            self._respond(502, b"Game file checksum mismatch")
-            return
-        self._respond_file(destination)
+        self._respond_file(destination, headers)
 
     def _proxy_request(
         self,
@@ -249,13 +253,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         content: bytes,
         content_type: str = "text/plain",
     ) -> None:
-        reason = {
-            200: "OK",
-            403: "Forbidden",
-            404: "Not Found",
-            405: "Method Not Allowed",
-            502: "Bad Gateway",
-        }.get(status, "Error")
+        reason = http.client.responses.get(status, "Error")
         self.wfile.write(
             (
                 f"HTTP/1.1 {status} {reason}\r\n"
@@ -267,18 +265,47 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         self.wfile.write(content)
         self.wfile.flush()
 
-    def _respond_file(self, path: Path) -> None:
-        self.wfile.write(
-            (
-                "HTTP/1.1 200 OK\r\n"
-                "Content-Type: application/octet-stream\r\n"
-                f"Content-Length: {path.stat().st_size}\r\n"
-                "Connection: close\r\n\r\n"
-            ).encode("ascii")
+    def _respond_file(self, path: Path, headers: dict[str, str]) -> None:
+        size = path.stat().st_size
+        start, end = 0, size - 1
+        status = 200
+        range_header = headers.get("range", "")
+        if range_header.startswith("bytes=") and "," not in range_header:
+            first, _, last = range_header.removeprefix("bytes=").partition("-")
+            try:
+                if first:
+                    start = int(first)
+                    end = int(last) if last else size - 1
+                elif last:
+                    start = max(size - int(last), 0)
+            except ValueError:
+                start, end = 0, size - 1
+            start = max(start, 0)
+            end = min(end, size - 1)
+            if start > end:
+                self._respond(416, b"Range Not Satisfiable")
+                return
+            status = 206 if (start, end) != (0, size - 1) else 200
+        length = end - start + 1 if status == 206 else size
+        head = (
+            f"HTTP/1.1 {status} {http.client.responses[status]}\r\n"
+            "Content-Type: application/octet-stream\r\n"
+            f"Content-Length: {length}\r\n"
+            "Accept-Ranges: bytes\r\n"
         )
+        if status == 206:
+            head += f"Content-Range: bytes {start}-{end}/{size}\r\n"
+        head += "Connection: close\r\n\r\n"
+        self.wfile.write(head.encode("ascii"))
+        remaining = length
         with path.open("rb") as file:
-            while chunk := file.read(1024 * 1024):
+            file.seek(start)
+            while remaining > 0:
+                chunk = file.read(min(1024 * 1024, remaining))
+                if not chunk:
+                    break
                 self.wfile.write(chunk)
+                remaining -= len(chunk)
         self.wfile.flush()
 
 
@@ -298,6 +325,12 @@ class ProxyServer(socketserver.ThreadingTCPServer):
         self.context = context
         self.target = target
         self.cache = cache
+        self._download_locks: dict[str, threading.Lock] = {}
+        self._download_locks_guard = threading.Lock()
+
+    def download_lock(self, name: str) -> threading.Lock:
+        with self._download_locks_guard:
+            return self._download_locks.setdefault(name, threading.Lock())
 
     def load_manifest(self, branch: str) -> dict:
         manifest_path = self.cache / MANIFESTS[branch]
