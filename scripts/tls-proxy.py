@@ -197,7 +197,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
 
     def _serve_game_file(self, branch: str, name: str, headers: dict[str, str], head: bool = False) -> None:
         try:
-            destination = self.server.safe_destination(name)
+            destination = self.server.safe_destination(name, branch)
         except (RuntimeError, ValueError):
             self._respond(400, b"Bad Request")
             return
@@ -448,11 +448,11 @@ class ProxyServer(socketserver.ThreadingTCPServer):
             raise RuntimeError("Manifest unavailable")
         return json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    def safe_destination(self, name: str) -> Path:
+    def safe_destination(self, name: str, branch: str = "live") -> Path:
         relative = Path(name)
         if relative.is_absolute() or ".." in relative.parts:
             raise RuntimeError(f"Unsafe manifest path: {name}")
-        destination = self.target / relative
+        destination = self.target / branch / relative
         if self.target.resolve() not in destination.resolve().parents:
             raise RuntimeError(f"Unsafe manifest path: {name}")
         return destination
