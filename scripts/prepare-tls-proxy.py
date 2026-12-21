@@ -64,7 +64,16 @@ def main() -> None:
             ["openssl", "rsa", "-in", str(ca_key), "-check", "-noout"],
             capture_output=True,
         )
-        ca_ok = verify.returncode == 0 and key_check.returncode == 0
+        ext_result = subprocess.run(
+            ["openssl", "x509", "-in", str(ca_cert), "-noout", "-text"],
+            capture_output=True, text=True,
+        )
+        ca_ok = (
+            verify.returncode == 0
+            and key_check.returncode == 0
+            and "X509v3 Subject Key Identifier" in ext_result.stdout
+            and "X509v3 Authority Key Identifier" in ext_result.stdout
+        )
 
     if not ca_ok:
         for f in (ca_cert, ca_key, server_cert, server_key, server_csr, server_ext):
@@ -112,12 +121,18 @@ def main() -> None:
             ["openssl", "x509", "-in", str(server_cert), "-noout", "-ext", "subjectAltName"],
             capture_output=True, text=True,
         )
+        ext_result = subprocess.run(
+            ["openssl", "x509", "-in", str(server_cert), "-noout", "-text"],
+            capture_output=True, text=True,
+        )
         server_ok = (
             verify.returncode == 0
             and key_check.returncode == 0
             and "DNS:updater.swginfinity.com" in sans_result.stdout
             and "DNS:api2.swginfinity.com" in sans_result.stdout
             and "DNS:repo.steampowered.com" in sans_result.stdout
+            and "X509v3 Subject Key Identifier" in ext_result.stdout
+            and "X509v3 Authority Key Identifier" in ext_result.stdout
         )
 
     if not server_ok:
