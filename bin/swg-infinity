@@ -405,7 +405,7 @@ start() {
     --port "${proxy_port}" \
     --certificate "${tls_files[1]}" \
     --key "${tls_files[2]}" \
-    --target "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
+    --target "${SWG_CACHE_DIR}/game/files" \
     --cache "${SWG_CACHE_DIR}/game" &
   SWG_TLS_PROXY_PID=$!
 
