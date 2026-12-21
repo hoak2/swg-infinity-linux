@@ -18,3 +18,17 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   buffered completely in memory.
 - Missing subdirectories from the manifest are created before game files are
   downloaded.
+
+## Releasing
+
+1. Rename `## Unreleased` to `## <version> - <date>` and add a new empty
+   `## Unreleased` section.
+2. Create the release. The notes for a version can be taken from this file:
+
+```bash
+notes() { awk -v heading="## $1" 'index($0, heading) == 1 {f=1; next} /^## / {f=0} f' CHANGELOG.md; }
+gh release create v1.5.0 --notes-file <(notes v1.5.0)
+```
+
+Alternatively, `gh release create v1.5.0 --generate-notes` lets GitHub build
+the notes from the merged pull requests.
