@@ -85,10 +85,17 @@ def main() -> None:
 
     args.config_dir.mkdir(parents=True, exist_ok=True)
     windows_webview_dir = "Z:" + str(args.webview_dir).replace("/", "\\")
+    replacements = {
+        "$SWG_LAUNCHER_EXE": str(args.prefix / "drive_c/SWGInfinity/infinity-launcher.exe"),
+        "$SWG_GAME_DIR": str(args.prefix / "drive_c/SWGInfinity"),
+        "$SWG_PREFIX": str(args.prefix),
+        "$SWG_WEBVIEW2_DIR": windows_webview_dir,
+        "$SWG_WINE_BIN": str(args.wine_bin),
+    }
     config = args.source_config.read_text(encoding="utf-8")
-    config = config.replace("$GAMEDIR", str(args.prefix))
-    config = config.replace("$SWG_WEBVIEW2_DIR", windows_webview_dir)
-    config = config.replace("$SWG_WINE_BIN", json.dumps(str(args.wine_bin)))
+    # JSON strings are valid YAML scalars, so every path is quoted and escaped.
+    for placeholder, value in replacements.items():
+        config = config.replace(placeholder, json.dumps(value))
     (args.config_dir / f"{config_path}.yml").write_text(config, encoding="utf-8")
 
 

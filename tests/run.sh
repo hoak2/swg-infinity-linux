@@ -310,6 +310,23 @@ with tempfile.TemporaryDirectory() as temporary:
         check=True,
     )
     assert yaml.safe_load(config_file.read_text(encoding="utf-8"))["wine"] == config["wine"]
+
+    # YAML special characters in paths must not break the generated config.
+    special_prefix = temporary_path / "prefix: with # specials"
+    subprocess.run(
+        [
+            "python3", "scripts/register-lutris.py", str(database),
+            "lutris/swg-infinity.yml", str(temporary_path / "games"), "swg-infinity",
+            str(special_prefix), str(temporary_path / "webview2"),
+            str(temporary_path / "runner with spaces" / "files/bin/wine"),
+        ],
+        check=True,
+    )
+    special_config = yaml.safe_load(config_file.read_text(encoding="utf-8"))
+    assert special_config["game"]["prefix"] == str(special_prefix)
+    assert special_config["game"]["exe"] == str(special_prefix / "drive_c/SWGInfinity/infinity-launcher.exe")
+    assert special_config["game"]["working_dir"] == str(special_prefix / "drive_c/SWGInfinity")
+
     dpi_prefix = temporary_path / "dpi"
     dpi_prefix.mkdir()
     (dpi_prefix / "user.reg").write_text(
@@ -345,8 +362,9 @@ root = pathlib.Path(sys.argv[1])
 config = yaml.safe_load((root / "lutris/swg-infinity.yml").read_text(encoding="utf-8"))
 
 assert config["runner"] == "wine"
-assert config["game"]["prefix"] == "$GAMEDIR"
-assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
+assert config["game"]["prefix"] == "$SWG_PREFIX"
+assert config["game"]["exe"] == "$SWG_LAUNCHER_EXE"
+assert config["game"]["working_dir"] == "$SWG_GAME_DIR"
 assert config["wine"]["version"] == "custom"
 assert config["wine"]["custom_wine_path"] == "$SWG_WINE_BIN"
 assert config["wine"]["fsync"] is False
@@ -356,7 +374,6 @@ assert config["system"]["env"]["PROTON_NO_FSYNC"] == "1"
 assert config["system"]["env"]["WINEFSYNC"] == "0"
 assert config["system"]["env"]["HTTPS_PROXY"] == "http://127.0.0.1:18080"
 assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == "$SWG_WEBVIEW2_DIR"
-assert config["game"]["exe"] == "$GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe"
 PY
 
 sandbox python3 - <<'PY'

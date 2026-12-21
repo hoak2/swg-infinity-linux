@@ -1,8 +1,8 @@
 game:
   arch: win64
-  exe: $GAMEDIR/drive_c/SWGInfinity/infinity-launcher.exe
-  prefix: $GAMEDIR
-  working_dir: $GAMEDIR/drive_c/SWGInfinity
+  exe: $SWG_LAUNCHER_EXE
+  prefix: $SWG_PREFIX
+  working_dir: $SWG_GAME_DIR
 runner: wine
 system:
   env:
