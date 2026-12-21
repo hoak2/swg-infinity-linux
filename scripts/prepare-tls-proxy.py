@@ -169,8 +169,6 @@ def main() -> None:
             os.environ.copy(),
         )
 
-    os.chmod(ca_key, 0o600)
-    os.chmod(ca_key, 0o600)
     os.chmod(server_key, 0o600)
 
     der_cert = args.state_dir / "ca.der"
