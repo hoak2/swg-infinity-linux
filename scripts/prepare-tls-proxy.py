@@ -56,24 +56,26 @@ def main() -> None:
     server_ext = args.state_dir / "server.ext"
     ca_ok = ca_cert.is_file() and ca_key.is_file()
     if ca_ok:
-        verify = subprocess.run(
-            ["openssl", "x509", "-in", str(ca_cert), "-noout", "-checkend", "86400"],
-            capture_output=True,
-        )
-        key_check = subprocess.run(
-            ["openssl", "rsa", "-in", str(ca_key), "-check", "-noout"],
-            capture_output=True,
-        )
         ext_result = subprocess.run(
             ["openssl", "x509", "-in", str(ca_cert), "-noout", "-text"],
             capture_output=True, text=True,
         )
-        ca_ok = (
-            verify.returncode == 0
-            and key_check.returncode == 0
-            and "X509v3 Subject Key Identifier" in ext_result.stdout
+        has_extensions = (
+            "X509v3 Subject Key Identifier" in ext_result.stdout
             and "X509v3 Authority Key Identifier" in ext_result.stdout
         )
+        if not has_extensions:
+            ca_ok = False
+        else:
+            verify = subprocess.run(
+                ["openssl", "x509", "-in", str(ca_cert), "-noout", "-checkend", "86400"],
+                capture_output=True,
+            )
+            key_check = subprocess.run(
+                ["openssl", "rsa", "-in", str(ca_key), "-check", "-noout"],
+                capture_output=True,
+            )
+            ca_ok = verify.returncode == 0 and key_check.returncode == 0
 
     if not ca_ok:
         for f in (ca_cert, ca_key, server_cert, server_key, server_csr, server_ext):
@@ -109,31 +111,34 @@ def main() -> None:
 
     server_ok = False
     if server_cert.is_file() and server_key.is_file() and ca_cert.is_file():
-        verify = subprocess.run(
-            ["openssl", "verify", "-CAfile", str(ca_cert), str(server_cert)],
-            capture_output=True,
-        )
-        key_check = subprocess.run(
-            ["openssl", "rsa", "-in", str(server_key), "-check", "-noout"],
-            capture_output=True,
-        )
-        sans_result = subprocess.run(
-            ["openssl", "x509", "-in", str(server_cert), "-noout", "-ext", "subjectAltName"],
-            capture_output=True, text=True,
-        )
         ext_result = subprocess.run(
             ["openssl", "x509", "-in", str(server_cert), "-noout", "-text"],
             capture_output=True, text=True,
         )
-        server_ok = (
-            verify.returncode == 0
-            and key_check.returncode == 0
-            and "DNS:updater.swginfinity.com" in sans_result.stdout
-            and "DNS:api2.swginfinity.com" in sans_result.stdout
-            and "DNS:repo.steampowered.com" in sans_result.stdout
-            and "X509v3 Subject Key Identifier" in ext_result.stdout
+        has_extensions = (
+            "X509v3 Subject Key Identifier" in ext_result.stdout
             and "X509v3 Authority Key Identifier" in ext_result.stdout
         )
+        if has_extensions:
+            verify = subprocess.run(
+                ["openssl", "verify", "-CAfile", str(ca_cert), str(server_cert)],
+                capture_output=True,
+            )
+            key_check = subprocess.run(
+                ["openssl", "rsa", "-in", str(server_key), "-check", "-noout"],
+                capture_output=True,
+            )
+            sans_result = subprocess.run(
+                ["openssl", "x509", "-in", str(server_cert), "-noout", "-ext", "subjectAltName"],
+                capture_output=True, text=True,
+            )
+            server_ok = (
+                verify.returncode == 0
+                and key_check.returncode == 0
+                and "DNS:updater.swginfinity.com" in sans_result.stdout
+                and "DNS:api2.swginfinity.com" in sans_result.stdout
+                and "DNS:repo.steampowered.com" in sans_result.stdout
+            )
 
     if not server_ok:
         server_ext.write_text(
