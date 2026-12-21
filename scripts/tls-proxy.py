@@ -235,24 +235,144 @@ class ProxyHandler(socketserver.StreamRequestHandler):
 
         # Cache miss: stream from upstream to the client while writing to cache.
         # Send headers immediately so the client does not time out on large files.
-        size = expected_size if expected_size > 0 else None
-        self._respond_streaming_start(size)
-
+        # Honour Range requests so paused downloads can be resumed instead of
+        # restarting from the beginning.
         temporary = destination.with_name(f"{destination.name}.part")
         temporary.parent.mkdir(parents=True, exist_ok=True)
+
+        # Parse the requested byte range (if any).
+        status = 200
+        start = 0
+        end = expected_size - 1 if expected_size and expected_size > 0 else None
+        range_header = headers.get("range", "")
+        if range_header.startswith("bytes=") and "," not in range_header:
+            first, _, last = range_header.removeprefix("bytes=").partition("-")
+            try:
+                if first:
+                    start = int(first)
+                    if last:
+                        end = int(last)
+                    elif expected_size and expected_size > 0:
+                        end = expected_size - 1
+                elif last and expected_size and expected_size > 0:
+                    suffix = int(last)
+                    start = max(expected_size - suffix, 0)
+                    end = expected_size - 1
+                if expected_size and expected_size > 0:
+                    start = max(0, min(start, expected_size - 1))
+                    if end is None:
+                        end = expected_size - 1
+                    end = max(start, min(end, expected_size - 1))
+                if start > 0 or (range_header and end is not None and end < (expected_size - 1 if expected_size else 0)):
+                    status = 206
+            except ValueError:
+                start, end = 0, (expected_size - 1 if expected_size and expected_size > 0 else None)
+                status = 200
+
+        if end is not None and start > end:
+            start, end = 0, (expected_size - 1 if expected_size and expected_size > 0 else None)
+            status = 200
+
+        # Send headers immediately.
+        if status == 206 and end is not None:
+            length = end - start + 1
+            head_block = (
+                "HTTP/1.1 206 Partial Content\r\n"
+                "Content-Type: application/octet-stream\r\n"
+                f"Content-Length: {length}\r\n"
+                f"Content-Range: bytes {start}-{end}/{expected_size}\r\n"
+                "Accept-Ranges: bytes\r\n"
+                "Connection: close\r\n\r\n"
+            )
+        else:
+            size = expected_size if expected_size and expected_size > 0 else None
+            head_block = (
+                "HTTP/1.1 200 OK\r\n"
+                "Content-Type: application/octet-stream\r\n"
+            )
+            if size is not None:
+                head_block += f"Content-Length: {size}\r\n"
+            head_block += "Accept-Ranges: bytes\r\n"
+            head_block += "Connection: close\r\n\r\n"
+        self.wfile.write(head_block.encode("ascii"))
+        self.wfile.flush()
 
         lock = self.server.download_lock(f"{branch}:{name}")
         with lock:
             # Another request may have finished the download while we waited.
             if destination.is_file() and self.server.md5sum(destination) == expected_md5:
                 if not head:
-                    self._stream_file(destination)
+                    offset = start
+                    with destination.open("rb", buffering=0) as cached_file:
+                        cached_file.seek(offset)
+                        while True:
+                            to_read = 65536
+                            if end is not None:
+                                to_read = min(to_read, end + 1 - offset)
+                            if to_read <= 0:
+                                break
+                            chunk = cached_file.read(to_read)
+                            if not chunk:
+                                break
+                            try:
+                                self.wfile.write(chunk)
+                                self.wfile.flush()
+                            except (BrokenPipeError, ConnectionResetError, OSError):
+                                break
+                            offset += len(chunk)
+                            if end is not None and offset > end:
+                                break
                 return
 
-            temporary.unlink(missing_ok=True)
+            # HEAD requests only need the download + cache, no body.
+            if head:
+                process = subprocess.Popen(
+                    [
+                        "curl",
+                        "--fail",
+                        "--location",
+                        "--silent",
+                        "--show-error",
+                        "--connect-timeout",
+                        "20",
+                        "--speed-limit",
+                        "1024",
+                        "--speed-time",
+                        "30",
+                        "--proto",
+                        "=https",
+                        "--continue-at",
+                        "-",
+                        "--output",
+                        str(temporary),
+                        "--",
+                        url,
+                    ],
+                    stderr=subprocess.PIPE,
+                    env=direct_environment(),
+                )
+                process.wait()
+                stderr_data = process.stderr.read()
+                if process.returncode != 0:
+                    print(
+                        f"curl failed: {stderr_data.decode('utf-8', errors='replace').strip()}",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    return
+                digest = hashlib.md5()
+                with temporary.open("rb") as verify_file:
+                    for chunk in iter(lambda: verify_file.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if digest.hexdigest() != expected_md5:
+                    temporary.unlink(missing_ok=True)
+                    return
+                try:
+                    temporary.replace(destination)
+                except OSError:
+                    temporary.unlink(missing_ok=True)
+                return
 
-            # Stream curl's stdout directly: write each chunk to the temp file
-            # (cache) and forward it to the client at the same time.
             process = subprocess.Popen(
                 [
                     "curl",
@@ -268,44 +388,55 @@ class ProxyHandler(socketserver.StreamRequestHandler):
                     "30",
                     "--proto",
                     "=https",
-                    "--output",
+                    "--continue-at",
                     "-",
+                    "--output",
+                    str(temporary),
                     "--",
                     url,
                 ],
-                stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 env=direct_environment(),
             )
 
-            digest = hashlib.md5()
-            temp_file = None
+            offset = start
             aborted = False
+            file_handle = None
             try:
-                temp_file = temporary.open("wb")
                 while True:
-                    chunk = process.stdout.read1(65536)
-                    if not chunk:
+                    if end is not None and offset > end:
                         break
-                    temp_file.write(chunk)
-                    digest.update(chunk)
-                    if not head:
+                    if file_handle is None:
+                        if temporary.exists():
+                            file_handle = temporary.open("rb", buffering=0)
+                            file_handle.seek(offset)
+                        else:
+                            if process.poll() is not None:
+                                break
+                            time.sleep(0.05)
+                            continue
+                    to_read = 65536
+                    if end is not None:
+                        to_read = min(to_read, end + 1 - offset)
+                    if to_read <= 0:
+                        break
+                    chunk = file_handle.read(to_read)
+                    if chunk:
                         try:
                             self.wfile.write(chunk)
                             self.wfile.flush()
                         except (BrokenPipeError, ConnectionResetError, OSError):
                             aborted = True
                             break
-                if temp_file is not None:
-                    temp_file.flush()
-                    temp_file.close()
-                    temp_file = None
-            except (OSError, ValueError):
-                aborted = True
+                        offset += len(chunk)
+                    else:
+                        if process.poll() is not None:
+                            break
+                        time.sleep(0.02)
             finally:
-                if temp_file is not None:
+                if file_handle is not None:
                     try:
-                        temp_file.close()
+                        file_handle.close()
                     except OSError:
                         pass
 
@@ -315,13 +446,11 @@ class ProxyHandler(socketserver.StreamRequestHandler):
                 except ProcessLookupError:
                     pass
                 process.wait()
-                temporary.unlink(missing_ok=True)
                 return
 
+            process.wait()
             stderr_data = process.stderr.read()
-            returncode = process.wait()
-            if returncode != 0:
-                temporary.unlink(missing_ok=True)
+            if process.returncode != 0:
                 print(
                     f"curl failed: {stderr_data.decode('utf-8', errors='replace').strip()}",
                     file=sys.stderr,
@@ -329,6 +458,10 @@ class ProxyHandler(socketserver.StreamRequestHandler):
                 )
                 return
 
+            digest = hashlib.md5()
+            with temporary.open("rb") as verify_file:
+                for chunk in iter(lambda: verify_file.read(1024 * 1024), b""):
+                    digest.update(chunk)
             if digest.hexdigest() != expected_md5:
                 temporary.unlink(missing_ok=True)
                 return
