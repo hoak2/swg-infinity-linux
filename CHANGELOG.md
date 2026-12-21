@@ -18,6 +18,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   buffered completely in memory.
 - Missing subdirectories from the manifest are created before game files are
   downloaded.
+- Pausing and resuming a launcher download works again: the proxy answers
+  HTTP range requests, and concurrent downloads of the same file are
+  serialized so they cannot corrupt each other.
 
 ## Releasing
 
