@@ -5,6 +5,27 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Fixed
+
+- The local proxy CA is no longer exported into the Linux environment; only
+  the Wine prefix trusts it.
+- Launcher and manifest downloads no longer resume, so a stale `.part` file
+  cannot corrupt them; a stuck `.part` file is retried from scratch.
+- The manifest refresh falls back to the cached copy when offline.
+- `steam-add` no longer overwrites existing shortcuts when the shortcut
+  numbering has gaps, and `uninstall` only closes Steam when the shortcut
+  exists.
+- `doctor` checks `proton`, `wineserver`, the WebView2 files and UMU, and
+  verifies the game files even without a cached manifest.
+- `register-lutris` quotes every substituted path.
+- `scale reset` removes the override again.
+- The update dialog no longer interprets commit titles as markup.
+
+### Removed
+
+- Dead code (`wine_environment`), the unused logs directory and the unused
+  `cabextract` package.
+
 ## v1.5.0 - 2026-12-21
 
 ### Added
