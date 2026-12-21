@@ -103,11 +103,13 @@ download_file() {
     # error on every later run: start over once, without resuming.
     if ! curl "${options[@]}" --continue-at - "${url}"; then
       rm -f -- "${temporary}"
-      curl "${options[@]}" "${url}"
+      curl "${options[@]}" "${url}" \
+        || { rm -f -- "${temporary}"; return 1; }
     fi
   else
     rm -f -- "${temporary}"
-    curl "${options[@]}" "${url}"
+    curl "${options[@]}" "${url}" \
+      || { rm -f -- "${temporary}"; return 1; }
   fi
   mv "${temporary}" "${destination}"
 }

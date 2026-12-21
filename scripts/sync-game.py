@@ -50,7 +50,11 @@ def download(url: str, destination: Path, resume: bool = True) -> None:
         # A stale or already complete .part file makes curl fail with a range
         # error on every later run: start over once, without resuming.
         temporary.unlink(missing_ok=True)
-        run(False)
+        try:
+            run(False)
+        except subprocess.CalledProcessError:
+            temporary.unlink(missing_ok=True)
+            raise
     temporary.replace(destination)
 
 

@@ -674,8 +674,13 @@ scale() {
   fi
 
   if [[ "${value}" == reset ]]; then
+    removed=false
     if [[ -f "${env_file}" ]] && grep -q '^SWG_LAUNCHER_SCALE=' "${env_file}"; then
       sed -i '/^SWG_LAUNCHER_SCALE=/d' "${env_file}"
+      removed=true
+    fi
+    if [[ "${removed}" == false ]]; then
+      log "No scaling override was set."
     fi
     if [[ -d "${SWG_PREFIX}" ]]; then
       if ! pgrep -u "${EUID}" -f 'infinity-launcher|wineserver' >/dev/null; then
