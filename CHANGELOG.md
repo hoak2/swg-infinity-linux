@@ -33,7 +33,34 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `config/local.env` is shell syntax; use `${HOME}` instead of `~`.
 - NVIDIA systems need the 32-bit driver libraries (documented).
 
+## v1.7.0 - 2026-12-21
+
+### Fixed
+
+- The TLS proxy now answers range requests correctly (206 with
+  Content-Range, 416 with `Content-Range: bytes */size`), handles HEAD,
+  URL-decodes paths and splits query strings.
+- Game file and manifest downloads are serialized and atomic.
+- Download URLs are validated against an allowlist and curl runs with
+  timeouts and speed limits.
+- Redirects are no longer followed by the proxy; all non-hop-by-hop
+  headers are forwarded.
+- `prepare-tls-proxy.py` validates the CA and server certificate chain
+  and regenerates stale files; `set-dpi.py` creates missing sections.
+- `uninstall` no longer closes Steam when no shortcut exists.
+- Flatpak Steam is no longer supported (host binaries unreachable).
+- Tests no longer read `config/local.env`.
+
+### Added
+
+- Loopback tests for the proxy CONNECT allowlist and path traversal.
+
+### Changed
+
+- READMEs note that Flatpak Steam is not supported.
+
 ## Unreleased
+
 
 ### Added
 
