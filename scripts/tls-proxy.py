@@ -356,7 +356,18 @@ class ProxyServer(socketserver.ThreadingTCPServer):
         return digest.hexdigest()
 
 
+def sanitize_environment() -> None:
+    """Never trust the local proxy CA for upstream connections.
+
+    The CA is only meant for the Wine prefix. If one of these variables
+    points at it, the proxy would accept forged upstream certificates.
+    """
+    for name in ("SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE"):
+        os.environ.pop(name, None)
+
+
 def main() -> None:
+    sanitize_environment()
     args = parse_args()
     args.target.mkdir(parents=True, exist_ok=True)
     args.cache.mkdir(parents=True, exist_ok=True)

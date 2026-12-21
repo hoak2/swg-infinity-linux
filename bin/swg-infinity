@@ -401,10 +401,6 @@ start() {
     python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${SWG_LAUNCHER_SCALE}"
     log "Launcher scaling: ${SWG_LAUNCHER_SCALE} (change: ./bin/swg-infinity scale <value>)"
   fi
-  export SSL_CERT_FILE="${tls_dir}/ca.crt"
-  export REQUESTS_CA_BUNDLE="${tls_dir}/ca.crt"
-  export CURL_CA_BUNDLE="${tls_dir}/ca.crt"
-
   python3 "${SWG_PROJECT_DIR}/scripts/tls-proxy.py" \
     --port "${proxy_port}" \
     --certificate "${tls_files[1]}" \
