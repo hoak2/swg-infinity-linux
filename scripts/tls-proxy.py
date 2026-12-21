@@ -241,55 +241,103 @@ class ProxyHandler(socketserver.StreamRequestHandler):
         temporary = destination.with_name(f"{destination.name}.part")
         temporary.parent.mkdir(parents=True, exist_ok=True)
 
-        # Use curl to download to a temp file, then stream to client and cache.
-        # For true streaming we'd pipe curl's stdout, but curl's progress
-        # reporting and retry logic are valuable. Instead: download first,
-        # then stream from the completed file. The headers are already sent,
-        # so the client knows data is coming.
         lock = self.server.download_lock(f"{branch}:{name}")
         with lock:
+            # Another request may have finished the download while we waited.
+            if destination.is_file() and self.server.md5sum(destination) == expected_md5:
+                if not head:
+                    self._stream_file(destination)
+                return
+
+            temporary.unlink(missing_ok=True)
+
+            # Stream curl's stdout directly: write each chunk to the temp file
+            # (cache) and forward it to the client at the same time.
+            process = subprocess.Popen(
+                [
+                    "curl",
+                    "--fail",
+                    "--location",
+                    "--silent",
+                    "--show-error",
+                    "--connect-timeout",
+                    "20",
+                    "--speed-limit",
+                    "1024",
+                    "--speed-time",
+                    "30",
+                    "--proto",
+                    "=https",
+                    "--output",
+                    "-",
+                    "--",
+                    url,
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=direct_environment(),
+            )
+
+            digest = hashlib.md5()
+            temp_file = None
+            aborted = False
             try:
-                subprocess.run(
-                    [
-                        "curl",
-                        "--fail",
-                        "--location",
-                        "--silent",
-                        "--show-error",
-                        "--retry",
-                        "5",
-                        "--retry-all-errors",
-                        "--connect-timeout",
-                        "20",
-                        "--speed-limit",
-                        "1024",
-                        "--speed-time",
-                        "30",
-                        "--proto",
-                        "=https",
-                        "--continue-at",
-                        "-",
-                        "--output",
-                        str(temporary),
-                        "--",
-                        url,
-                    ],
-                    check=True,
-                    env=direct_environment(),
+                temp_file = temporary.open("wb")
+                while True:
+                    chunk = process.stdout.read1(65536)
+                    if not chunk:
+                        break
+                    temp_file.write(chunk)
+                    digest.update(chunk)
+                    if not head:
+                        try:
+                            self.wfile.write(chunk)
+                            self.wfile.flush()
+                        except (BrokenPipeError, ConnectionResetError, OSError):
+                            aborted = True
+                            break
+                if temp_file is not None:
+                    temp_file.flush()
+                    temp_file.close()
+                    temp_file = None
+            except (OSError, ValueError):
+                aborted = True
+            finally:
+                if temp_file is not None:
+                    try:
+                        temp_file.close()
+                    except OSError:
+                        pass
+
+            if aborted:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+                process.wait()
+                temporary.unlink(missing_ok=True)
+                return
+
+            stderr_data = process.stderr.read()
+            returncode = process.wait()
+            if returncode != 0:
+                temporary.unlink(missing_ok=True)
+                print(
+                    f"curl failed: {stderr_data.decode('utf-8', errors='replace').strip()}",
+                    file=sys.stderr,
+                    flush=True,
                 )
-            except subprocess.CalledProcessError:
-                temporary.unlink(missing_ok=True)
-                # Headers already sent; cannot send 502. Close connection.
                 return
 
-            if self.server.md5sum(temporary) != expected_md5:
+            if digest.hexdigest() != expected_md5:
                 temporary.unlink(missing_ok=True)
                 return
 
-            temporary.replace(destination)
-
-        # Stream the completed file to the client.
-        self._stream_file(destination)
+            try:
+                temporary.replace(destination)
+            except OSError:
+                temporary.unlink(missing_ok=True)
+                return
 
     def _proxy_request(
         self,
