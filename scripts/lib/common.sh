@@ -5,7 +5,7 @@ set -Eeuo pipefail
 SWG_PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly SWG_PROJECT_DIR
 
-if [[ -f "${SWG_PROJECT_DIR}/config/local.env" ]]; then
+if [[ -f "${SWG_PROJECT_DIR}/config/local.env" ]] && [[ -z "${SWG_DISABLE_LOCAL_ENV:-}" ]]; then
   # shellcheck source=../../config/local.env
   source "${SWG_PROJECT_DIR}/config/local.env"
 fi

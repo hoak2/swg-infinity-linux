@@ -26,6 +26,7 @@ sandbox() {
     XDG_CACHE_HOME="${test_home}/.cache" \
     XDG_STATE_HOME="${test_home}/.local/state" \
     XDG_CONFIG_HOME="${test_home}/.config" \
+    SWG_DISABLE_LOCAL_ENV=1 \
     "$@"
 }
 
@@ -532,6 +533,22 @@ with tempfile.TemporaryDirectory() as temporary:
             assert error.code == expected, name
         else:
             raise AssertionError("--exists did not exit")
+PY
+
+sandbox python3 - <<'PY'
+import importlib.util
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("prepare_tls_proxy", "scripts/prepare-tls-proxy.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+# smoke: module imports, main exists
+assert hasattr(module, "main")
+print("prepare-tls-proxy import OK")
 PY
 
 sandbox python3 - <<'PY'
