@@ -19,14 +19,27 @@ def set_log_pixels(path: Path, section_pattern: str, value: int) -> bool:
         else:
             new_body = body.rstrip("\n") + "\n" + entry + "\n"
     else:
-        return False
-    path.write_text(text.replace(body, new_body, 1), encoding="utf-8", errors="surrogateescape")
+        # Section missing: create it at the end of the file.
+        text = text.rstrip("\n") + f"\n\n[{section_pattern}]\n{entry}\n"
+        temporary = path.with_name(f"{path.name}.tmp")
+        temporary.write_text(text, encoding="utf-8", errors="surrogateescape")
+        temporary.replace(path)
+        return True
+    # Write atomically.
+    temporary = path.with_name(f"{path.name}.tmp")
+    temporary.write_text(text.replace(body, new_body, 1), encoding="utf-8", errors="surrogateescape")
+    temporary.replace(path)
     return True
 
 
 def main() -> None:
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: set-dpi.py <prefix> <scale>")
     prefix = Path(sys.argv[1])
-    scale = float(sys.argv[2])
+    try:
+        scale = float(sys.argv[2])
+    except ValueError:
+        raise SystemExit("Scale must be a number.")
     value = max(96, min(480, round(96 * scale)))
 
     targets = (

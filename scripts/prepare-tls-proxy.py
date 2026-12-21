@@ -54,7 +54,21 @@ def main() -> None:
     server_csr = args.state_dir / "server.csr"
     server_cert = args.state_dir / "server.crt"
     server_ext = args.state_dir / "server.ext"
-    if not ca_cert.is_file():
+    ca_ok = ca_cert.is_file() and ca_key.is_file()
+    if ca_ok:
+        verify = subprocess.run(
+            ["openssl", "x509", "-in", str(ca_cert), "-noout", "-checkend", "86400"],
+            capture_output=True,
+        )
+        key_check = subprocess.run(
+            ["openssl", "rsa", "-in", str(ca_key), "-check", "-noout"],
+            capture_output=True,
+        )
+        ca_ok = verify.returncode == 0 and key_check.returncode == 0
+
+    if not ca_ok:
+        for f in (ca_cert, ca_key, server_cert, server_key, server_csr, server_ext):
+            f.unlink(missing_ok=True)
         run(
             [
                 "openssl",
@@ -82,30 +96,31 @@ def main() -> None:
             ],
             os.environ.copy(),
         )
+        os.chmod(ca_key, 0o600)
 
-    server_has_sans = False
-    if server_cert.is_file():
-        result = subprocess.run(
-            [
-                "openssl",
-                "x509",
-                "-in",
-                str(server_cert),
-                "-noout",
-                "-ext",
-                "subjectAltName",
-            ],
-            check=True,
+    server_ok = False
+    if server_cert.is_file() and server_key.is_file() and ca_cert.is_file():
+        verify = subprocess.run(
+            ["openssl", "verify", "-CAfile", str(ca_cert), str(server_cert)],
             capture_output=True,
-            text=True,
         )
-        server_has_sans = (
-            "DNS:updater.swginfinity.com" in result.stdout
-            and "DNS:api2.swginfinity.com" in result.stdout
-            and "DNS:repo.steampowered.com" in result.stdout
+        key_check = subprocess.run(
+            ["openssl", "rsa", "-in", str(server_key), "-check", "-noout"],
+            capture_output=True,
+        )
+        sans_result = subprocess.run(
+            ["openssl", "x509", "-in", str(server_cert), "-noout", "-ext", "subjectAltName"],
+            capture_output=True, text=True,
+        )
+        server_ok = (
+            verify.returncode == 0
+            and key_check.returncode == 0
+            and "DNS:updater.swginfinity.com" in sans_result.stdout
+            and "DNS:api2.swginfinity.com" in sans_result.stdout
+            and "DNS:repo.steampowered.com" in sans_result.stdout
         )
 
-    if not server_has_sans:
+    if not server_ok:
         server_ext.write_text(
             "basicConstraints=critical,CA:FALSE\n"
             "keyUsage=critical,digitalSignature,keyEncipherment\n"
@@ -154,6 +169,7 @@ def main() -> None:
             os.environ.copy(),
         )
 
+    os.chmod(ca_key, 0o600)
     os.chmod(ca_key, 0o600)
     os.chmod(server_key, 0o600)
 
