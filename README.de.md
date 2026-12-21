@@ -31,6 +31,10 @@ Lutris ein.
   Installation, Launcher und Anmeldung, Spiel-Download und Dateiprüfung, der
   TLS-Proxy sowie der Spielstart mit sichtbarem Spielfenster wurden auf echter
   Hardware erfolgreich getestet.
+- Fedora-basierte Distributionen wie Nobara sollten funktionieren, da sie die
+  gleichen Pakete und `dnf` verwenden. Sie sind nicht offiziell getestet.
+- Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) und
+  Arch-basierte Distributionen (CachyOS) werden nicht unterstützt.
 - Integrierte GPUs werden unterstützt; eine dedizierte Grafikkarte ist nicht
   erforderlich. Das Setup installiert die Mesa- und Vulkan-Pakete, prüft die
   GPU aber nicht. Mit dem proprietären NVIDIA-Treiber werden zusätzlich die

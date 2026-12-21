@@ -42,12 +42,18 @@ EOF
 
 check_fedora() {
   [[ -r /etc/os-release ]] || die "/etc/os-release is not readable."
-  local os_id os_version_id
+  local os_id os_version_id os_id_like
   os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
   os_version_id="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
-  [[ "${os_id}" == "fedora" ]] || die "This setup is for Fedora."
-  if [[ "${os_version_id}" != "45" ]]; then
+  os_id_like="$(. /etc/os-release && printf '%s' "${ID_LIKE:-}")"
+  if [[ "${os_id}" != "fedora" && "${os_id_like}" != *"fedora"* ]]; then
+    die "This setup is for Fedora (or a Fedora-based distribution such as Nobara)."
+  fi
+  if [[ "${os_id}" == "fedora" && "${os_version_id}" != "45" ]]; then
     warn "Tested on Fedora 45; detected Fedora ${os_version_id:-unknown}."
+  fi
+  if [[ "${os_id}" != "fedora" ]]; then
+    warn "Detected ${os_id:-unknown}; this is not officially tested but may work."
   fi
 }
 

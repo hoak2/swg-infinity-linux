@@ -30,6 +30,10 @@ the Windows launcher needs and registers the game in Lutris.
   launcher and login, game download and file verification, the TLS proxy and
   game start with a visible game window were tested successfully on real
   hardware.
+- Fedora-based distributions such as Nobara are expected to work, because
+  they use the same packages and `dnf`. They are not officially tested.
+- Immutable Fedora variants (Bazzite, Silverblue, Kinoite) and Arch-based
+  distributions (CachyOS) are not supported.
 - Integrated GPUs are supported; a dedicated graphics card is not required.
   The setup installs the Mesa and Vulkan packages but does not check the GPU.
   With the proprietary NVIDIA driver, the 32-bit driver libraries are needed
