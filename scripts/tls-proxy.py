@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 
-UPSTREAM_HOST = "updater.swginfinity.com"
+UPSTREAM_HOST = os.environ.get("SWG_PROXY_UPSTREAM_HOST", "updater.swginfinity.com")
 UPSTREAM_HOSTS = {
     UPSTREAM_HOST,
     "api2.swginfinity.com",
