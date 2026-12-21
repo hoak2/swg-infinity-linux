@@ -85,12 +85,16 @@ def main() -> None:
 
     args.config_dir.mkdir(parents=True, exist_ok=True)
     windows_webview_dir = "Z:" + str(args.webview_dir).replace("/", "\\")
+    ca_cert = str(Path(args.prefix).parent.parent / ".local" / "state" / "swg-infinity-linux" / "tls" / "ca.crt")
+    # Actually use XDG state home. Simpler: derive from SWG_STATE_DIR default.
+    ca_cert = str(Path.home() / ".local" / "state" / "swg-infinity-linux" / "tls" / "ca.crt")
     replacements = {
         "$SWG_LAUNCHER_EXE": str(args.prefix / "drive_c/SWGInfinity/infinity-launcher.exe"),
         "$SWG_GAME_DIR": str(args.prefix / "drive_c/SWGInfinity"),
         "$SWG_PREFIX": str(args.prefix),
         "$SWG_WEBVIEW2_DIR": windows_webview_dir,
         "$SWG_WINE_BIN": str(args.wine_bin),
+        "$SWG_CA_CERT": ca_cert,
     }
     config = args.source_config.read_text(encoding="utf-8")
     # JSON strings are valid YAML scalars, so every path is quoted and escaped.
