@@ -14,7 +14,6 @@ from pathlib import Path
 STEAM_ROOTS = (
     Path.home() / ".local/share/Steam",
     Path.home() / ".steam/steam",
-    Path.home() / ".var/app/com.valvesoftware.Steam/.local/share/Steam",
 )
 
 
