@@ -67,14 +67,15 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `ID_LIKE` in `/etc/os-release`). Immutable variants (Bazzite, Silverblue,
   Kinoite) and Arch-based distributions remain unsupported.
 
-## Unreleased
-
-
+## v1.9.0 - 2026-12-21
 
 ### Added
 
 - Test Center branch support in the local TLS proxy: `manifest-tc.json` and
   `/files/tc/` game files are served and cached like the Live branch.
+- True streaming in the TLS proxy: game files are now streamed from the
+  upstream to the client while being written to the cache, instead of being
+  downloaded completely first.
 
 ### Fixed
 
@@ -87,6 +88,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Pausing and resuming a launcher download works again: the proxy answers
   HTTP range requests, and concurrent downloads of the same file are
   serialized so they cannot corrupt each other.
+
+## Unreleased
 
 ## Releasing
 
