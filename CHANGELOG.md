@@ -3,7 +3,7 @@
 All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## v1.6.0 - 2026-12-21
 
 ### Fixed
 
@@ -26,7 +26,14 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Dead code (`wine_environment`), the unused logs directory and the unused
   `cabextract` package.
 
-## v1.5.0 - 2026-12-21
+### Changed
+
+- READMEs and the `usage` text now match the actual behavior of `update`
+  and `doctor`; `setup` is listed in the command table.
+- `config/local.env` is shell syntax; use `${HOME}` instead of `~`.
+- NVIDIA systems need the 32-bit driver libraries (documented).
+
+## Unreleased
 
 ### Added
 
