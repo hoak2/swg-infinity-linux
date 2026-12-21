@@ -21,14 +21,19 @@ STEAM_ROOTS = (
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", required=True)
-    parser.add_argument("--exe", required=True)
-    parser.add_argument("--start-dir", required=True)
+    parser.add_argument("--exe", default="")
+    parser.add_argument("--start-dir", default="")
     parser.add_argument("--launch-options", default="start")
     parser.add_argument("--icon", default="")
     parser.add_argument("--icon-url", default="", help="Icon to download")
     parser.add_argument("--icon-cache", default="", help="Destination file for the icon")
     parser.add_argument("--artwork", default="", help="Image for cover, banner, and logo")
     parser.add_argument("--remove", action="store_true", help="Remove shortcut")
+    parser.add_argument(
+        "--exists",
+        action="store_true",
+        help="Exit with 0 if the shortcut exists, 1 otherwise",
+    )
     return parser.parse_args()
 
 
@@ -151,6 +156,26 @@ def find_userdirs() -> list[Path]:
     return [p for p in userdirs if not (p.resolve() in seen or seen.add(p.resolve()))]
 
 
+def next_shortcut_id(shortcuts: dict) -> str:
+    """Return a free numeric key.
+
+    len(shortcuts) is wrong when the keys have gaps, which happens after
+    Steam or other tools removed a shortcut: it would overwrite an entry.
+    """
+    indexes = [int(key) for key in shortcuts if str(key).isdigit()]
+    return str(max(indexes, default=-1) + 1)
+
+
+def shortcut_exists(name: str) -> bool:
+    for userdir in find_userdirs():
+        path = userdir / "config" / "shortcuts.vdf"
+        if not path.exists():
+            continue
+        if any(value.get("AppName") == name for value in load(path)["shortcuts"].values()):
+            return True
+    return False
+
+
 def remove_shortcut(name: str) -> None:
     for userdir in find_userdirs():
         path = userdir / "config" / "shortcuts.vdf"
@@ -174,9 +199,13 @@ def remove_shortcut(name: str) -> None:
 
 def main() -> None:
     args = parse_args()
+    if args.exists:
+        sys.exit(0 if shortcut_exists(args.name) else 1)
     if args.remove:
         remove_shortcut(args.name)
         return
+    if not args.exe or not args.start_dir:
+        sys.exit("--exe and --start-dir are required to add a shortcut.")
     exe = f'"{args.exe}"'
     icon = args.icon or fetch_icon(args.icon_url, args.icon_cache)
     entry = {
@@ -213,7 +242,7 @@ def main() -> None:
             entry["tags"] = shortcuts[existing].get("tags", {})
             shortcuts[existing] = entry
         else:
-            shortcuts[str(len(shortcuts))] = entry
+            shortcuts[next_shortcut_id(shortcuts)] = entry
         if path.exists():
             shutil.copy2(path, path.with_name(f"shortcuts.vdf.bak-{int(time.time())}"))
         path.write_bytes(write_object(root))

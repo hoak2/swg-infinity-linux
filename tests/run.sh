@@ -463,6 +463,48 @@ with tempfile.TemporaryDirectory() as temporary:
 PY
 
 sandbox python3 - <<'PY'
+import importlib.util
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("steam_add", "scripts/steam-add.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+assert module.next_shortcut_id({}) == "0"
+assert module.next_shortcut_id({"0": {}, "1": {}}) == "2"
+assert module.next_shortcut_id({"0": {}, "2": {}}) == "3"
+
+with tempfile.TemporaryDirectory() as temporary:
+    root = Path(temporary)
+    userdir = root / "userdata" / "12345"
+    (userdir / "config").mkdir(parents=True)
+    (userdir / "config" / "shortcuts.vdf").write_bytes(
+        module.write_object(
+            {"shortcuts": {"0": {"AppName": "Other", "appid": 1}, "2": {"AppName": "Gap", "appid": 2}}}
+        )
+    )
+    module.STEAM_ROOTS = (root,)
+    sys.argv = ["steam-add.py", "--name", "SWG Infinity", "--exe", "/usr/bin/true", "--start-dir", "/tmp"]
+    module.main()
+    shortcuts = module.load(userdir / "config" / "shortcuts.vdf")["shortcuts"]
+    assert shortcuts["0"]["AppName"] == "Other"
+    assert shortcuts["2"]["AppName"] == "Gap"
+    assert shortcuts["3"]["AppName"] == "SWG Infinity"
+
+    for name, expected in (("SWG Infinity", 0), ("Missing", 1)):
+        sys.argv = ["steam-add.py", "--name", name, "--exists"]
+        try:
+            module.main()
+        except SystemExit as error:
+            assert error.code == expected, name
+        else:
+            raise AssertionError("--exists did not exit")
+PY
+
+sandbox python3 - <<'PY'
 import os
 import pty
 import subprocess

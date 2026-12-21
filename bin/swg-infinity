@@ -520,7 +520,7 @@ STEAM_RESTART=false
 
 # Close Steam (after asking, unless $1 is "yes") so its files can be edited safely
 stop_steam() {
-  pgrep -x steam >/dev/null || return 0
+  pgrep -u "${EUID}" -x steam >/dev/null || return 0
   if [[ "${1:-}" != yes ]] \
     && ! ask_yes_no "Steam is running and has to be closed for this step. Close it now and start it again afterwards?"; then
     return 1
@@ -529,7 +529,7 @@ stop_steam() {
   steam -shutdown >/dev/null 2>&1 || true
   local _
   for _ in $(seq 1 30); do
-    pgrep -x steam >/dev/null || { STEAM_RESTART=true; return 0; }
+    pgrep -u "${EUID}" -x steam >/dev/null || { STEAM_RESTART=true; return 0; }
     sleep 1
   done
   return 1
@@ -570,15 +570,15 @@ uninstall() {
 
   log "The following will be removed:"
   log "  - Lutris entry and configuration (${SWG_LUTRIS_GAME_SLUG})"
-  log "  - Steam shortcut \"SWG Infinity\" (Steam is closed and restarted)"
+  log "  - Steam shortcut \"SWG Infinity\" (if present; Steam is closed and restarted)"
   log "  - Runner: ${SWG_RUNNER_DIR}"
-  log "  - WebView2-Runtime: ${SWG_WEBVIEW2_DIR}"
+  log "  - WebView2 runtime: ${SWG_WEBVIEW2_DIR}"
   log "  - State and local TLS certificates: ${SWG_STATE_DIR}"
   log "  - User command: ${HOME}/.local/bin/swg-infinity (if created by this installation)"
   [[ "${keep_prefix}" == true ]] \
     || log "  - Wine prefix including game files: ${SWG_PREFIX}"
   [[ "${keep_cache}" == true ]] \
-    || log "  - Download-Cache: ${SWG_CACHE_DIR}"
+    || log "  - Download cache: ${SWG_CACHE_DIR}"
   log "This repository and config/local.env will be kept."
 
   if [[ "${assume_yes}" != true ]]; then
@@ -596,12 +596,13 @@ uninstall() {
     "${SWG_XDG_DATA_HOME}/lutris/games" \
     "${SWG_LUTRIS_GAME_SLUG}"
 
-  if stop_steam yes; then
-    python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" \
-      --exe "" --start-dir "" --remove
-    restart_steam
-  else
-    warn "Steam could not be closed: shortcut not removed. Exit Steam and repeat './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache'."
+  if python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" --exists; then
+    if stop_steam yes; then
+      python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" --remove
+      restart_steam
+    else
+      warn "Steam could not be closed: shortcut not removed. Exit Steam and repeat './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache'."
+    fi
   fi
 
   rm -rf -- "${SWG_RUNNER_DIR}" "${SWG_WEBVIEW2_DIR}" "${SWG_STATE_DIR}"
