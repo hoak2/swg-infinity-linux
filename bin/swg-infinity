@@ -119,22 +119,30 @@ install_packages_fedora() {
 # Immutable Fedora (Bazzite, Silverblue, Kinoite, ...): /usr is read-only and
 # packages are layered with rpm-ostree. Layers only become active after a
 # reboot, so setup stops here and asks for a second run.
+package_is_installed() {
+  local package="$1"
+  rpm -q "${package}" >/dev/null 2>&1 && return 0
+  # Older releases ship 7z as p7zip instead of the 7zip package.
+  [[ "${package}" == 7zip ]] && command -v 7z >/dev/null 2>&1 && return 0
+  return 1
+}
+
 install_packages_fedora_atomic() {
   local packages=("$@")
   require_command rpm-ostree
-  local missing=()
+  local missing_packages=()
   local package
   for package in "${packages[@]}"; do
-    if ! rpm -q "${package}" >/dev/null 2>&1; then
-      missing+=("${package}")
+    if ! package_is_installed "${package}"; then
+      missing_packages+=("${package}")
     fi
   done
-  if [[ "${#missing[@]}" -eq 0 ]]; then
+  if [[ "${#missing_packages[@]}" -eq 0 ]]; then
     log "All packages are already present on the immutable system."
     return
   fi
-  log "Layering packages on the immutable system: ${missing[*]}"
-  run_as_root rpm-ostree install --idempotent --allow-inactive "${missing[@]}"
+  log "Layering packages on the immutable system: ${missing_packages[*]}"
+  run_as_root rpm-ostree install --idempotent --allow-inactive "${missing_packages[@]}"
   log "The layered packages become active after a reboot."
   log "Reboot now and run './bin/swg-infinity setup' again."
   exit 0
