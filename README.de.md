@@ -45,8 +45,6 @@ und Debian/Ubuntu.
   GPU aber nicht. Mit dem proprietären NVIDIA-Treiber werden zusätzlich die
   32-Bit-Treiberbibliotheken benötigt (zum Beispiel
   `xorg-x11-drv-nvidia-libs.i686` aus RPM Fusion).
-- Internetzugang für die Downloads (allein die Steam-Runtime umfasst rund
-  700 MB).
 - Administrationsrechte: Die Pakete werden über Polkit (`pkexec`) installiert.
 - Eine grafische Sitzung: Das Spiel wird über Lutris gestartet.
 

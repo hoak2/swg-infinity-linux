@@ -43,7 +43,6 @@ Lutris. Runs on Fedora and Debian/Ubuntu.
   The setup installs the Mesa and Vulkan packages but does not check the GPU.
   With the proprietary NVIDIA driver, the 32-bit driver libraries are needed
   as well (for example `xorg-x11-drv-nvidia-libs.i686` from RPM Fusion).
-- Internet access for the downloads (the Steam runtime alone is about 700 MB).
 - Administrator rights: the packages are installed through Polkit (`pkexec`).
 - A graphical session: the game starts through Lutris.
 
