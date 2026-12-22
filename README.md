@@ -1,6 +1,6 @@
 **English** | [Deutsch](README.de.md)
 
-# SWG Infinity on Linux
+# SWG Infinity Launcher on Linux
 
 Install and use the **SWG Infinity** launcher on Linux with Lutris, Proton and
 a fixed WebView2 runtime, to play on [SWG Infinity](https://www.swginfinity.com/)
@@ -403,7 +403,7 @@ their own licenses. The license texts and notices are in
 
 ### About this project
 
-This is an unofficial community project and is not affiliated with SWG
-Infinity. It was developed for Linux and created with the help of GitHub
-Copilot. Tested on Fedora 45 (Workstation/GNOME and KDE Plasma) and Ubuntu
-26.04 LTS.
+This is an unofficial community project that installs and runs the SWG
+Infinity launcher on Linux. It is not affiliated with SWG Infinity or SWGEmu.
+Created with the help of GitHub Copilot. Tested on Fedora 45
+(Workstation/GNOME and KDE Plasma) and Ubuntu 26.04 LTS.
