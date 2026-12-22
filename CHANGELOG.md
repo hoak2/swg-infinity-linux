@@ -24,8 +24,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Arch Linux support (experimental): the Arch family is detected from
   `/etc/os-release` and packages are installed with `pacman`, including the
-  multilib 32-bit libraries; `install.sh` accepts Arch too. Tested on Arch
-  Linux with KDE Plasma in a VM.
+  multilib 32-bit libraries; `install.sh` accepts Arch too. Tested end-to-end
+  on Arch Linux with KDE Plasma in a VM.
 
 ### Changed
 
