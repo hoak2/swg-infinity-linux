@@ -17,7 +17,8 @@ os_id_like="$(. /etc/os-release && printf '%s' "${ID_LIKE:-}")"
 case " ${os_id} ${os_id_like} " in
   *" fedora "*|*" rhel "*|*" centos "*) distro_family="fedora" ;;
   *" ubuntu "*|*" debian "*|*" linuxmint "*) distro_family="debian" ;;
-  *) die "This script is intended for Fedora or Debian/Ubuntu, detected: ${os_id:-unknown}." ;;
+  *" arch "*|*" cachyos "*|*" endeavouros "*|*" manjaro "*) distro_family="arch" ;;
+  *) die "This script is intended for Fedora, Debian/Ubuntu or Arch, detected: ${os_id:-unknown}." ;;
 esac
 command -v curl >/dev/null 2>&1 || die "curl is missing."
 
@@ -27,6 +28,7 @@ if ! command -v git >/dev/null 2>&1; then
   case "${distro_family}" in
     fedora) pkexec dnf -y install git ;;
     debian) pkexec apt-get update && pkexec apt-get install -y git ;;
+    arch) pkexec pacman -S --needed --noconfirm git ;;
   esac
 fi
 

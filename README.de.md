@@ -38,9 +38,13 @@ und Debian/Ubuntu.
   i386-Multiarch-Bibliotheken, Setup, Launcher-Anmeldung und Spielstart.
 - Fedora-basierte Distributionen wie Nobara sollten funktionieren, da sie die
   gleichen Pakete und `dnf` verwenden. Sie sind nicht offiziell getestet.
-- Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) und
-  Arch-basierte Distributionen (CachyOS) werden noch nicht unterstützt
-  (wer weiß).
+- Arch-basierte Distributionen, x86_64: End-to-End getestet mit Arch Linux
+  (KDE Plasma) in einer VM - Paketinstallation über `pacman` inklusive der
+  Multilib-32-Bit-Bibliotheken, Setup, Launcher-Anmeldung, Wechsel zwischen
+  Live und Test Center, Pausieren/Fortsetzen von Downloads und Anmeldung im
+  Spiel.
+- Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) werden noch nicht
+  unterstützt (wer weiß).
 - Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
   unabhängige Projekt [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (Steam-basierter Installer mit eigenem gepatchten Proton-Runner), das Teile

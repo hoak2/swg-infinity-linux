@@ -70,6 +70,34 @@ sandbox bash -c '
   install_packages
 '
 
+# Same for the Arch package selection (multilib + pacman).
+sandbox bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  detect_distro() { echo arch; }
+  check_distro() { :; }
+  require_command() { :; }
+  printf "[options]\n#[multilib]\n#Include = /etc/pacman.d/mirrorlist\n" > "${HOME}/pacman.conf"
+  export SWG_PACMAN_CONF="${HOME}/pacman.conf"
+  run_as_root() {
+    case "$1" in
+      sed) return 0 ;;
+      pacman)
+        shift
+        case " $* " in
+          *" -Sy "*) ;;
+          *" -S "*)
+            for package in lib32-glibc lib32-gnutls lib32-mesa lib32-vulkan-icd-loader; do
+              printf "%s\n" "$@" | grep -Fxq "$package" || return 1
+            done ;;
+          *) return 1 ;;
+        esac ;;
+      *) return 1 ;;
+    esac
+  }
+  install_packages
+'
+
 # Same for the Debian/Ubuntu package selection (multiarch + apt).
 sandbox bash -c '
   set -Eeuo pipefail
