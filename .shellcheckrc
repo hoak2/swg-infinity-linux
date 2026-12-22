@@ -1,0 +1,3 @@
+# bin/swg-infinity sources scripts/lib/common.sh (and vice versa); variables
+# such as SWG_WINE_BIN are shared across those files, which SC2034 cannot see.
+disable=SC2034
