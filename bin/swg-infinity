@@ -48,6 +48,7 @@ detect_distro() {
   case " ${os_id} ${os_id_like} " in
     *" fedora "*|*" rhel "*|*" centos "*) printf 'fedora' ;;
     *" ubuntu "*|*" debian "*|*" linuxmint "*) printf 'debian' ;;
+    *" arch "*|*" cachyos "*|*" endeavouros "*|*" manjaro "*) printf 'arch' ;;
     *) printf 'unknown' ;;
   esac
 }
@@ -68,8 +69,13 @@ check_distro() {
         warn "Tested on Ubuntu 26.04; detected Ubuntu ${os_version_id:-unknown}."
       fi
       ;;
+    arch)
+      if [[ "${os_id}" != "arch" ]]; then
+        warn "Detected ${os_id:-unknown}; tested on Arch Linux, other Arch-based distributions may work."
+      fi
+      ;;
     *)
-      die "Unsupported distribution: ${os_id:-unknown}. Supported are Fedora-based and Debian/Ubuntu-based distributions."
+      die "Unsupported distribution: ${os_id:-unknown}. Supported are Fedora-based, Debian/Ubuntu-based and Arch-based distributions."
       ;;
   esac
   if [[ "${os_id}" != "fedora" && "${os_id}" != "ubuntu" ]]; then
@@ -139,11 +145,44 @@ install_packages_debian() {
   run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
 }
 
+install_packages_arch() {
+  require_command pacman
+  local packages=(
+    lutris
+    curl
+    jq
+    python
+    python-pillow
+    coreutils
+    file
+    tar
+    xz
+    7zip
+    openssl
+    unzip
+    mesa
+    vulkan-icd-loader
+    lib32-glibc
+    lib32-gnutls
+    lib32-mesa
+    lib32-vulkan-icd-loader
+  )
+  local pacman_conf="${SWG_PACMAN_CONF:-/etc/pacman.conf}"
+  if ! grep -q '^\[multilib\]' "${pacman_conf}" 2>/dev/null; then
+    log "Enabling the multilib repository (32-bit libraries) ..."
+    run_as_root sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' "${pacman_conf}"
+    run_as_root pacman -Sy --noconfirm
+  fi
+  log "Installing Arch Linux packages ..."
+  run_as_root pacman -S --needed --noconfirm "${packages[@]}"
+}
+
 install_packages() {
   check_distro
   case "$(detect_distro)" in
     fedora) install_packages_fedora ;;
     debian) install_packages_debian ;;
+    arch) install_packages_arch ;;
     *) die "Unsupported distribution." ;;
   esac
 }
@@ -614,6 +653,7 @@ check_prerequisites() {
   case "${family}" in
     fedora) package_manager=dnf; install_hint="sudo dnf install glibc.i686" ;;
     debian) package_manager=apt-get; install_hint="sudo apt install libc6:i386" ;;
+    arch) package_manager=pacman; install_hint="sudo pacman -S lib32-glibc (multilib)" ;;
     *) package_manager=; install_hint="" ;;
   esac
   local missing=0
