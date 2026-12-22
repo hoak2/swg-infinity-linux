@@ -33,8 +33,10 @@ Lutris. Runs on Fedora, Debian/Ubuntu and Arch.
 - Fedora-based, Debian-based and Arch-based distributions are expected to
   work, because they use the same package managers. They are not officially
   tested.
-- Immutable Fedora variants (Bazzite, Silverblue, Kinoite) are not supported
-  yet (who knows).
+- Immutable Fedora variants (Bazzite, Silverblue, Kinoite): Bazzite (KDE
+  Plasma) was tested in a VM up to the launcher UI. Missing packages are
+  layered with `rpm-ostree`, which can require a reboot. Silverblue and
+  Kinoite are not tested.
 - Steam Deck is not supported either. For the Deck, use the independent
   project [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (Steam-based installer with its own patched Proton runner), which inspired
