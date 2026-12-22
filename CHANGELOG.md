@@ -20,6 +20,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Fixed
+
+- The ineffective WebView2 GPU arguments were removed from the Lutris
+  profile: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` never reaches the
+  `msedgewebview2.exe` processes (verified on Fedora and Ubuntu), and the
+  documentation now says so (review finding #12.3).
+
 ## v1.9.2 - 2026-12-22
 
 ### Fixed

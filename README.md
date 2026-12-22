@@ -195,9 +195,10 @@ changes to it are overwritten.
 - The pinned runner is used as the Wine version.
 - fsync is disabled (`fsync: false`, `PROTON_NO_FSYNC=1`, `WINEFSYNC=0`).
 - `MouseWarpOverride` is set to `disable`.
-- The launcher interface uses the fixed WebView2 runtime and runs without GPU
-  acceleration (`--disable-gpu`, `--disable-gpu-compositing`, Vulkan disabled).
-  This affects only the launcher's embedded browser, not the game.
+- The launcher interface uses the fixed WebView2 runtime.
+  `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` (for example `--disable-gpu`) has no
+  effect: the arguments never reach the `msedgewebview2.exe` processes
+  (verified), so none are set.
 - HTTP and HTTPS requests are sent to the local proxy (`127.0.0.1:18080`).
 - `WAYLAND_DISPLAY` is cleared, so Wine uses XWayland instead of its native
   Wayland driver.

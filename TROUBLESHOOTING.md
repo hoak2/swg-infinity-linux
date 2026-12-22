@@ -106,8 +106,10 @@ missing and that the MD5 of all files matches.
 
 Ctrl + mouse wheel zooms the launcher only for the running session. The
 WebView2 option `--force-device-scale-factor` has no effect because the
-launcher sets the WebView2 arguments itself. The Wine DPI value helps
-permanently:
+launcher sets the WebView2 arguments itself. The same applies to
+`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` (for example `--disable-gpu`): the
+fixed WebView2 runtime does not pass it on to `msedgewebview2.exe` (verified
+2026-12). The Wine DPI value helps permanently:
 
 ```bash
 ./bin/swg-infinity scale 1.8

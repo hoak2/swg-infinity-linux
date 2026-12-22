@@ -12,7 +12,6 @@ system:
     NO_PROXY: ''
     PROTON_NO_FSYNC: '1'
     WAYLAND_DISPLAY: ''
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --disable-gpu --disable-gpu-compositing --disable-features=Vulkan
     WEBVIEW2_BROWSER_EXECUTABLE_FOLDER: $SWG_WEBVIEW2_DIR
     SSL_CERT_FILE: $SWG_CA_CERT
     CURL_CA_BUNDLE: $SWG_CA_CERT

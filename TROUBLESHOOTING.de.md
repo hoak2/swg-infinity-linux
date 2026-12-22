@@ -111,7 +111,10 @@ Datei fehlt und die MD5-Summen aller Dateien stimmen.
 
 Strg + Mausrad zoomt den Launcher nur für die laufende Sitzung. Die
 WebView2-Option `--force-device-scale-factor` wirkt nicht, weil der Launcher die
-WebView2-Argumente selbst setzt. Dauerhaft hilft der Wine-DPI-Wert:
+WebView2-Argumente selbst setzt. Gleiches gilt für
+`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` (zum Beispiel `--disable-gpu`): Die
+feste WebView2-Runtime gibt es nicht an `msedgewebview2.exe` weiter
+(verifiziert 2026-12). Dauerhaft hilft der Wine-DPI-Wert:
 
 ```bash
 ./bin/swg-infinity scale 1.8
