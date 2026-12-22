@@ -7,7 +7,7 @@ a fixed WebView2 runtime, to play on [SWG Infinity](https://www.swginfinity.com/
 – the largest and most active Pre-Combat Upgrade (Pre-CU) Star Wars Galaxies
 emulator server, running on the open-source SWGEmu platform. One command
 installs everything the Windows launcher needs and registers the game in
-Lutris. Runs on Fedora and Debian/Ubuntu.
+Lutris. Runs on Fedora, Debian/Ubuntu and Arch.
 
 ![Infinity Launcher on Fedora 45](docs/launcher.png)
 
@@ -351,7 +351,8 @@ icon (only with `steam-add`) and to check this repository for updates. They do
 not collect or send usage data.
 
 **Changes to the system.** Besides the files in your home directory, the setup
-installs the system packages with `dnf` (Fedora) or `apt` (Debian/Ubuntu) and
+installs the system packages with `dnf` (Fedora), `apt` (Debian/Ubuntu) or
+`pacman` (Arch) and
 adds an entry to the Lutris database.
 Only `steam-add` changes Steam's `shortcuts.vdf`, after creating a backup.
 

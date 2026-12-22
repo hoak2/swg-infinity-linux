@@ -1,11 +1,11 @@
 [English](TESTPLAN.md) | **Deutsch**
 
-# Testplan: SWG Infinity Launcher unter Linux (Fedora und Ubuntu)
+# Testplan: SWG Infinity Launcher unter Linux (Fedora, Ubuntu und Arch)
 
 Stand: Dezember 2026, v2.0.0. Erfolgreich getestet: Fedora 45 Workstation
 (GNOME) und Fedora 45 KDE Plasma auf echter Hardware sowie Ubuntu 26.04 LTS
-(GNOME) in einer VM. Installation, Launcher-Anmeldung, Spiel-Downloads und
-Spielstart funktionieren auf beiden Distribution-Familien. Das weiße
+(GNOME) und Arch Linux (KDE Plasma) in VMs. Installation, Launcher-Anmeldung,
+Downloads und Spielstart funktionieren auf allen drei Distribution-Familien. Das weiße
 Launcher-Fenster ist behoben; die Ursache war ein Wine-Prefix, der nicht über
 UMU/Proton erstellt wurde.
 
@@ -24,6 +24,7 @@ UMU/Proton erstellt wurde.
 | `swg-test-gnome` | `swgtest@192.168.122.63` | Fedora 45 Workstation, GNOME/Wayland | `.63` |
 | `swg-test-kde` | `swgtest@192.168.122.118` | Fedora 45 KDE Plasma, Wayland | `.118` |
 | `swg-test-ubuntu` | `swgtest@127.0.0.1` (Port 2223) | Ubuntu 26.04 LTS, GNOME/Wayland | lokal (QEMU) |
+| `swg-test-arch` | `swgtest@127.0.0.1` (Port 2224) | Arch Linux, KDE Plasma/Wayland | lokal (QEMU) |
 
 Alle VMs sind per SSH mit `~/.ssh/swg-test_ed25519` erreichbar. Vor
 GUI-Tests muss eine entsperrte grafische Sitzung für `swgtest` laufen.
@@ -68,10 +69,10 @@ ssh -p 2223 swgtest@127.0.0.1 \
 | --- | --- |
 | Wine/Proton | Gepinnter `SWG-Proton-11.0-13-patched` (SHA-256 geprüft), 64-Bit-Prefix, kein systemweites Wine nötig |
 | Lutris | Paket `lutris`; Spielregistrierung in `pga.db` über `register-lutris.py` |
-| Python | `python3`, PyYAML, Pillow (`python3-pillow` auf Fedora, `python3-pil` auf Debian/Ubuntu); die TLS-Helfer nutzen nur die Standardbibliothek |
+| Python | `python3`, PyYAML, Pillow (`python3-pillow` auf Fedora, `python3-pil` auf Debian/Ubuntu, `python-pillow` auf Arch); die TLS-Helfer nutzen nur die Standardbibliothek |
 | TLS-Proxy | `openssl`, `curl`, `jq`, `7z`, `unzip`, `file`, `sha256sum`; lokale CA nur im Wine-Prefix; Proxy nur auf `127.0.0.1:18080` und nur während des Launchers |
-| 32-Bit-Laufzeit | Fedora: `glibc.i686`, `gnutls.i686`, `mesa-libGL.i686`, Mesa-/Vulkan-Pakete (`i686`). Debian/Ubuntu: i386-Multiarch (`dpkg --add-architecture i386`) mit `libc6:i386`, `libgnutls30t64:i386`, `libgl1:i386`, `libglx-mesa0:i386`, `mesa-vulkan-drivers:i386`, `libvulkan1:i386` |
-| System | Fedora 45 oder Ubuntu 26.04, x86_64, ca. 28–31 GB frei (VM-Disk für beide Branches ≥ 80 GB), mindestens 4 GB RAM (8 GB für GUI-Tests in der VM) |
+| 32-Bit-Laufzeit | Fedora: `glibc.i686`, `gnutls.i686`, `mesa-libGL.i686`, Mesa-/Vulkan-Pakete (`i686`). Debian/Ubuntu: i386-Multiarch (`dpkg --add-architecture i386`) mit `libc6:i386`, `libgnutls30t64:i386`, `libgl1:i386`, `libglx-mesa0:i386`, `mesa-vulkan-drivers:i386`, `libvulkan1:i386`. Arch: Multilib mit `lib32-glibc`, `lib32-gnutls`, `lib32-mesa`, `lib32-vulkan-icd-loader` |
+| System | Fedora 45, Ubuntu 26.04 oder Arch Linux, x86_64, ca. 28–31 GB frei (VM-Disk für beide Branches ≥ 80 GB), mindestens 4 GB RAM (8 GB für GUI-Tests in der VM) |
 
 Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
 (`install_packages_fedora`, `install_packages_debian`, `setup`).
@@ -95,6 +96,7 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
   Launcher, WebView2, Spiel-Dateien und Lutris-Eintrag.
 - Fedora: `dnf`, RPM-Paketnamen mit `i686`-Suffixen.
   Debian/Ubuntu: `apt-get`, i386-Multiarch wird bei Bedarf aktiviert.
+  Arch: `pacman`, Multilib wird bei Bedarf aktiviert.
 - `./bin/swg-infinity doctor` meldet 0 Fehler.
 - Lutris-Eintrag `swg-infinity` ist in `lutris --list-games --json` vorhanden
   (benötigt eine Grafiksitzung; sonst meldet `doctor` fälschlich „nicht registriert").

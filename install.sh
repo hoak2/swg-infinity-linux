@@ -11,7 +11,7 @@ log() { printf '[swg-infinity-install] %s\n' "$*"; }
 die() { printf '[swg-infinity-install] ERROR: %s\n' "$*" >&2; exit 1; }
 
 [[ "${EUID}" -ne 0 ]] || die "Please do not run as root."
-[[ -r /etc/os-release ]] || die "This script is intended for Fedora or Debian/Ubuntu."
+[[ -r /etc/os-release ]] || die "This script is intended for Fedora, Debian/Ubuntu or Arch."
 os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
 os_id_like="$(. /etc/os-release && printf '%s' "${ID_LIKE:-}")"
 case " ${os_id} ${os_id_like} " in
