@@ -40,27 +40,45 @@ Environment variables can be overridden in config/local.env.
 EOF
 }
 
-check_fedora() {
+detect_distro() {
   [[ -r /etc/os-release ]] || die "/etc/os-release is not readable."
-  local os_id os_version_id os_id_like
+  local os_id os_id_like
+  os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+  os_id_like="$(. /etc/os-release && printf '%s' "${ID_LIKE:-}")"
+  case " ${os_id} ${os_id_like} " in
+    *" fedora "*|*" rhel "*|*" centos "*) printf 'fedora' ;;
+    *" ubuntu "*|*" debian "*|*" linuxmint "*) printf 'debian' ;;
+    *) printf 'unknown' ;;
+  esac
+}
+
+check_distro() {
+  local family os_id os_version_id
+  family="$(detect_distro)"
   os_id="$(. /etc/os-release && printf '%s' "${ID:-}")"
   os_version_id="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
-  os_id_like="$(. /etc/os-release && printf '%s' "${ID_LIKE:-}")"
-  if [[ "${os_id}" != "fedora" && "${os_id_like}" != *"fedora"* ]]; then
-    die "This setup is for Fedora (or a Fedora-based distribution such as Nobara)."
-  fi
-  if [[ "${os_id}" == "fedora" && "${os_version_id}" != "45" ]]; then
-    warn "Tested on Fedora 45; detected Fedora ${os_version_id:-unknown}."
-  fi
-  if [[ "${os_id}" != "fedora" ]]; then
+  case "${family}" in
+    fedora)
+      if [[ "${os_id}" == "fedora" && "${os_version_id}" != "45" ]]; then
+        warn "Tested on Fedora 45; detected Fedora ${os_version_id:-unknown}."
+      fi
+      ;;
+    debian)
+      if [[ "${os_id}" == "ubuntu" && "${os_version_id}" != "26.04" ]]; then
+        warn "Tested on Ubuntu 26.04; detected Ubuntu ${os_version_id:-unknown}."
+      fi
+      ;;
+    *)
+      die "Unsupported distribution: ${os_id:-unknown}. Supported are Fedora-based and Debian/Ubuntu-based distributions."
+      ;;
+  esac
+  if [[ "${os_id}" != "fedora" && "${os_id}" != "ubuntu" ]]; then
     warn "Detected ${os_id:-unknown}; this is not officially tested but may work."
   fi
 }
 
-install_packages() {
-  check_fedora
+install_packages_fedora() {
   require_command dnf
-
   local packages=(
     lutris
     curl
@@ -84,9 +102,50 @@ install_packages() {
     vulkan-loader
     vulkan-loader.i686
   )
-
   log "Installing Fedora packages ..."
   run_as_root dnf -y install "${packages[@]}"
+}
+
+install_packages_debian() {
+  require_command apt-get
+  local packages=(
+    lutris
+    curl
+    jq
+    python3
+    python3-pil
+    coreutils
+    file
+    tar
+    xz-utils
+    7zip
+    openssl
+    unzip
+    libc6:i386
+    libgnutls30t64:i386
+    libgl1:i386
+    libglx-mesa0:i386
+    mesa-vulkan-drivers
+    mesa-vulkan-drivers:i386
+    libvulkan1
+    libvulkan1:i386
+  )
+  if ! dpkg --print-foreign-architectures | grep -qx i386; then
+    log "Enabling the 32-bit (i386) architecture ..."
+    run_as_root dpkg --add-architecture i386
+  fi
+  run_as_root apt-get update
+  log "Installing Debian/Ubuntu packages ..."
+  run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+}
+
+install_packages() {
+  check_distro
+  case "$(detect_distro)" in
+    fedora) install_packages_fedora ;;
+    debian) install_packages_debian ;;
+    *) die "Unsupported distribution." ;;
+  esac
 }
 
 install_proton() {
@@ -542,16 +601,27 @@ doctor() {
 }
 
 check_prerequisites() {
-  check_fedora
+  check_distro
+  local family package_manager install_hint
+  family="$(detect_distro)"
+  case "${family}" in
+    fedora) package_manager=dnf; install_hint="sudo dnf install glibc.i686" ;;
+    debian) package_manager=apt-get; install_hint="sudo apt install libc6:i386" ;;
+    *) package_manager=; install_hint="" ;;
+  esac
   local missing=0
-  for command in curl dnf file jq lutris openssl 7z sha256sum unzip; do
+  for command in curl file jq lutris openssl 7z sha256sum unzip; do
     if ! command -v "${command}" >/dev/null 2>&1; then
       warn "Missing program: ${command}"
       missing=$((missing + 1))
     fi
   done
+  if [[ -n "${package_manager}" ]] && ! command -v "${package_manager}" >/dev/null 2>&1; then
+    warn "Missing program: ${package_manager}"
+    missing=$((missing + 1))
+  fi
   if [[ ! -x /lib/ld-linux.so.2 ]]; then
-    warn "Missing 32-bit glibc loader /lib/ld-linux.so.2. Install it with: sudo dnf install glibc.i686"
+    warn "Missing 32-bit glibc loader /lib/ld-linux.so.2. Install it with: ${install_hint}"
     missing=$((missing + 1))
   fi
   if [[ -z "$(find_umu_run || true)" ]]; then
