@@ -26,6 +26,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   profile: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` never reaches the
   `msedgewebview2.exe` processes (verified on Fedora and Ubuntu), and the
   documentation now says so (review finding #12.3).
+- `update` now checks and installs UMU like `setup`, so an UMU update
+  reaches existing installations (finding N4).
+- `uninstall` now states that UMU and the Steam runtime remain in place
+  (finding N5).
+- The UMU-missing test skips when the host has a system-wide UMU instead of
+  failing wrongly (finding N10).
 
 ## v1.9.2 - 2026-12-22
 
