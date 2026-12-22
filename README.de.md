@@ -37,8 +37,8 @@ Lutris ein.
   Arch-basierte Distributionen (CachyOS) werden nicht unterstützt.
 - Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
   unabhängige Projekt [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
-  (Steam-basierter Installer mit eigenem gepatchten Proton-Runner). Was wir
-  daraus gelernt haben, steht in [docs/STEAM-DECK.md](docs/STEAM-DECK.md).
+  (Steam-basierter Installer mit eigenem gepatchten Proton-Runner), das Teile
+  dieses Projekts inspiriert hat.
 - Integrierte GPUs werden unterstützt; eine dedizierte Grafikkarte ist nicht
   erforderlich. Das Setup installiert die Mesa- und Vulkan-Pakete, prüft die
   GPU aber nicht. Mit dem proprietären NVIDIA-Treiber werden zusätzlich die
