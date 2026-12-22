@@ -100,6 +100,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Fixed
+
+- The local TLS proxy now stays alive while the launcher runs, even when a
+  Lutris window was already open and `lutris rungame` returned immediately
+  (review finding #2).
+
 ## Releasing
 
 1. Rename `## Unreleased` to `## <version> - <date>` and add a new empty

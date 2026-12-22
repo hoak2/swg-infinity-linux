@@ -389,6 +389,28 @@ Update now?"; then
   fi
 }
 
+# Lutris is a single-instance application: when a Lutris window is already
+# open (or `lutris -d` runs in a terminal), `lutris rungame` only delegates the
+# start over D-Bus and returns immediately. The local TLS proxy must then stay
+# alive until the launcher itself exits, otherwise it dies mid-download.
+# Overridable for tests: SWG_LAUNCHER_PROCESS_PATTERN, SWG_PROXY_GRACE_SECONDS.
+wait_for_launcher_exit() {
+  local pattern="${SWG_LAUNCHER_PROCESS_PATTERN:-infinity-launcher\.exe}"
+  local grace="${SWG_PROXY_GRACE_SECONDS:-120}"
+  local waited=0
+  while ((waited < grace)); do
+    pgrep -u "${EUID}" -f "${pattern}" >/dev/null 2>&1 && break
+    sleep 1
+    waited=$((waited + 1))
+  done
+  if pgrep -u "${EUID}" -f "${pattern}" >/dev/null 2>&1; then
+    log "Launcher is running; the local TLS proxy stays up until it exits."
+    while pgrep -u "${EUID}" -f "${pattern}" >/dev/null 2>&1; do
+      sleep 2
+    done
+  fi
+}
+
 start() {
   check_for_update
   require_command lutris
@@ -434,8 +456,15 @@ start() {
     || die "Could not start the local TLS proxy."
 
   configure_lutris
+  local lutris_already_running=false
+  if pgrep -u "${EUID}" -f "(^|/)lutris($| )" >/dev/null 2>&1; then
+    lutris_already_running=true
+  fi
   log "Starting SWG Infinity through Lutris ..."
   lutris "lutris:rungame/${SWG_LUTRIS_GAME_SLUG}"
+  if [[ "${lutris_already_running}" == true ]]; then
+    wait_for_launcher_exit
+  fi
 }
 
 doctor() {
