@@ -2,10 +2,13 @@
 
 # SWG Infinity unter Linux
 
-**SWG Infinity** (ein Star-Wars-Galaxies-Emulator) unter Linux mit Lutris,
-Proton und einer festen WebView2-Runtime einrichten und starten: Ein Befehl
-installiert alles, was der Windows-Launcher benötigt, und trägt das Spiel in
-Lutris ein. Läuft auf Fedora und Debian/Ubuntu.
+Den **SWG Infinity**-Launcher unter Linux mit Lutris, Proton und einer festen
+WebView2-Runtime installieren und nutzen, um auf
+[SWG Infinity](https://www.swginfinity.com/) zu spielen – dem größten und
+aktivsten Pre-Combat-Upgrade-(Pre-CU-)Star-Wars-Galaxies-Emulator-Server auf
+der Open-Source-Plattform SWGEmu. Ein Befehl installiert alles, was der
+Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedora
+und Debian/Ubuntu.
 
 ![Infinity Launcher unter Fedora 45](docs/launcher.png)
 
