@@ -3,26 +3,13 @@
 All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## v2.0.0 - 2026-12-22
-
-### Added
-
-- Debian/Ubuntu support: the distribution family is detected from
-  `/etc/os-release` and packages are installed with `apt`, including the
-  i386 multiarch 32-bit libraries; `install.sh` accepts both families.
-  Tested end-to-end on Ubuntu 26.04 LTS (setup, launcher login and game
-  start in a VM).
-
-### Fixed
-
-- The Proton runner is extracted next to its destination instead of `/tmp`,
-  which is a small tmpfs on Ubuntu and caused "Disk quota exceeded".
-
 ## Unreleased
 
+## v2.0.1 - 2026-12-22
+
 ### Added
 
-- Arch Linux support (experimental): the Arch family is detected from
+- **Arch Linux support** (experimental): the Arch family is detected from
   `/etc/os-release` and packages are installed with `pacman`, including the
   multilib 32-bit libraries; `install.sh` accepts Arch too. Tested end-to-end
   on Arch Linux with KDE Plasma in a VM.
@@ -45,6 +32,21 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (finding N5).
 - The UMU-missing test skips when the host has a system-wide UMU instead of
   failing wrongly (finding N10).
+
+## v2.0.0 - 2026-12-22
+
+### Added
+
+- Debian/Ubuntu support: the distribution family is detected from
+  `/etc/os-release` and packages are installed with `apt`, including the
+  i386 multiarch 32-bit libraries; `install.sh` accepts both families.
+  Tested end-to-end on Ubuntu 26.04 LTS (setup, launcher login and game
+  start in a VM).
+
+### Fixed
+
+- The Proton runner is extracted next to its destination instead of `/tmp`,
+  which is a small tmpfs on Ubuntu and caused "Disk quota exceeded".
 
 ## v1.9.2 - 2026-12-22
 
