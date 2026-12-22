@@ -28,19 +28,11 @@ Lutris. Runs on Fedora and Debian/Ubuntu.
 
 ## Supported systems and requirements
 
-- Fedora, x86_64: tested with Fedora 45 Workstation (GNOME) and Fedora 45
-  KDE Plasma Desktop on real hardware - installation, the launcher and
-  login, game download and file verification, the TLS proxy and game start
-  with a visible game window.
-- Debian-based distributions, x86_64: tested end-to-end with Ubuntu 26.04
-  LTS (GNOME) in a VM - package installation via `apt` including the i386
-  multiarch libraries, setup, launcher login and game start.
-- Fedora-based distributions such as Nobara are expected to work, because
-  they use the same packages and `dnf`. They are not officially tested.
-- Arch-based distributions, x86_64: tested end-to-end with Arch Linux (KDE
-  Plasma) in a VM - package installation via `pacman` including the multilib
-  32-bit libraries, setup, launcher login, switching between Live and Test
-  Center, pausing/resuming downloads and logging into the game.
+- Tested and fully working on x86_64: Fedora 45 (GNOME and KDE Plasma),
+  Ubuntu 26.04 LTS and Arch Linux (KDE Plasma).
+- Fedora-based, Debian-based and Arch-based distributions are expected to
+  work, because they use the same package managers. They are not officially
+  tested.
 - Immutable Fedora variants (Bazzite, Silverblue, Kinoite) are not supported
   yet (who knows).
 - Steam Deck is not supported either. For the Deck, use the independent
@@ -414,5 +406,6 @@ their own licenses. The license texts and notices are in
 
 This is an unofficial community project that installs and runs the SWG
 Infinity launcher on Linux. It is not affiliated with SWG Infinity or SWGEmu.
-Created with the help of GitHub Copilot. Tested on Fedora 45
-(Workstation/GNOME and KDE Plasma) and Ubuntu 26.04 LTS.
+It is fully functional and was tested on Fedora 45 (GNOME and KDE Plasma),
+Ubuntu 26.04 LTS and Arch Linux (KDE Plasma). Created with the help of GitHub
+Copilot.

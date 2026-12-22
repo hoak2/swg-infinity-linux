@@ -29,20 +29,11 @@ und Debian/Ubuntu.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Fedora, x86_64: getestet mit Fedora 45 Workstation (GNOME) und Fedora 45
-  KDE Plasma Desktop auf echter Hardware - Installation, Launcher und
-  Anmeldung, Spiel-Download und Dateiprüfung, TLS-Proxy sowie Spielstart mit
-  sichtbarem Spielfenster.
-- Debian-basierte Distributionen, x86_64: End-to-End getestet mit Ubuntu
-  26.04 LTS (GNOME) in einer VM - Paketinstallation über `apt` inklusive der
-  i386-Multiarch-Bibliotheken, Setup, Launcher-Anmeldung und Spielstart.
-- Fedora-basierte Distributionen wie Nobara sollten funktionieren, da sie die
-  gleichen Pakete und `dnf` verwenden. Sie sind nicht offiziell getestet.
-- Arch-basierte Distributionen, x86_64: End-to-End getestet mit Arch Linux
-  (KDE Plasma) in einer VM - Paketinstallation über `pacman` inklusive der
-  Multilib-32-Bit-Bibliotheken, Setup, Launcher-Anmeldung, Wechsel zwischen
-  Live und Test Center, Pausieren/Fortsetzen von Downloads und Anmeldung im
-  Spiel.
+- Auf x86_64 getestet und voll funktionsfähig: Fedora 45 (GNOME und KDE
+  Plasma), Ubuntu 26.04 LTS und Arch Linux (KDE Plasma).
+- Fedora-basierte, Debian-basierte und Arch-basierte Distributionen sollten
+  funktionieren, da sie dieselben Paketmanager verwenden. Sie sind nicht
+  offiziell getestet.
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) werden noch nicht
   unterstützt (wer weiß).
 - Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
@@ -433,5 +424,6 @@ Sie behalten ihre eigenen Lizenzen. Die Lizenztexte und Hinweise stehen in
 
 Dieses inoffizielle Community-Projekt installiert und startet den
 SWG-Infinity-Launcher unter Linux. Es steht in keiner Verbindung zu SWG
-Infinity oder SWGEmu. Entwickelt mit Hilfe von GitHub Copilot. Getestet auf
-Fedora 45 (Workstation/GNOME und KDE Plasma) und Ubuntu 26.04 LTS.
+Infinity oder SWGEmu. Es ist voll funktionsfähig und wurde auf Fedora 45
+(GNOME und KDE Plasma), Ubuntu 26.04 LTS und Arch Linux (KDE Plasma) getestet.
+Entwickelt mit Hilfe von GitHub Copilot.
