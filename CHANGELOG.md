@@ -65,12 +65,15 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `prepare-tls-proxy.py` validates the CA and server certificate chain
   and regenerates stale files; `set-dpi.py` creates missing sections.
 - `uninstall` no longer closes Steam when no shortcut exists.
-- Flatpak Steam is no longer supported (host binaries unreachable).
 - Tests no longer read `config/local.env`.
 
 ### Added
 
 - Loopback tests for the proxy CONNECT allowlist and path traversal.
+
+### Removed
+
+- Flatpak Steam support (host binaries unreachable).
 
 ### Changed
 
