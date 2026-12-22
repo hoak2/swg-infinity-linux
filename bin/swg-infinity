@@ -164,14 +164,20 @@ or select a complete Proton runner in config/local.env (SWG_WINE_VERSION / SWG_L
   require_command sha256sum
 
   local archive="${SWG_PROTON_CACHE}"
-  local extraction="${TMP_DIR}/proton"
+  # Extract next to the destination, not in /tmp: /tmp is a small tmpfs on
+  # many distributions (Ubuntu 26.04: 1.7 GiB) and the runner does not fit.
+  local extraction="${SWG_LUTRIS_RUNNER_DIR}/.swg-extraction.$$"
 
   log "Downloading ${SWG_WINE_VERSION} ..."
   download_file "${SWG_PROTON_URL}" "${archive}"
   printf '%s  %s\n' "${SWG_PROTON_ARCHIVE_SHA256}" "${archive}" | sha256sum --check -
 
-  mkdir -p "${extraction}" "${SWG_RUNNER_DIR}"
-  tar -xJf "${archive}" -C "${extraction}" --strip-components=1
+  mkdir -p "${SWG_LUTRIS_RUNNER_DIR}"
+  rm -rf -- "${extraction}"
+  if ! mkdir -p "${extraction}" || ! tar -xJf "${archive}" -C "${extraction}" --strip-components=1; then
+    rm -rf -- "${extraction}"
+    die "Could not extract ${SWG_WINE_VERSION}."
+  fi
   rm -rf -- "${SWG_RUNNER_DIR}"
   mv "${extraction}" "${SWG_RUNNER_DIR}"
 
