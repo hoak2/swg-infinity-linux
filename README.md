@@ -34,6 +34,10 @@ the Windows launcher needs and registers the game in Lutris.
   they use the same packages and `dnf`. They are not officially tested.
 - Immutable Fedora variants (Bazzite, Silverblue, Kinoite) and Arch-based
   distributions (CachyOS) are not supported.
+- Steam Deck is not supported either. For the Deck, use the independent
+  project [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
+  (Steam-based installer with its own patched Proton runner). What we learned
+  from it is recorded in [docs/STEAM-DECK.md](docs/STEAM-DECK.md).
 - Integrated GPUs are supported; a dedicated graphics card is not required.
   The setup installs the Mesa and Vulkan packages but does not check the GPU.
   With the proprietary NVIDIA driver, the 32-bit driver libraries are needed
