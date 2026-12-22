@@ -1,15 +1,13 @@
-# Testplan: SWG Infinity auf Fedora 45 (GNOME und KDE)
+[English](TESTPLAN.md) | **Deutsch**
 
-Stand: Dezember 2026. Die UMU-Integration ist seit dem 20.12.2026 per
-Fast-Forward-Merge in `main` (Commit `8fd835d`); der vorherige Stand von `main`
-ist als Branch `archive/main-before-umu` gesichert. Vor dem Merge wurde sie auf
-einem echten Fedora-45-Laptop installiert und getestet: UMU-Installation,
-Prefix-Initialisierung, `SWG-Proton-11.0-13-patched`, bedienbarer Launcher,
-Launcher-Skalierung, TLS-Proxy mit Update-Check und tatsächlicher Spielstart.
-Zusätzlich auf dem Host automatisiert geprüft: `tests/run.sh`,
-Launcher-Download und -Extraktion sowie die UMU-Installation aus dem offiziellen
-Release inklusive SHA-256-Prüfung. Der GNOME/KDE-Vergleich auf den Test-VMs und
-eine Uninstall-Testrunde bleiben optional offen.
+# Testplan: SWG Infinity Launcher unter Linux (Fedora und Ubuntu)
+
+Stand: Dezember 2026, v2.0.0. Erfolgreich getestet: Fedora 45 Workstation
+(GNOME) und Fedora 45 KDE Plasma auf echter Hardware sowie Ubuntu 26.04 LTS
+(GNOME) in einer VM. Installation, Launcher-Anmeldung, Spiel-Downloads und
+Spielstart funktionieren auf beiden Distribution-Familien. Das weiße
+Launcher-Fenster ist behoben; die Ursache war ein Wine-Prefix, der nicht über
+UMU/Proton erstellt wurde.
 
 ## Testumgebung
 
@@ -25,11 +23,21 @@ eine Uninstall-Testrunde bleiben optional offen.
 | --- | --- | --- | --- |
 | `swg-test-gnome` | `swgtest@192.168.122.63` | Fedora 45 Workstation, GNOME/Wayland | `.63` |
 | `swg-test-kde` | `swgtest@192.168.122.118` | Fedora 45 KDE Plasma, Wayland | `.118` |
+| `swg-test-ubuntu` | `swgtest@127.0.0.1` (Port 2223) | Ubuntu 26.04 LTS, GNOME/Wayland | lokal (QEMU) |
 
-Beide VMs sind per SSH mit `~/.ssh/swg-test_ed25519` erreichbar. Vor
-GUI-Tests muss auf beiden VMs eine grafische Sitzung für `swgtest` angemeldet
-sein. Die Tabelle beschreibt die vorbereitete Testumgebung; ein vollständiger
-GNOME/KDE-Durchlauf auf den VMs ist nicht dokumentiert.
+Alle VMs sind per SSH mit `~/.ssh/swg-test_ed25519` erreichbar. Vor
+GUI-Tests muss eine entsperrte grafische Sitzung für `swgtest` laufen.
+
+Wichtige Hinweise:
+
+- GUI-Tests in der Ubuntu-VM brauchen **mindestens 8 GB RAM** für die VM.
+  Mit 4 GB beendet `systemd-oomd` unter Last Prozesse und der Launcher
+  bleibt ein weißes Fenster.
+- Wird ein GUI-Programm per SSH gestartet, muss die Sitzungsumgebung
+  mitgegeben werden, insbesondere `DISPLAY`, `WAYLAND_DISPLAY` und
+  `XAUTHORITY` (das `-auth`-Argument von Xwayland, siehe
+  `pgrep -af Xwayland`). Ohne `XAUTHORITY` startet Wine, öffnet aber kein
+  Fenster („Authorization required" im Log).
 
 ## Übertragung
 
@@ -44,19 +52,29 @@ als Git-Bundle per SSH/SCP und prüft die SHA-256-Summe auf der VM.
 Dateien werden nicht übertragen. Voraussetzung auf dem Host: sauberer
 Arbeitsbaum und bekannter SSH-Hostschlüssel in `~/.ssh/known_hosts`.
 
+Das Skript verbindet auf Port 22; die Ubuntu-VM läuft auf Port 2223. Dort
+das Bundle manuell übertragen:
+
+```bash
+git bundle create /tmp/swg.bundle HEAD
+scp -P 2223 /tmp/swg.bundle swgtest@127.0.0.1:~/
+ssh -p 2223 swgtest@127.0.0.1 \
+  "cd ~/swg-infinity-linux && git fetch ~/swg.bundle 'refs/heads/*:refs/remotes/transfer/*' && git checkout -B <branch> refs/remotes/transfer/<branch>"
+```
+
 ## Projektanforderungen
 
-| Baustein | Anforderung | Stand auf den VMs |
-| --- | --- | --- |
-| Wine/Proton | Gepinnter `SWG-Proton-11.0-13-patched` (SHA-256 geprüft), 64-Bit-Prefix, kein systemweites Wine nötig | Noch nicht installiert; `wine` fehlt bewusst, `setup` lädt den Runner herunter |
-| Lutris | Fedora-Paket `lutris`; Spielregistrierung in `pga.db` über `register-lutris.py` | Noch nicht installiert |
-| Python | `python3`, `python3-pyyaml`, `python3-pillow`; TLS-Helfer nutzen nur Standardbibliothek | Vorhanden (Python 3.15, PyYAML 6.0.3, Pillow 12.3.0) |
-| TLS-Proxy | `openssl`, `curl`, `jq`, `7z`, `unzip`, `file`, `sha256sum`; lokale CA nur im Wine-Prefix; Proxy nur auf `127.0.0.1:18080` und nur während des Launchers | `openssl` fehlt auf GNOME, auf KDE vorhanden; übrige Werkzeuge vorhanden |
-| 32-Bit-Laufzeit | `glibc.i686`, `gnutls.i686`, `mesa-libGL.i686`, Mesa- und Vulkan-Pakete (`i686`) | Noch nicht installiert; `/lib/ld-linux.so.2` fehlt |
-| System | Fedora 45 x86_64, ca. 28–31 GB frei, je 4 GB RAM | Erfüllt |
+| Baustein | Anforderung |
+| --- | --- |
+| Wine/Proton | Gepinnter `SWG-Proton-11.0-13-patched` (SHA-256 geprüft), 64-Bit-Prefix, kein systemweites Wine nötig |
+| Lutris | Paket `lutris`; Spielregistrierung in `pga.db` über `register-lutris.py` |
+| Python | `python3`, PyYAML, Pillow (`python3-pillow` auf Fedora, `python3-pil` auf Debian/Ubuntu); die TLS-Helfer nutzen nur die Standardbibliothek |
+| TLS-Proxy | `openssl`, `curl`, `jq`, `7z`, `unzip`, `file`, `sha256sum`; lokale CA nur im Wine-Prefix; Proxy nur auf `127.0.0.1:18080` und nur während des Launchers |
+| 32-Bit-Laufzeit | Fedora: `glibc.i686`, `gnutls.i686`, `mesa-libGL.i686`, Mesa-/Vulkan-Pakete (`i686`). Debian/Ubuntu: i386-Multiarch (`dpkg --add-architecture i386`) mit `libc6:i386`, `libgnutls30t64:i386`, `libgl1:i386`, `libglx-mesa0:i386`, `mesa-vulkan-drivers:i386`, `libvulkan1:i386` |
+| System | Fedora 45 oder Ubuntu 26.04, x86_64, ca. 28–31 GB frei (VM-Disk für beide Branches ≥ 80 GB), mindestens 4 GB RAM (8 GB für GUI-Tests in der VM) |
 
 Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
-(`install_packages`, `setup`).
+(`install_packages_fedora`, `install_packages_debian`, `setup`).
 
 ## Testfälle pro VM
 
@@ -70,21 +88,29 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
 - `tests/run.sh` läuft durch (benötigt `python3` mit PyYAML, `bash`, `tar`, `grep`
   sowie coreutils, findutils und diffutils).
 
-### 2. Voraussetzungen und Setup (auf dem Laptop durchgeführt, auf den VMs optional)
+### 2. Voraussetzungen und Setup
 
 - `./bin/swg-infinity check` zeigt vor dem Setup die fehlenden Pakete an.
 - `./bin/swg-infinity setup` installiert Pakete/Runner, erstellt Prefix,
   Launcher, WebView2, Spiel-Dateien und Lutris-Eintrag.
+- Fedora: `dnf`, RPM-Paketnamen mit `i686`-Suffixen.
+  Debian/Ubuntu: `apt-get`, i386-Multiarch wird bei Bedarf aktiviert.
 - `./bin/swg-infinity doctor` meldet 0 Fehler.
-- Lutris-Eintrag `swg-infinity` ist in `lutris --list-games --json` vorhanden.
+- Lutris-Eintrag `swg-infinity` ist in `lutris --list-games --json` vorhanden
+  (benötigt eine Grafiksitzung; sonst meldet `doctor` fälschlich „nicht registriert").
 - Runner, WebView2 und Prefix liegen unter den erwarteten Pfaden in
   `~/.local/share` bzw. `~/Games/swg-infinity`.
 
 ### 3. Start, Launcher und Anzeige
 
 - `./bin/swg-infinity start` startet Proxy und Launcher über Lutris.
-- Launcher zeigt kein weißes Fenster; WebView2-Runtime wird gefunden.
+- Launcher zeigt kein weißes Fenster; WebView2-Runtime wird gefunden und die
+  Anmelde-Oberfläche ist bedienbar.
 - Manifest- und Spiel-Downloads funktionieren, kein `CDN_UNAVAILABLE`.
+- Pause und Fortsetzen eines großen Downloads: Der Download setzt an der
+  bereits übertragenen Position fort (`Range`-Antwort `206`) statt neu zu starten.
+- Umschalten auf den Test-Center-Branch: `manifest-tc.json` und
+  `/files/tc/` werden geladen, ohne Live-Dateien zu überschreiben.
 - Schließen des Launcher-Fensters beendet ihn ohne Absturz
   (ole32-Patch `RevokeDragDrop`).
 - GNOME: Start unter Wayland, Update-Dialog mit `zenity` (falls Update
@@ -111,8 +137,9 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
 - `./bin/swg-infinity update` aktualisiert Runner, Launcher, WebView2 und
   Lutris-Eintrag idempotent.
 - `./bin/swg-infinity uninstall --yes` entfernt die Installation sauber,
-  ohne Repo, `config/local.env` und Fedora-Pakete zu löschen (nur in einer
-  separaten Testrunde, nicht vor Abschluss der GNOME/KDE-Vergleichstests).
+  ohne Repo, `config/local.env` und Systempakete zu löschen. Die
+  Uninstall-Testrunde läuft auf der Ubuntu-VM (Wegwerf-Testobjekt); auf den
+  Fedora-VMs erst nach Abschluss der GNOME/KDE-Vergleichstests.
 
 ## Ergebnisprotokoll
 
@@ -120,3 +147,7 @@ Pro VM festhalten: Distribution/Desktop, Datum, Commit, Ergebnis der Schritte
 1–5, relevante Logausschnitte aus Lutris/Launcher sowie Abweichungen zwischen
 GNOME und KDE. Fehler gezielt mit `lutris -d`, `journalctl --user` und den
 Launcher-Logs eingrenzen; keine Snapshots zurücksetzen.
+
+Die ausführlichen Phasen-Ergebnisse (Phase 3–11: VM-Erstellung, UMU-Prefix,
+Launcher-Fix, Proxy, Reviews) pflegt der Maintainer außerhalb des
+Repositories; im Repository steht nur dieser Testplan.
