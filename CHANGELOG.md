@@ -20,6 +20,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+
+- License and third-party notices: the LICENSE names the copyright holder,
+  the notices point to the runner build recipe and sources, and the READMEs
+  state that release assets are passed on as-is (review finding #3).
+
 ### Fixed
 
 - The ineffective WebView2 GPU arguments were removed from the Lutris

@@ -40,6 +40,11 @@ The runner archive is a custom Proton build based on
 applicable license files of Proton, Wine, DXVK and vkd3d-proton (for example
 `LICENSE` and `LICENSE.OFL` in the runner folder).
 
+The build recipe (pinned dwproton base, Wine commit and the ole32 patch) is in
+[Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
+(`build.sh`, `patches/`); the sources are the upstream projects linked there.
+Distributed binaries are provided as-is, without warranty.
+
 ## Microsoft Edge WebView2 Fixed Version Runtime
 
 Microsoft software, copyright Microsoft Corporation. The license notice is in

@@ -382,6 +382,10 @@ Sicherung angelegt.
 
 ## Lizenz und Drittanbieter-Komponenten
 
+Release-Assets (Runner, WebView2-Paket) werden unverändert und ohne Gewähr
+weitergegeben; Quellen, Lizenzen und Build-Verweise stehen in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ### Lizenz
 
 Die Skripte in diesem Repository stehen unter der [MIT-Lizenz](LICENSE).

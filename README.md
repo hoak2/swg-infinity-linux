@@ -362,6 +362,10 @@ Only `steam-add` changes Steam's `shortcuts.vdf`, after creating a backup.
 
 ## License and third-party components
 
+Release assets (runner, WebView2 package) are passed on as-is, without
+warranty; sources, licenses and build references are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ### License
 
 The scripts in this repository are licensed under the
