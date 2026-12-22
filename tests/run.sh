@@ -158,13 +158,21 @@ EOF
   [[ ! -e "${HOME}/wine-calls" ]]
 
   # UMU missing: hard error, no silent Wine initialization.
+  # Skip when the host provides a system-wide umu-run: then UMU is not
+  # missing and the error path cannot be reached (finding N10).
   mv "${SWG_UMU_RUN}" "${SWG_UMU_RUN}.off"
   rm -rf "${SWG_PREFIX}"; mkdir -p "${SWG_PREFIX}"
-  if ( initialize_prefix ) 2>"${HOME}/missing-stderr"; then
-    echo "initialize_prefix unexpectedly succeeded without UMU" >&2; exit 1
+  if find_umu_run >/dev/null 2>&1; then
+    echo "skip: a system-wide UMU is present" >&2
+    mv "${SWG_UMU_RUN}.off" "${SWG_UMU_RUN}"
+  else
+    if ( initialize_prefix ) 2>"${HOME}/missing-stderr"; then
+      echo "initialize_prefix unexpectedly succeeded without UMU" >&2; exit 1
+    fi
+    grep -q "UMU runtime not found" "${HOME}/missing-stderr"
+    [[ ! -e "${HOME}/wine-calls" ]]
+    mv "${SWG_UMU_RUN}.off" "${SWG_UMU_RUN}"
   fi
-  grep -q "UMU runtime not found" "${HOME}/missing-stderr"
-  [[ ! -e "${HOME}/wine-calls" ]]
 
   # Remove the stubs: the following tests must start without any UMU or runner.
   rm -f -- "${SWG_UMU_RUN}.off" "${SWG_UMU_RUN}" "${SWG_WINE_BIN}" "${SWG_WINESERVER_BIN}" "${SWG_RUNNER_DIR}/proton"

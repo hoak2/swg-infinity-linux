@@ -380,9 +380,10 @@ setup() {
 }
 
 update() {
-  STEP_TOTAL=7
+  STEP_TOTAL=8
   ensure_dirs
   run_step "Check Proton runner" install_proton
+  run_step "Install UMU" install_umu
   run_step "Check Wine prefix" initialize_prefix
   run_step "Download Infinity Launcher" download_launcher
   run_step "Install Infinity Launcher" install_launcher
@@ -739,7 +740,8 @@ uninstall() {
   fi
   [[ "${keep_cache}" == true ]] || rm -rf -- "${SWG_CACHE_DIR}"
   rmdir --ignore-fail-on-non-empty "${SWG_XDG_DATA_HOME}/swg-infinity" 2>/dev/null || true
-  log "Uninstall complete. Fedora packages (Lutris, etc.) remain installed."
+  log "Uninstall complete. System packages (Lutris, etc.) remain installed."
+  log "UMU (${SWG_UMU_RUN}) and the Steam runtime remain in place; Lutris shares them."
 }
 
 self_update() {
