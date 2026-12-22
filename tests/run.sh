@@ -57,7 +57,8 @@ grep -Fxq existing "${test_home}/.local/bin/swg-infinity"
 sandbox bash -c '
   set -Eeuo pipefail
   source bin/swg-infinity help >/dev/null
-  check_fedora() { :; }
+  detect_distro() { echo fedora; }
+  check_distro() { :; }
   require_command() { :; }
   run_as_root() {
     [[ "$1" == dnf && "$2" == -y && "$3" == install ]] || return 1
@@ -65,6 +66,34 @@ sandbox bash -c '
     for package in glibc.i686 gnutls.i686 mesa-libGL.i686 mesa-dri-drivers.i686 mesa-vulkan-drivers.i686 vulkan-loader.i686; do
       printf "%s\n" "$@" | grep -Fxq "$package" || return 1
     done
+  }
+  install_packages
+'
+
+# Same for the Debian/Ubuntu package selection (multiarch + apt).
+sandbox bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  detect_distro() { echo debian; }
+  check_distro() { :; }
+  require_command() { :; }
+  dpkg() { printf "amd64\n"; }
+  run_as_root() {
+    if [[ "$1" == env ]]; then shift 2; fi
+    case "$1" in
+      dpkg) [[ "$2" == --add-architecture && "$3" == i386 ]] ;;
+      apt-get)
+        shift
+        case " $* " in
+          *" update "*) ;;
+          *" install "*)
+            for package in libc6:i386 libgnutls30t64:i386 libgl1:i386 libglx-mesa0:i386 mesa-vulkan-drivers:i386 libvulkan1:i386; do
+              printf "%s\n" "$@" | grep -Fxq "$package" || return 1
+            done ;;
+          *) return 1 ;;
+        esac ;;
+      *) return 1 ;;
+    esac
   }
   install_packages
 '
