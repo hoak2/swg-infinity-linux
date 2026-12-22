@@ -1,11 +1,11 @@
 [English](README.md) | **Deutsch**
 
-# SWG Infinity unter Fedora
+# SWG Infinity unter Linux
 
-**SWG Infinity** (ein Star-Wars-Galaxies-Emulator) unter Fedora mit Lutris,
+**SWG Infinity** (ein Star-Wars-Galaxies-Emulator) unter Linux mit Lutris,
 Proton und einer festen WebView2-Runtime einrichten und starten: Ein Befehl
 installiert alles, was der Windows-Launcher benötigt, und trägt das Spiel in
-Lutris ein.
+Lutris ein. Läuft auf Fedora und Debian/Ubuntu.
 
 ![Infinity Launcher unter Fedora 45](docs/launcher.png)
 
@@ -26,18 +26,15 @@ Lutris ein.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Fedora 45, x86_64, mit GNOME oder KDE Plasma. Fedora 45 Workstation (GNOME)
-  und Fedora 45 KDE Plasma Desktop werden gleichwertig unterstützt:
-  Installation, Launcher und Anmeldung, Spiel-Download und Dateiprüfung, der
-  TLS-Proxy sowie der Spielstart mit sichtbarem Spielfenster wurden auf echter
-  Hardware erfolgreich getestet.
+- Fedora, x86_64: getestet mit Fedora 45 Workstation (GNOME) und Fedora 45
+  KDE Plasma Desktop auf echter Hardware - Installation, Launcher und
+  Anmeldung, Spiel-Download und Dateiprüfung, TLS-Proxy sowie Spielstart mit
+  sichtbarem Spielfenster.
+- Debian-basierte Distributionen, x86_64: End-to-End getestet mit Ubuntu
+  26.04 LTS (GNOME) in einer VM - Paketinstallation über `apt` inklusive der
+  i386-Multiarch-Bibliotheken, Setup, Launcher-Anmeldung und Spielstart.
 - Fedora-basierte Distributionen wie Nobara sollten funktionieren, da sie die
   gleichen Pakete und `dnf` verwenden. Sie sind nicht offiziell getestet.
-- Debian-basierte Distributionen (Ubuntu) werden experimentell unterstützt:
-  Das Setup installiert die Pakete über `apt`, inklusive der i386-Multiarch-
-  Bibliotheken. Ubuntu 26.04 LTS wurde in einer VM bis zur funktionierenden
-  Launcher-Installation und einem sauberen `doctor` getestet; das
-  Launcher-Fenster selbst wurde nur auf Fedora-Hardware verifiziert.
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) und
   Arch-basierte Distributionen (CachyOS) werden nicht unterstützt.
 - Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
@@ -61,14 +58,14 @@ nötig. Alle Befehle als normaler Benutzer ausführen, nicht als root.
 
 ### Schnellinstallation
 
-Auf einem frischen Fedora-System genügt ein Befehl:
+Auf einem frischen System genügt ein Befehl:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
 ```
 
 Er klont das Repository nach `~/swg-infinity-linux` (oder aktualisiert einen
-vorhandenen Klon) und startet das Setup. Beim Installieren der Fedora-Pakete
+vorhandenen Klon) und startet das Setup. Beim Installieren der Systempakete
 erscheint eine Passwortabfrage. Das Skript kann vorab als
 [install.sh](install.sh) nachgelesen werden; ein anderes Zielverzeichnis wird
 mit `SWG_INSTALL_DIR` festgelegt.
@@ -89,7 +86,7 @@ cd swg-infinity-linux
 
 ### Was das Setup macht
 
-Das Setup installiert alles außer den Fedora-Paketen im Home-Verzeichnis:
+Das Setup installiert alles außer den Systempaketen im Home-Verzeichnis:
 
 1. Installiert Lutris und die benötigten Pakete, einschließlich 32-Bit-
    Bibliotheken für Grafik, Vulkan, GnuTLS und glibc.
@@ -303,7 +300,7 @@ direkt.
 die WebView2-Runtime, die lokalen TLS-Zertifikate, die vom Setup angelegte
 Verknüpfung `~/.local/bin/swg-infinity`, den Wine-Prefix mit den Spiel-Dateien
 und den Download-Cache. Es wird nicht alles entfernt: Das Repository,
-`config/local.env`, die Fedora-Pakete, UMU und die Steam-Runtime unter
+`config/local.env`, die Systempakete, UMU und die Steam-Runtime unter
 `~/.local/share/umu` bleiben erhalten (siehe
 [Bekannte Einschränkungen](#bekannte-einschränkungen)).
 
@@ -360,7 +357,7 @@ Proxy sendet.
 
 **Lokales Zertifikat.** Der Proxy verwendet eine Zertifizierungsstelle, die auf
 diesem Rechner erzeugt wird. Sie ist nur innerhalb des Wine-Prefix des Spiels
-vertrauenswürdig, nicht in Fedora und nicht im Browser. Die Schlüssel liegen
+vertrauenswürdig, nicht im System und nicht im Browser. Die Schlüssel liegen
 mit eingeschränkten Rechten unter `~/.local/state/swg-infinity-linux/tls` und
 werden von `uninstall` entfernt.
 
@@ -375,7 +372,7 @@ Laden des Steam-Icons (nur bei `steam-add`) und zum Prüfen, ob es Updates für
 dieses Repository gibt. Es werden keine Nutzungsdaten gesammelt oder gesendet.
 
 **Änderungen am System.** Neben den Dateien im Home-Verzeichnis installiert das
-Setup Fedora-Pakete mit `dnf` und trägt das Spiel in die Lutris-Datenbank ein.
+Setup die Systempakete mit `dnf` (Fedora) bzw. `apt` (Debian/Ubuntu) und trägt das Spiel in die Lutris-Datenbank ein.
 Nur `steam-add` verändert die Datei `shortcuts.vdf` von Steam, zuvor wird eine
 Sicherung angelegt.
 
@@ -423,4 +420,6 @@ Sie behalten ihre eigenen Lizenzen. Die Lizenztexte und Hinweise stehen in
 ### Über dieses Projekt
 
 Dieses inoffizielle Community-Projekt steht in keiner Verbindung zu SWG
-Infinity. Es wurde mit Hilfe von GitHub Copilot erstellt.
+Infinity. Es wurde für Linux entwickelt, mit Hilfe von GitHub Copilot.
+Getestet auf Fedora 45 (Workstation/GNOME und KDE Plasma) und Ubuntu 26.04
+LTS.

@@ -1,10 +1,11 @@
 **English** | [Deutsch](README.de.md)
 
-# SWG Infinity on Fedora
+# SWG Infinity on Linux
 
-Set up and run **SWG Infinity** (a Star Wars Galaxies emulator) on Fedora with
+Set up and run **SWG Infinity** (a Star Wars Galaxies emulator) on Linux with
 Lutris, Proton and a fixed WebView2 runtime. One command installs everything
-the Windows launcher needs and registers the game in Lutris.
+the Windows launcher needs and registers the game in Lutris. Runs on Fedora
+and Debian/Ubuntu.
 
 ![Infinity Launcher on Fedora 45](docs/launcher.png)
 
@@ -25,18 +26,15 @@ the Windows launcher needs and registers the game in Lutris.
 
 ## Supported systems and requirements
 
-- Fedora 45, x86_64, with GNOME or KDE Plasma. Fedora 45 Workstation (GNOME)
-  and Fedora 45 KDE Plasma Desktop are supported equally: installation, the
-  launcher and login, game download and file verification, the TLS proxy and
-  game start with a visible game window were tested successfully on real
-  hardware.
+- Fedora, x86_64: tested with Fedora 45 Workstation (GNOME) and Fedora 45
+  KDE Plasma Desktop on real hardware - installation, the launcher and
+  login, game download and file verification, the TLS proxy and game start
+  with a visible game window.
+- Debian-based distributions, x86_64: tested end-to-end with Ubuntu 26.04
+  LTS (GNOME) in a VM - package installation via `apt` including the i386
+  multiarch libraries, setup, launcher login and game start.
 - Fedora-based distributions such as Nobara are expected to work, because
   they use the same packages and `dnf`. They are not officially tested.
-- Debian-based distributions (Ubuntu) are supported experimentally: the
-  setup installs the packages with `apt`, including the i386 multiarch
-  libraries. Ubuntu 26.04 LTS was tested in a VM up to a working launcher
-  installation and a clean `doctor`; the launcher window itself was only
-  verified on Fedora hardware.
 - Immutable Fedora variants (Bazzite, Silverblue, Kinoite) and Arch-based
   distributions (CachyOS) are not supported.
 - Steam Deck is not supported either. For the Deck, use the independent
@@ -58,14 +56,14 @@ Run all commands as a regular user, not as root.
 
 ### Quick install
 
-On a fresh Fedora system, one command is enough:
+On a fresh system, one command is enough:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
 ```
 
 It clones the repository to `~/swg-infinity-linux` (or updates an existing
-clone) and starts the setup. A password prompt appears when the Fedora
+clone) and starts the setup. A password prompt appears when the system
 packages are installed. The script can be read in [install.sh](install.sh);
 to use another directory, set `SWG_INSTALL_DIR`.
 
@@ -85,7 +83,7 @@ cd swg-infinity-linux
 
 ### What the setup does
 
-Except for the Fedora packages, the setup installs everything in your home
+Except for the system packages, the setup installs everything in your home
 directory:
 
 1. Installs Lutris and the required packages, including 32-bit graphics,
@@ -290,7 +288,7 @@ that fails, `./bin/swg-infinity sync` downloads the game files directly.
 WebView2 runtime, the local TLS certificates, the `~/.local/bin/swg-infinity`
 symlink created by the setup, the Wine prefix with the game files and the
 download cache. It does not remove everything: the repository,
-`config/local.env`, the Fedora packages, UMU and the Steam runtime in
+`config/local.env`, the system packages, UMU and the Steam runtime in
 `~/.local/share/umu` remain (see [Known limitations](#known-limitations)).
 
 ## Troubleshooting
@@ -341,7 +339,7 @@ configured to use this proxy for its manifest, update and game file requests.
 
 **Local certificate.** The proxy uses a certificate authority that is created
 on your machine. It is trusted only inside the game's Wine prefix, not in
-Fedora or in your browser. The keys are stored with restricted permissions in
+the system or in your browser. The keys are stored with restricted permissions in
 `~/.local/state/swg-infinity-linux/tls` and are removed by `uninstall`.
 
 **Downloads.** The runner, UMU and the WebView2 runtime are checked against
@@ -355,7 +353,8 @@ icon (only with `steam-add`) and to check this repository for updates. They do
 not collect or send usage data.
 
 **Changes to the system.** Besides the files in your home directory, the setup
-installs Fedora packages with `dnf` and adds an entry to the Lutris database.
+installs the system packages with `dnf` (Fedora) or `apt` (Debian/Ubuntu) and
+adds an entry to the Lutris database.
 Only `steam-add` changes Steam's `shortcuts.vdf`, after creating a backup.
 
 ## License and third-party components
@@ -403,4 +402,6 @@ their own licenses. The license texts and notices are in
 ### About this project
 
 This is an unofficial community project and is not affiliated with SWG
-Infinity. It was created with the help of GitHub Copilot.
+Infinity. It was developed for Linux and created with the help of GitHub
+Copilot. Tested on Fedora 45 (Workstation/GNOME and KDE Plasma) and Ubuntu
+26.04 LTS.
