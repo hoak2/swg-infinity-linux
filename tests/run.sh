@@ -85,6 +85,7 @@ sandbox bash -c '
   ( install_packages )
   grep -Fxq -- "--idempotent" "${HOME}/layered"
   grep -Fxq "glibc.i686" "${HOME}/layered"
+  grep -Fxq "wine-core" "${HOME}/layered"
   ! grep -Fxq "lutris" "${HOME}/layered"
 '
 

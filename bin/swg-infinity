@@ -124,6 +124,8 @@ package_is_installed() {
   rpm -q "${package}" >/dev/null 2>&1 && return 0
   # Older releases ship 7z as p7zip instead of the 7zip package.
   [[ "${package}" == 7zip ]] && command -v 7z >/dev/null 2>&1 && return 0
+  # Lutris only needs a wine binary; it can come from wine-core.
+  [[ "${package}" == wine ]] && rpm -q wine-core >/dev/null 2>&1 && return 0
   return 1
 }
 
@@ -137,6 +139,11 @@ install_packages_fedora_atomic() {
       missing_packages+=("${package}")
     fi
   done
+  # Lutris refuses to start the game without any wine; the wine meta package
+  # cannot be layered (32-bit subpackages), wine-core can.
+  if ! package_is_installed wine; then
+    missing_packages+=(wine-core)
+  fi
   if [[ "${#missing_packages[@]}" -eq 0 ]]; then
     log "All packages are already present on the immutable system."
     return
