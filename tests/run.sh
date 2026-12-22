@@ -246,6 +246,8 @@ sandbox bash -c '
   . "${HOME}/assert-isolated.sh"
   export PATH="/usr/bin:/bin"
   export SWG_UMU_RUN="${HOME}/umu/bin/umu-run"
+  # Ignore a system-wide UMU so the install path is exercised on every host.
+  find_umu_run() { if [[ -x "${SWG_UMU_RUN}" ]]; then printf "%s\n" "${SWG_UMU_RUN}"; fi; }
   mkdir -p "${HOME}/fixture/umu"
   cat > "${HOME}/fixture/umu/umu-run" <<EOF
 #!/bin/bash
