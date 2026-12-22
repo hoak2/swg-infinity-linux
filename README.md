@@ -32,6 +32,11 @@ the Windows launcher needs and registers the game in Lutris.
   hardware.
 - Fedora-based distributions such as Nobara are expected to work, because
   they use the same packages and `dnf`. They are not officially tested.
+- Debian-based distributions (Ubuntu) are supported experimentally: the
+  setup installs the packages with `apt`, including the i386 multiarch
+  libraries. Ubuntu 26.04 LTS was tested in a VM up to a working launcher
+  installation and a clean `doctor`; the launcher window itself was only
+  verified on Fedora hardware.
 - Immutable Fedora variants (Bazzite, Silverblue, Kinoite) and Arch-based
   distributions (CachyOS) are not supported.
 - Steam Deck is not supported either. For the Deck, use the independent

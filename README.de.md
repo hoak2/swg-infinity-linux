@@ -33,6 +33,11 @@ Lutris ein.
   Hardware erfolgreich getestet.
 - Fedora-basierte Distributionen wie Nobara sollten funktionieren, da sie die
   gleichen Pakete und `dnf` verwenden. Sie sind nicht offiziell getestet.
+- Debian-basierte Distributionen (Ubuntu) werden experimentell unterstützt:
+  Das Setup installiert die Pakete über `apt`, inklusive der i386-Multiarch-
+  Bibliotheken. Ubuntu 26.04 LTS wurde in einer VM bis zur funktionierenden
+  Launcher-Installation und einem sauberen `doctor` getestet; das
+  Launcher-Fenster selbst wurde nur auf Fedora-Hardware verifiziert.
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) und
   Arch-basierte Distributionen (CachyOS) werden nicht unterstützt.
 - Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
