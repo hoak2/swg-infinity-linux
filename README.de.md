@@ -39,7 +39,8 @@ und Debian/Ubuntu.
 - Fedora-basierte Distributionen wie Nobara sollten funktionieren, da sie die
   gleichen Pakete und `dnf` verwenden. Sie sind nicht offiziell getestet.
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) und
-  Arch-basierte Distributionen (CachyOS) werden nicht unterstützt.
+  Arch-basierte Distributionen (CachyOS) werden noch nicht unterstützt
+  (wer weiß).
 - Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
   unabhängige Projekt [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (Steam-basierter Installer mit eigenem gepatchten Proton-Runner), das Teile
