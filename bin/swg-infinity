@@ -84,7 +84,6 @@ check_distro() {
 }
 
 install_packages_fedora() {
-  require_command dnf
   local packages=(
     lutris
     curl
@@ -108,8 +107,37 @@ install_packages_fedora() {
     vulkan-loader
     vulkan-loader.i686
   )
+  if is_ostree; then
+    install_packages_fedora_atomic "${packages[@]}"
+    return
+  fi
+  require_command dnf
   log "Installing Fedora packages ..."
   run_as_root dnf -y install "${packages[@]}"
+}
+
+# Immutable Fedora (Bazzite, Silverblue, Kinoite, ...): /usr is read-only and
+# packages are layered with rpm-ostree. Layers only become active after a
+# reboot, so setup stops here and asks for a second run.
+install_packages_fedora_atomic() {
+  local packages=("$@")
+  require_command rpm-ostree
+  local missing=()
+  local package
+  for package in "${packages[@]}"; do
+    if ! rpm -q "${package}" >/dev/null 2>&1; then
+      missing+=("${package}")
+    fi
+  done
+  if [[ "${#missing[@]}" -eq 0 ]]; then
+    log "All packages are already present on the immutable system."
+    return
+  fi
+  log "Layering packages on the immutable system: ${missing[*]}"
+  run_as_root rpm-ostree install --idempotent --allow-inactive "${missing[@]}"
+  log "The layered packages become active after a reboot."
+  log "Reboot now and run './bin/swg-infinity setup' again."
+  exit 0
 }
 
 install_packages_debian() {
@@ -651,7 +679,15 @@ check_prerequisites() {
   local family package_manager install_hint
   family="$(detect_distro)"
   case "${family}" in
-    fedora) package_manager=dnf; install_hint="sudo dnf install glibc.i686" ;;
+    fedora)
+      if is_ostree; then
+        package_manager=rpm-ostree
+        install_hint="sudo rpm-ostree install glibc.i686"
+      else
+        package_manager=dnf
+        install_hint="sudo dnf install glibc.i686"
+      fi
+      ;;
     debian) package_manager=apt-get; install_hint="sudo apt install libc6:i386" ;;
     arch) package_manager=pacman; install_hint="sudo pacman -S lib32-glibc (multilib)" ;;
     *) package_manager=; install_hint="" ;;

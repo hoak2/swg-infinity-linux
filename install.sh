@@ -23,6 +23,9 @@ esac
 command -v curl >/dev/null 2>&1 || die "curl is missing."
 
 if ! command -v git >/dev/null 2>&1; then
+  if [[ -e /run/ostree-booted ]]; then
+    die "git is missing. On immutable systems install it with 'rpm-ostree install git', reboot and run this script again."
+  fi
   command -v pkexec >/dev/null 2>&1 || die "git is missing, and so is pkexec to install it."
   log "Installing git ..."
   case "${distro_family}" in

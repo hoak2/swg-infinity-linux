@@ -74,6 +74,11 @@ find_umu_run() {
   command -v umu-run 2>/dev/null
 }
 
+# True on immutable/atomic systems (Fedora Atomic, Bazzite, Silverblue, ...).
+is_ostree() {
+  [[ -e /run/ostree-booted ]]
+}
+
 run_as_root() {
   if [[ "${EUID}" -eq 0 ]]; then
     "$@"

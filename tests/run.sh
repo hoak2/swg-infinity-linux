@@ -59,6 +59,7 @@ sandbox bash -c '
   source bin/swg-infinity help >/dev/null
   detect_distro() { echo fedora; }
   check_distro() { :; }
+  is_ostree() { return 1; }
   require_command() { :; }
   run_as_root() {
     [[ "$1" == dnf && "$2" == -y && "$3" == install ]] || return 1
@@ -68,6 +69,37 @@ sandbox bash -c '
     done
   }
   install_packages
+'
+
+# Immutable Fedora: missing packages are layered with rpm-ostree, then setup
+# stops and asks for a reboot.
+sandbox bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  detect_distro() { echo fedora; }
+  check_distro() { :; }
+  is_ostree() { return 0; }
+  require_command() { :; }
+  rpm() { case "${2:-}" in lutris|curl) return 0 ;; esac; return 1; }
+  run_as_root() { printf "%s\n" "$@" > "${HOME}/layered"; }
+  ( install_packages )
+  grep -Fxq -- "--idempotent" "${HOME}/layered"
+  grep -Fxq "glibc.i686" "${HOME}/layered"
+  ! grep -Fxq "lutris" "${HOME}/layered"
+'
+
+# Immutable Fedora with every package present: no layering, no reboot.
+sandbox bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  detect_distro() { echo fedora; }
+  check_distro() { :; }
+  is_ostree() { return 0; }
+  require_command() { :; }
+  rpm() { return 0; }
+  run_as_root() { : > "${HOME}/layered-atomic-all-present"; }
+  ( install_packages )
+  [[ ! -e "${HOME}/layered-atomic-all-present" ]]
 '
 
 # Same for the Arch package selection (multilib + pacman).
