@@ -3,19 +3,22 @@
 All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## v2.0.0 - 2026-12-22
 
 ### Added
 
-- Debian/Ubuntu support (experimental): the distribution family is detected
-  from `/etc/os-release` and packages are installed with `apt`, including
-  the i386 multiarch 32-bit libraries; `install.sh` accepts both families.
-  Tested on Ubuntu 26.04 LTS.
+- Debian/Ubuntu support: the distribution family is detected from
+  `/etc/os-release` and packages are installed with `apt`, including the
+  i386 multiarch 32-bit libraries; `install.sh` accepts both families.
+  Tested end-to-end on Ubuntu 26.04 LTS (setup, launcher login and game
+  start in a VM).
 
 ### Fixed
 
 - The Proton runner is extracted next to its destination instead of `/tmp`,
   which is a small tmpfs on Ubuntu and caused "Disk quota exceeded".
+
+## Unreleased
 
 ## v1.9.2 - 2026-12-22
 
