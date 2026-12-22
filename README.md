@@ -37,8 +37,11 @@ Lutris. Runs on Fedora and Debian/Ubuntu.
   multiarch libraries, setup, launcher login and game start.
 - Fedora-based distributions such as Nobara are expected to work, because
   they use the same packages and `dnf`. They are not officially tested.
-- Immutable Fedora variants (Bazzite, Silverblue, Kinoite) and Arch-based
-  distributions (CachyOS) are not supported yet (who knows).
+- Arch-based distributions, x86_64: tested with Arch Linux (KDE Plasma) in a
+  VM - package installation via `pacman` including the multilib 32-bit
+  libraries, setup, Lutris registration and the launcher UI.
+- Immutable Fedora variants (Bazzite, Silverblue, Kinoite) are not supported
+  yet (who knows).
 - Steam Deck is not supported either. For the Deck, use the independent
   project [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (Steam-based installer with its own patched Proton runner), which inspired

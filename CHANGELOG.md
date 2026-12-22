@@ -20,6 +20,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- Arch Linux support (experimental): the Arch family is detected from
+  `/etc/os-release` and packages are installed with `pacman`, including the
+  multilib 32-bit libraries; `install.sh` accepts Arch too. Tested on Arch
+  Linux with KDE Plasma in a VM.
+
 ### Changed
 
 - License and third-party notices: the LICENSE names the copyright holder,
