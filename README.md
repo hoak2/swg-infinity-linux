@@ -64,6 +64,7 @@ Run all commands as a regular user, not as root.
 | CachyOS | KDE Plasma | ![Launcher on CachyOS KDE Plasma](docs/launcher-cachyos-kde.png) |
 | Manjaro | KDE Plasma | ![Launcher on Manjaro KDE Plasma](docs/launcher-manjaro-kde.png) |
 | Pop!_OS | COSMIC | ![Launcher on Pop!_OS COSMIC](docs/launcher-popos-cosmic.png) |
+| Nobara | KDE Plasma | ![Launcher on Nobara KDE Plasma](docs/launcher-nobara-kde.png) |
 | Bazzite | KDE Plasma | ![Launcher on Bazzite KDE Plasma](docs/launcher-bazzite-kde.png) |
 
 </details>

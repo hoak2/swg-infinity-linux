@@ -5,6 +5,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- README: tested systems now include CachyOS, Manjaro (KDE Plasma),
+  Pop!_OS (COSMIC) and Nobara (KDE Plasma), each with a launcher
+  screenshot, and a new banner image (`docs/designer.png`) at the top.
+
 ### Changed
 
 - README: the intro no longer repeats the support claim; the supported
