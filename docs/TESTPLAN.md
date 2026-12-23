@@ -2,11 +2,12 @@
 
 # Test plan: SWG Infinity launcher on Linux (Fedora, Ubuntu and Arch)
 
-As of December 2026, v2.0.0. Successfully tested: Fedora 45 Workstation
+As of December 2026, v2.1.0. Successfully tested: Fedora 45 Workstation
 (GNOME) and Fedora 45 KDE Plasma on real hardware, Ubuntu 26.04 LTS (GNOME)
 and Arch Linux (KDE Plasma) in VMs. Installation, launcher login, downloads
-and game start work on all three distribution families. The white launcher window is fixed; the
-cause was a Wine prefix that was not created through UMU/Proton.
+and game start work on all three distribution families. Bazzite (KDE Plasma)
+was tested in a VM up to the launcher UI. The white launcher window is fixed;
+the cause was a Wine prefix that was not created through UMU/Proton.
 
 ## Test environment
 

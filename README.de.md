@@ -2,8 +2,8 @@
 
 # SWG Infinity Launcher unter Linux
 
-Den **SWG Infinity**-Launcher unter Linux mit Lutris, Proton und einer festen
-WebView2-Runtime installieren und nutzen, um auf
+Den **SWG Infinity**-Launcher unter Linux mit Lutris, Proton und einer
+gepinnten WebView2 Fixed Version Runtime installieren und nutzen, um auf
 [SWG Infinity](https://www.swginfinity.com/) zu spielen – dem größten und
 aktivsten Pre-Combat-Upgrade-(Pre-CU-)Star-Wars-Galaxies-Emulator-Server auf
 der Open-Source-Plattform SWGEmu. Ein Befehl installiert alles, was der
@@ -18,8 +18,9 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedor
 
 - Einrichtung mit einem Befehl: Das Setup installiert Lutris, Runner, UMU,
   WebView2 und die Spiel-Dateien und trägt das Spiel in Lutris ein.
-- Behebt das weiße Launcher-Fenster durch das Anlegen des Wine-Prefixes über
-  UMU/Proton. Das Setup installiert außerdem eine gepinnte WebView2-Runtime.
+- Vermeidet das weiße Launcher-Fenster durch das Anlegen des Wine-Prefixes
+  über UMU/Proton; ein direkt mit Wine angelegter Prefix kann das Fenster weiß
+  lassen. Das Setup installiert außerdem eine gepinnte WebView2-Runtime.
 - Leitet Manifest-, Update- und Spiel-Datei-Anfragen des Launchers über einen
   lokalen Proxy.
 - Optionale Steam-Verknüpfung, einstellbare Launcher-Skalierung und eine
@@ -29,18 +30,17 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedor
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Auf x86_64 getestet: Fedora 45 (GNOME und KDE Plasma), Ubuntu 26.04 LTS und
-  Arch Linux (KDE Plasma) sind voll funktionsfähig; Bazzite (KDE Plasma) wurde
-  bis zur Launcher-UI getestet.
-- Alle anderen Fedora-basierten, Debian-basierten und Arch-basierten
-  Distributionen sollten funktionieren, da sie dieselben Paketmanager
-  verwenden. Sie sind nicht offiziell getestet.
+- Voll funktionsfähig und auf x86_64 getestet: Fedora 45 (GNOME und KDE
+  Plasma), Ubuntu 26.04 LTS und Arch Linux (KDE Plasma).
+- Andere Fedora-, Debian- und Arch-basierte Distributionen funktionieren
+  möglicherweise, aber Paketnamen und -versionen unterscheiden sich; sie sind
+  nicht offiziell getestet.
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite): Bazzite (KDE
   Plasma) wurde in einer VM bis zur Launcher-UI getestet. Fehlende Pakete
   werden per `rpm-ostree` gelayert, was einen Neustart erfordern kann.
   Silverblue und Kinoite sind nicht getestet.
-- Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
-  unabhängige Projekt [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
+- Das Steam Deck wird nicht unterstützt. Für den Deck gibt es das unabhängige
+  Projekt [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (Steam-basierter Installer mit eigenem gepatchten Proton-Runner), das Teile
   dieses Projekts inspiriert hat.
 - Integrierte GPUs werden unterstützt; eine dedizierte Grafikkarte ist nicht
@@ -48,11 +48,25 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedor
   GPU aber nicht. Mit dem proprietären NVIDIA-Treiber werden zusätzlich die
   32-Bit-Treiberbibliotheken benötigt (zum Beispiel
   `xorg-x11-drv-nvidia-libs.i686` aus RPM Fusion).
-- Administrationsrechte: Die Pakete werden über Polkit (`pkexec`) installiert.
-- Eine grafische Sitzung: Das Spiel wird über Lutris gestartet.
+- Administrationsrechte sind erforderlich: Die Pakete werden über Polkit
+  (`pkexec`) installiert.
+- Eine grafische Sitzung ist erforderlich: Das Spiel wird über Lutris
+  gestartet.
 
 Lutris selbst wird vom Setup installiert; ein systemweites Wine ist nicht
 nötig. Alle Befehle als normaler Benutzer ausführen, nicht als root.
+
+<details>
+<summary>Screenshots der getesteten Systeme</summary>
+
+| Distribution | Desktop | Screenshot |
+| --- | --- | --- |
+| Fedora 45 | GNOME | ![Launcher unter Fedora 45 GNOME](docs/launcher-fedora-gnome.png) |
+| Fedora 45 | KDE Plasma | ![Launcher unter Fedora 45 KDE Plasma](docs/launcher-fedora-kde.png) |
+| Ubuntu 26.04 LTS | GNOME | ![Launcher unter Ubuntu 26.04 LTS GNOME](docs/launcher-ubuntu-gnome.png) |
+| Arch Linux | KDE Plasma | ![Launcher unter Arch Linux KDE Plasma](docs/launcher-arch-kde.png) |
+
+</details>
 
 ## Installation
 
@@ -98,8 +112,8 @@ Das Setup installiert alles außer den Systempaketen im Home-Verzeichnis:
    (rund 700 MB).
 5. Lädt den Infinity Launcher herunter.
 6. Entpackt die Launcher- und Anti-Cheat-Dateien in den Prefix.
-7. Lädt die feste WebView2-Runtime herunter, prüft ihre SHA-256-Summe und
-   stellt sie dem Launcher bereit.
+7. Lädt die gepinnte WebView2 Fixed Version Runtime herunter, prüft ihre
+   SHA-256-Summe und stellt sie dem Launcher bereit.
 8. Lädt die Spiel-Dateien von SWG Live herunter und prüft jede Datei per MD5.
 9. Trägt das Spiel mit den benötigten Einstellungen in Lutris ein.
 10. Prüft die Installation.
@@ -135,9 +149,9 @@ Das Setup kann wiederholt werden; bereits installierte Komponenten werden
 
 ### UMU von Hand installieren
 
-Das Setup installiert UMU automatisch, falls nötig. Für einen Offline-Rechner
-oder ein eigenes `umu-run` das Release herunterladen, beide SHA-256-Summen
-prüfen und den Launcher installieren:
+Das Setup installiert UMU automatisch, falls nötig. Um UMU von Hand zu
+installieren, das Release herunterladen, beide SHA-256-Summen prüfen und den
+Launcher installieren:
 
 ```bash
 curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
@@ -163,7 +177,7 @@ Datei existiert; damit funktionieren die Befehle aus jedem Verzeichnis, sofern
 | --- | --- |
 | `./bin/swg-infinity setup` | Führt das komplette Setup aus (Erstinstallation oder Reparatur) |
 | `./bin/swg-infinity start` | Startet den lokalen Proxy und den Launcher über Lutris |
-| `./bin/swg-infinity update` | Aktualisiert Runner, Launcher, WebView2-Runtime, Spiel-Dateien und Lutris-Eintrag |
+| `./bin/swg-infinity update` | Aktualisiert Runner, UMU, Launcher, WebView2-Runtime, Spiel-Dateien und Lutris-Eintrag |
 | `./bin/swg-infinity sync` | Prüft die Spiel-Dateien per MD5 und lädt fehlende oder geänderte nach |
 | `./bin/swg-infinity doctor` | Prüft die Installation und listet Fehler |
 | `./bin/swg-infinity check` | Prüft die Voraussetzungen, ohne etwas zu ändern |
@@ -182,13 +196,14 @@ selbst installiert.
 
 `./bin/swg-infinity steam-add` trägt SWG Infinity in Steam als Nicht-Steam-Spiel
 ein. Steam startet nur den Befehl `start`; das Spiel läuft weiterhin über
-Lutris. Dafür muss Steam beendet werden und wird danach wieder gestartet. Vor
-jeder Änderung wird eine Sicherung von `shortcuts.vdf` angelegt; ein erneuter
-Aufruf aktualisiert den Eintrag. Das Repository darf danach nicht verschoben
+Lutris. Läuft Steam, fragt der Befehl, ob es geschlossen werden soll, und
+startet es danach wieder. Vor jeder Änderung wird eine Sicherung von
+`shortcuts.vdf` angelegt; ein erneuter Aufruf aktualisiert den Eintrag. Das
+Repository darf danach nicht verschoben werden. Der Befehl setzt außerdem ein
+Icon und Bilder für die Steam-Bibliothek.
 
-  Flatpak-Steam wird nicht unterstützt: Es läuft in einer Sandbox, in der
-  Host-Binaries wie Lutris und dieses Werkzeug nicht erreichbar sind.
-werden. Der Befehl setzt außerdem ein Icon und Bilder für die Steam-Bibliothek.
+Flatpak-Steam wird nicht unterstützt: Es läuft in einer Sandbox, in der
+Host-Binaries wie Lutris und dieses Werkzeug nicht erreichbar sind.
 
 ### Lutris-Spielprofil
 
@@ -199,10 +214,9 @@ manuelle Änderungen daran werden also überschrieben.
 - Als Wine-Version dient der gepinnte Runner.
 - fsync ist deaktiviert (`fsync: false`, `PROTON_NO_FSYNC=1`, `WINEFSYNC=0`).
 - `MouseWarpOverride` ist auf `disable` gesetzt.
-- Die Launcher-Oberfläche verwendet die feste WebView2-Runtime.
-  `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` (zum Beispiel `--disable-gpu`) hat
-  keine Wirkung: Die Argumente erreichen die `msedgewebview2.exe`-Prozesse
-  nie (verifiziert), deshalb werden keine gesetzt.
+- Die Launcher-Oberfläche verwendet die gepinnte WebView2-Runtime;
+  zusätzliche WebView2-Argumente werden nicht gesetzt. Siehe [Launcher zu
+  klein / Skalierung](TROUBLESHOOTING.de.md#launcher-zu-klein--skalierung).
 - HTTP- und HTTPS-Anfragen werden an den lokalen Proxy geleitet
   (`127.0.0.1:18080`).
 - `WAYLAND_DISPLAY` wird geleert, damit Wine XWayland statt des nativen
@@ -225,8 +239,9 @@ cp config/local.env.example config/local.env
 | `SWG_AUTO_UPDATE_CHECK` | `false` deaktiviert die Update-Abfrage beim Start | `true` |
 | `SWG_LAUNCHER_SCALE` | Skalierung von Launcher und Spiel | nicht gesetzt (1.0) |
 
-Alle weiteren Standardwerte stehen in [config/default.env](config/default.env)
-und werden in [config/local.env.example](config/local.env.example) beschrieben.
+Alle weiteren Standardwerte stehen in [config/default.env](config/default.env);
+[config/local.env.example](config/local.env.example) zeigt die wichtigsten
+Overrides.
 
 Die Datei wird von der Shell gelesen: `${HOME}` statt `~` verwenden und Pfade
 mit Leerzeichen in Anführungszeichen setzen.
@@ -273,15 +288,16 @@ Version von Runner oder Launcher geändert hat.
 
 1. Prüft den gepatchten `SWG-Proton-11.0-13-patched`-Runner; eine vorhandene
    Installation bleibt unverändert.
-2. Prüft den Wine-Prefix; ein unvollständiger Prefix wird über UMU initialisiert.
-3. Lädt den aktuellen Infinity Launcher herunter; eine neue Datei ersetzt
+2. Prüft UMU und installiert es, wenn es fehlt oder nicht funktioniert.
+3. Prüft den Wine-Prefix; ein unvollständiger Prefix wird über UMU initialisiert.
+4. Lädt den aktuellen Infinity Launcher herunter; eine neue Datei ersetzt
    nur die vorhandene Launcher-Installation.
-4. Prüft die feste WebView2-Runtime und aktualisiert sie bei einer
+5. Prüft die gepinnte WebView2-Runtime und aktualisiert sie bei einer
    Versionsänderung.
-5. Lädt das aktuelle SWG-Manifest über Linux `curl` herunter.
-6. Prüft alle Spiel-Dateien per MD5 und lädt nur neue oder geänderte Dateien
+6. Lädt das aktuelle SWG-Manifest über Linux `curl` herunter.
+7. Prüft alle Spiel-Dateien per MD5 und lädt nur neue oder geänderte Dateien
    erneut herunter.
-7. Aktualisiert die Lutris-Konfiguration.
+8. Aktualisiert die Lutris-Konfiguration.
 
 Der Launcher kann Spiel-Updates auch selbst über den lokalen Proxy
 herunterladen. Scheitert das, lädt `./bin/swg-infinity sync` die Spiel-Dateien
@@ -334,8 +350,6 @@ liegen in den jeweiligen Programmdaten.
   beschrieben.
 - Ein unvollständiger Proton-Runner wird nicht automatisch repariert. Fehlt
   `proton`, bricht `setup` mit einem Fehler ab, statt den Runner zu ersetzen.
-- `update` installiert oder aktualisiert UMU nicht. Fehlt UMU (zum Beispiel
-  vor dem Anlegen eines neuen Prefixes), einmal `setup` ausführen.
 - `uninstall` behält die UMU-Installation im Lutris-Runtime-Verzeichnis, da
   Lutris sie mit anderen Spielen teilen kann. Auch die Steam-Runtime unter
   `~/.local/share/umu` (rund 700 MB mit dem gepinnten Runner, mehr wenn weitere
@@ -351,9 +365,10 @@ liegen in den jeweiligen Programmdaten.
 nur von diesem Rechner aus erreichbar und wird beendet, sobald der Launcher
 schließt. Er akzeptiert ausschließlich Verbindungen zu
 `updater.swginfinity.com`, `api2.swginfinity.com` und
-`repo.steampowered.com` und weist alles andere ab. Der Launcher ist so
-konfiguriert, dass er Manifest-, Update- und Spiel-Datei-Anfragen über diesen
-Proxy sendet.
+`repo.steampowered.com` und weist alles andere ab. Spiel-Datei-URLs aus dem
+Manifest müssen HTTPS und einen dieser Hosts oder `cdn.swginfinity.com`
+verwenden. Der Launcher ist so konfiguriert, dass er Manifest-, Update- und
+Spiel-Datei-Anfragen über diesen Proxy sendet.
 
 **Lokales Zertifikat.** Der Proxy verwendet eine Zertifizierungsstelle, die auf
 diesem Rechner erzeugt wird. Sie ist nur innerhalb des Wine-Prefix des Spiels
@@ -373,9 +388,11 @@ dieses Repository gibt. Es werden keine Nutzungsdaten gesammelt oder gesendet.
 
 **Änderungen am System.** Neben den Dateien im Home-Verzeichnis installiert das
 Setup die Systempakete mit `dnf` (Fedora), `apt` (Debian/Ubuntu) bzw. `pacman`
-(Arch) und trägt das Spiel in die Lutris-Datenbank ein.
-Nur `steam-add` verändert die Datei `shortcuts.vdf` von Steam, zuvor wird eine
-Sicherung angelegt.
+(Arch), aktiviert auf Debian/Ubuntu die 32-Bit-Architektur i386
+(`dpkg --add-architecture i386`), aktiviert auf Arch bei Bedarf das
+`multilib`-Repository in `/etc/pacman.conf` und trägt das Spiel in die
+Lutris-Datenbank ein. Nur `steam-add` verändert die Datei `shortcuts.vdf` von
+Steam, zuvor wird eine Sicherung angelegt.
 
 ## Lizenz und Drittanbieter-Komponenten
 
@@ -426,7 +443,4 @@ Sie behalten ihre eigenen Lizenzen. Die Lizenztexte und Hinweise stehen in
 
 Dieses inoffizielle Community-Projekt installiert und startet den
 SWG-Infinity-Launcher unter Linux. Es steht in keiner Verbindung zu SWG
-Infinity oder SWGEmu. Es ist voll funktionsfähig und wurde auf Fedora 45
-(GNOME und KDE Plasma), Ubuntu 26.04 LTS, Arch Linux (KDE Plasma) und Bazzite
-(bis zur Launcher-UI) getestet.
-Entwickelt mit Hilfe von GitHub Copilot.
+Infinity oder SWGEmu. Entwickelt mit Hilfe von GitHub Copilot.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-line installation for SWG Infinity on Fedora:
+# One-line installation for SWG Infinity on Linux (Fedora, Debian/Ubuntu, Arch):
 #   curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
 # Clone (or update) the repository and run "bin/swg-infinity setup".
 set -euo pipefail

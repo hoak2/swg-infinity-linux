@@ -24,7 +24,7 @@ usage() {
 Usage: ./bin/swg-infinity <command>
 
 Commands:
-  setup      Set up Fedora packages, SWG-Proton, prefix, launcher, WebView2, game files, and Lutris
+  setup      Set up system packages, SWG-Proton, UMU, prefix, launcher, WebView2, game files, and Lutris
   update     Check the runner, update the launcher, WebView2, game files and Lutris configuration
   start      Start SWG Infinity through Lutris
   scale      Show or change launcher scaling (e.g. scale 1.5, scale reset)
@@ -112,7 +112,7 @@ install_packages_fedora() {
     return
   fi
   require_command dnf
-  log "Installing Fedora packages ..."
+  log "Installing system packages ..."
   run_as_root dnf -y install "${packages[@]}"
 }
 
@@ -394,7 +394,7 @@ install_webview2() {
   require_command unzip
   require_command curl
 
-  log "Downloading the fixed WebView2 runtime ..."
+  log "Downloading the pinned WebView2 runtime ..."
   download_file "${SWG_WEBVIEW2_URL}" "${SWG_WEBVIEW2_CACHE}"
   printf '%s  %s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" "${SWG_WEBVIEW2_CACHE}" | sha256sum --check -
 
@@ -402,7 +402,7 @@ install_webview2() {
   mkdir -p "${SWG_WEBVIEW2_DIR}"
   unzip -q "${SWG_WEBVIEW2_CACHE}" -d "${SWG_WEBVIEW2_DIR}"
   [[ -f "${SWG_WEBVIEW2_DIR}/msedgewebview2.exe" ]] \
-    || die "The fixed WebView2 runtime is incomplete."
+    || die "The pinned WebView2 runtime is incomplete."
   printf '%s\n' "${SWG_WEBVIEW2_ARCHIVE_SHA256}" > "${SWG_WEBVIEW2_MARKER}"
 }
 
@@ -448,7 +448,7 @@ install_user_command() {
 setup() {
   STEP_TOTAL=10
   ensure_dirs
-  run_step "Install Fedora packages" install_packages
+  run_step "Install system packages" install_packages
   run_step "Set up the Proton runner" install_proton
   run_step "Install UMU" install_umu
   run_step "Create Wine prefix" initialize_prefix

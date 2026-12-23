@@ -7,7 +7,7 @@
 **Ursache:** Die Evergreen-WebView2-Installation aus Winetricks funktioniert
 mit dem Launcher nicht zuverlässig und kann eine weiße Oberfläche erzeugen.
 
-**Lösung:** Das Projekt verwendet eine feste WebView2-Runtime. Der Pfad wird über
+**Lösung:** Das Projekt verwendet eine gepinnte WebView2-Runtime. Der Pfad wird über
 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` an den Launcher übergeben.
 
 Ein Prefix, das nur mit `wineboot`/`wine cmd /c exit` erstellt wurde, kann die
@@ -116,7 +116,7 @@ Der vorgesehene Update-Prozess ist:
 ./bin/swg-infinity update
 ```
 
-Dabei werden Runner, Launcher, feste WebView2-Runtime und Spiel-Dateien
+Dabei werden Runner, UMU, Launcher, gepinnte WebView2-Runtime und Spiel-Dateien
 aktualisiert. Der Spiel-Sync lädt das aktuelle Manifest über Linux `curl`,
 vergleicht die MD5-Summe jeder Datei mit dem Manifest und lädt ausschließlich
 neue oder geänderte Dateien erneut herunter. Der Launcher selbst kann Updates
@@ -145,7 +145,7 @@ Strg + Mausrad zoomt den Launcher nur für die laufende Sitzung. Die
 WebView2-Option `--force-device-scale-factor` wirkt nicht, weil der Launcher die
 WebView2-Argumente selbst setzt. Gleiches gilt für
 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` (zum Beispiel `--disable-gpu`): Die
-feste WebView2-Runtime gibt es nicht an `msedgewebview2.exe` weiter
+gepinnte WebView2-Runtime gibt es nicht an `msedgewebview2.exe` weiter
 (verifiziert 2026-12). Dauerhaft hilft der Wine-DPI-Wert:
 
 ```bash
