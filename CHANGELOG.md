@@ -5,6 +5,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+
+- Troubleshooting documentation explains the launcher Network Test's
+  `Game Login Server: Request timed out` message as an upstream ICMP-only
+  false alarm on hosts that do not answer ping.
+
 ### Fixed
 
 - `start` stops with a clear error when the Wine prefix is missing or

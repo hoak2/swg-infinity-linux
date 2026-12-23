@@ -104,6 +104,26 @@ The local proxy fixes the direct Windows/reqwest connection to the SWG CDN. It
 does not replace a future fix in the launcher/reqwest implementation. The
 native sync remains available for repairs and automated installations.
 
+## Network Test: Game Login Server reports Request timed out
+
+**Observation:** In the launcher under **Support → Network Test**, `API
+Server` is green, but `Game Login Server` is red with `Request timed out.` and
+about 5000 ms.
+
+**Cause:** The launcher's network test only runs the Windows command
+`ping -n 1 -w 5000 <gameHost>` (ICMP) and does not connect to the game port.
+The game login hosts (`game.swginfinity.com` and `tc.swginfinity.com`, both
+`148.113.160.16` at the time of investigation) do not answer ICMP echoes. A
+Linux `ping` on the same machine also ends with `100% packet loss`, while the
+API and service status are reachable. The timeout is therefore a false alarm
+from the upstream launcher, not a Linux, Wine, Proton or local proxy problem.
+
+**Solution:** Ignore the Game Login Server line as long as `API Server` is
+green and the game service status is operational, and start the game normally.
+If the game itself cannot reach the login server, there is a real network
+block. Fixing the test itself requires an upstream launcher change that probes
+the game port or protocol instead of ICMP.
+
 ## Updates
 
 The intended update process is:

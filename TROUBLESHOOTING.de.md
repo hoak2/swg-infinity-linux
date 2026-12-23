@@ -108,6 +108,27 @@ Er ersetzt keine zukünftige Korrektur in der Launcher-/reqwest-Implementierung.
 Der native Sync bleibt für Reparaturen und automatisierte Installationen
 verfügbar.
 
+## Netzwerktest: Game Login Server meldet Request timed out
+
+**Beobachtung:** Im Launcher unter **Support → Netzwerktest** ist `API Server`
+grün, `Game Login Server` aber rot mit `Request timed out.` und rund 5000 ms.
+
+**Ursache:** Der Netzwerktest des Launchers führt nur den Windows-Befehl
+`ping -n 1 -w 5000 <gameHost>` (ICMP) aus und verbindet sich nicht mit dem
+Spielport. Die Game-Login-Hosts (`game.swginfinity.com` und
+`tc.swginfinity.com`, zum Zeitpunkt der Prüfung beide `148.113.160.16`)
+beantworten keine ICMP-Echos. Auch ein Linux-`ping` auf demselben Rechner
+endet mit `100% packet loss`, während API und Dienststatus erreichbar sind.
+Die Zeitüberschreitung ist daher ein Fehlalarm des Upstream-Launchers und kein
+Linux-, Wine-, Proton- oder Proxy-Problem.
+
+**Lösung:** Die Zeile Game Login Server ignorieren, solange `API Server` grün
+und der Dienststatus des Spiels operational ist, und das Spiel normal starten.
+Kann das Spiel selbst den Login-Server nicht erreichen, liegt tatsächlich eine
+Netzwerkblockade vor. Der Test selbst lässt sich nur upstream im Launcher
+korrigieren, indem er den Spielport beziehungsweise das -protokoll statt ICMP
+prüft.
+
 ## Updates
 
 Der vorgesehene Update-Prozess ist:

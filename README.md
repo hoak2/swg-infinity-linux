@@ -331,6 +331,7 @@ launcher and of Lutris are stored in their respective program data folders.
 | The UMU installation fails | See [UMU installation fails](TROUBLESHOOTING.md#umu-installation-fails) |
 | The launcher or the game has the wrong size | See [Launcher scaling](#launcher-scaling) and [Game too small or too large](TROUBLESHOOTING.md#game-too-small-or-too-large-zoom-in-game) |
 | The mouse pointer is offset in the launcher | Check the desktop scaling first. The Lutris profile already disables mouse warping. |
+| Network Test shows `Request timed out` for Game Login Server | False alarm when the server does not answer ICMP ping; see [Network Test: Game Login Server reports Request timed out](TROUBLESHOOTING.md#network-test-game-login-server-reports-request-timed-out) |
 
 ## Known limitations
 
