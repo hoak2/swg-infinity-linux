@@ -31,6 +31,7 @@ Commands:
   self-update Update this tool using git pull
   uninstall  Remove everything (options: --yes, --keep-prefix, --keep-cache)
   steam-add  Add SWG Infinity to Steam as a non-Steam game (offers to close and restart Steam)
+  desktop-add Add SWG Infinity shortcuts to the application menu (--desktop: also on the desktop)
   sync       Synchronize SWG Live files using Linux curl
   doctor     Check installation and configuration
   check      Only check prerequisites, without making changes
@@ -772,6 +773,12 @@ steam_add() {
   log "Done. Start Steam: SWG Infinity is in the library (check 'Non-Steam' / All Games if needed)."
 }
 
+desktop_add() {
+  require_command python3
+  python3 "${SWG_PROJECT_DIR}/scripts/desktop-add.py" \
+    --exe "${SWG_PROJECT_DIR}/bin/swg-infinity" "$@"
+}
+
 uninstall() {
   local assume_yes=false keep_prefix=false keep_cache=false arg
   for arg in "$@"; do
@@ -944,6 +951,10 @@ case "${1:-help}" in
     ;;
   steam-add)
     steam_add
+    ;;
+  desktop-add)
+    shift
+    desktop_add "$@"
     ;;
   doctor)
     doctor

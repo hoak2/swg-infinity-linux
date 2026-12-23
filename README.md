@@ -184,6 +184,7 @@ any directory as long as `~/.local/bin` is in your `PATH`.
 | `./bin/swg-infinity scale` | Shows or changes the launcher scaling |
 | `./bin/swg-infinity self-update` | Updates this tool with `git pull` |
 | `./bin/swg-infinity steam-add` | Adds the game to Steam as a non-Steam game |
+| `./bin/swg-infinity desktop-add` | Adds shortcuts to the application menu (and optionally the desktop) |
 | `./bin/swg-infinity uninstall` | Removes the installation |
 
 Before the first setup, `check` also reports programs as missing that the
@@ -203,6 +204,14 @@ The command also sets an icon and artwork for the Steam library.
 
 Flatpak Steam is not supported: it runs in a sandbox where host binaries such
 as Lutris and this tool are unreachable.
+
+### Desktop shortcut
+
+`./bin/swg-infinity desktop-add` installs two application-menu entries:
+**SWG Infinity** for the normal start and **SWG Infinity (Quick Start)**, which
+skips the update check. With `--desktop` both are also placed on the desktop,
+and `--remove` deletes them again. Both still start the official launcher
+through Lutris; the game itself is not modified.
 
 ### Lutris game profile
 

@@ -5,6 +5,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- `desktop-add` installs two application-menu shortcuts (normal start and a
+  quick start without the update check) and optionally copies them to the
+  desktop.
+
 ### Changed
 
 - Troubleshooting documentation explains the launcher Network Test's

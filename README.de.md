@@ -192,6 +192,7 @@ Datei existiert; damit funktionieren die Befehle aus jedem Verzeichnis, sofern
 | `./bin/swg-infinity scale` | Zeigt oder ändert die Launcher-Skalierung |
 | `./bin/swg-infinity self-update` | Aktualisiert dieses Werkzeug per `git pull` |
 | `./bin/swg-infinity steam-add` | Trägt das Spiel in Steam als Nicht-Steam-Spiel ein |
+| `./bin/swg-infinity desktop-add` | Legt Verknüpfungen im Anwendungsmenü an (optional zusätzlich auf dem Desktop) |
 | `./bin/swg-infinity uninstall` | Entfernt die Installation |
 
 Vor dem ersten Setup meldet `check` auch Programme als fehlend, die das Setup
@@ -212,6 +213,14 @@ Icon und Bilder für die Steam-Bibliothek.
 
 Flatpak-Steam wird nicht unterstützt: Es läuft in einer Sandbox, in der
 Host-Binaries wie Lutris und dieses Werkzeug nicht erreichbar sind.
+
+### Desktop-Verknüpfung
+
+`./bin/swg-infinity desktop-add` legt zwei Einträge im Anwendungsmenü an:
+**SWG Infinity** für den normalen Start und **SWG Infinity (Schnellstart)**,
+der die Update-Prüfung überspringt. Mit `--desktop` landen beide zusätzlich auf
+dem Desktop, mit `--remove` werden sie wieder entfernt. Beide starten weiterhin
+den offiziellen Launcher über Lutris; das Spiel selbst wird nicht verändert.
 
 ### Lutris-Spielprofil
 

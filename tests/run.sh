@@ -385,6 +385,7 @@ compile(Path("scripts/sync-game.py").read_text(encoding="utf-8"), "sync-game.py"
 compile(Path("scripts/prepare-tls-proxy.py").read_text(encoding="utf-8"), "prepare-tls-proxy.py", "exec")
 compile(Path("scripts/tls-proxy.py").read_text(encoding="utf-8"), "tls-proxy.py", "exec")
 compile(Path("scripts/steam-add.py").read_text(encoding="utf-8"), "steam-add.py", "exec")
+compile(Path("scripts/desktop-add.py").read_text(encoding="utf-8"), "desktop-add.py", "exec")
 compile(Path("scripts/set-dpi.py").read_text(encoding="utf-8"), "set-dpi.py", "exec")
 compile(Path("scripts/unregister-lutris.py").read_text(encoding="utf-8"), "unregister-lutris.py", "exec")
 
@@ -688,6 +689,72 @@ with tempfile.TemporaryDirectory() as temporary:
             assert error.code == expected, name
         else:
             raise AssertionError("--exists did not exit")
+PY
+
+sandbox python3 - <<'PY'
+import importlib.util
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("desktop_add", "scripts/desktop-add.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+def run(*arguments):
+    sys.argv = ["desktop-add.py", *arguments]
+    module.main()
+
+
+with tempfile.TemporaryDirectory() as temporary:
+    root = Path(temporary)
+    executable = root / "bin dir" / "swg-infinity"
+    executable.parent.mkdir(parents=True)
+    executable.write_text("#!/bin/sh\n", encoding="utf-8")
+    applications = root / "applications"
+    config = root / "config"
+    config.mkdir()
+    (config / "user-dirs.dirs").write_text(
+        'XDG_DESKTOP_DIR="$HOME/Schreibtisch"\n', encoding="utf-8"
+    )
+    os.environ["XDG_CONFIG_HOME"] = str(config)
+    common = ["--exe", str(executable), "--applications-dir", str(applications)]
+
+    run(*common)
+    normal = applications / "swg-infinity.desktop"
+    quick = applications / "swg-infinity-quick.desktop"
+    assert normal.is_file() and quick.is_file()
+    normal_text = normal.read_text(encoding="utf-8")
+    quick_text = quick.read_text(encoding="utf-8")
+    quoted = f'"{executable}"'
+    assert "Name=SWG Infinity\n" in normal_text
+    assert "Name[de]=SWG Infinity\n" in normal_text
+    assert f"Exec={quoted} start\n" in normal_text
+    assert "SWG_SKIP_UPDATE_CHECK" not in normal_text
+    assert "Name[de]=SWG Infinity (Schnellstart)\n" in quick_text
+    assert f"Exec=env SWG_SKIP_UPDATE_CHECK=1 {quoted} start\n" in quick_text
+
+    for expected in (0, 1):
+        if expected == 1:
+            quick.unlink()
+        try:
+            run(*common, "--exists")
+        except SystemExit as error:
+            assert error.code == expected, error.code
+        else:
+            raise AssertionError("--exists did not exit")
+
+    run(*common, "--desktop")
+    desktop = Path.home() / "Schreibtisch"
+    assert (desktop / "swg-infinity.desktop").is_file()
+    assert os.access(desktop / "swg-infinity.desktop", os.X_OK)
+
+    run(*common, "--desktop", "--remove")
+    assert not normal.exists() and not quick.exists()
+    assert not (desktop / "swg-infinity.desktop").exists()
 PY
 
 sandbox python3 - <<'PY'
