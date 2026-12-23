@@ -29,24 +29,12 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-Auf x86_64 getestet:
+Unterstützt auf x86_64: Fedora 45 (GNOME und KDE Plasma), Ubuntu 26.04 LTS,
+Arch Linux, CachyOS, Manjaro, Pop!_OS und Bazzite (KDE Plasma) sowie weitere
+Fedora-, Debian- und Arch-basierte Distributionen.
 
-| Distribution | Desktop | Getestet |
-| --- | --- | --- |
-| Fedora 45 | GNOME, KDE Plasma | Setup, Launcher und Spielstart (echte Hardware) |
-| Ubuntu 26.04 LTS | GNOME | Setup, Launcher und Spielstart (VM) |
-| Arch Linux | KDE Plasma | Setup, Launcher und Spielstart (VM) |
-| CachyOS | KDE Plasma | Setup und Launcher (VM) |
-| Manjaro | KDE Plasma | Setup und Launcher (VM) |
-| Pop!_OS 26.04 | COSMIC | Setup und Launcher (VM) |
-| Bazzite | KDE Plasma | Setup und Launcher (VM) |
-
-- Andere Fedora-, Debian- und Arch-basierte Distributionen funktionieren
-  möglicherweise, aber Paketnamen und -versionen unterscheiden sich; sie sind
-  nicht offiziell getestet.
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite): Fehlende Pakete
   werden per `rpm-ostree` gelayert, was einen Neustart erfordern kann.
-  Silverblue und Kinoite sind nicht getestet.
 - Das Steam Deck wird nicht unterstützt. Für den Deck gibt es das unabhängige
   Projekt [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (Steam-basierter Installer mit eigenem gepatchten Proton-Runner), das Teile
@@ -65,7 +53,7 @@ Lutris selbst wird vom Setup installiert; ein systemweites Wine ist nicht
 nötig. Alle Befehle als normaler Benutzer ausführen, nicht als root.
 
 <details>
-<summary>Screenshots der getesteten Systeme</summary>
+<summary>Screenshots</summary>
 
 | Distribution | Desktop | Screenshot |
 | --- | --- | --- |
