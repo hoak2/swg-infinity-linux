@@ -293,6 +293,16 @@ sandbox bash -c '
   cmp "$HOME/downloads/source" "$HOME/downloads/dynamic"
 '
 
+# Lutris reads game configs from ~/.config/lutris when it exists, else from
+# the XDG data directory.
+sandbox bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  [[ "$(lutris_config_games_dir)" == "${SWG_XDG_DATA_HOME}/lutris/games" ]]
+  mkdir -p "${SWG_XDG_CONFIG_HOME}/lutris"
+  [[ "$(lutris_config_games_dir)" == "${SWG_XDG_CONFIG_HOME}/lutris/games" ]]
+'
+
 sandbox python3 - <<'PY'
 import sqlite3
 import subprocess

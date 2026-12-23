@@ -374,7 +374,7 @@ configure_lutris() {
   python3 "${SWG_PROJECT_DIR}/scripts/register-lutris.py" \
     "${database}" \
     "${SWG_LUTRIS_CONFIG}" \
-    "${SWG_XDG_DATA_HOME}/lutris/games" \
+    "$(lutris_config_games_dir)" \
     "${SWG_LUTRIS_GAME_SLUG}" \
     "${SWG_PREFIX}" \
     "${SWG_WEBVIEW2_DIR}" \
@@ -755,7 +755,7 @@ uninstall() {
 
   python3 "${SWG_PROJECT_DIR}/scripts/unregister-lutris.py" \
     "${SWG_XDG_DATA_HOME}/lutris/pga.db" \
-    "${SWG_XDG_DATA_HOME}/lutris/games" \
+    "$(lutris_config_games_dir)" \
     "${SWG_LUTRIS_GAME_SLUG}"
 
   if python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" --exists; then

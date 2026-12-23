@@ -74,6 +74,16 @@ find_umu_run() {
   command -v umu-run 2>/dev/null
 }
 
+# Lutris keeps game configs in ~/.config/lutris if that directory exists and
+# in ~/.local/share/lutris otherwise (lutris/settings.py).
+lutris_config_games_dir() {
+  if [[ -d "${SWG_XDG_CONFIG_HOME}/lutris" ]]; then
+    printf '%s\n' "${SWG_XDG_CONFIG_HOME}/lutris/games"
+  else
+    printf '%s\n' "${SWG_XDG_DATA_HOME}/lutris/games"
+  fi
+}
+
 run_as_root() {
   if [[ "${EUID}" -eq 0 ]]; then
     "$@"
