@@ -36,6 +36,33 @@ erneut ausführen. Eine manuelle Installation ist in der README beschrieben.
 Die RPMs aus dem UMU-Release lassen sich auf Fedora 45 nicht installieren (sie
 erwarten eine ältere Python-ABI).
 
+## Prefix-Erstellung scheitert mit Container-Runtime-Fehler
+
+**Beobachtung:** `setup` bricht beim Erstellen des Wine-Prefix ab und im Log
+steht `Failed to match ... with a container runtime`.
+
+**Ursache:** Es wird ein veralteter systemweiter UMU-Launcher verwendet statt
+der gepinnten Version, mit der dieses Projekt getestet ist (UMU 1.4.4).
+
+**Lösung:** Die gepinnte UMU verwenden: `SWG_UMU_RUN` in `config/local.env`
+auf `${HOME}/.local/share/lutris/runtime/umu/umu-run` setzen und `setup`
+erneut ausführen. Das Setup installiert die gepinnte UMU dort, wenn keine UMU
+gefunden wird; eine bereits funktionierende systemweite UMU wird behalten –
+und kann eben die veraltete sein.
+
+## Launcher startet nicht: Lutris meldet fehlendes DXVK, VKD3D, NVAPI oder D3D Extras
+
+**Beobachtung:** Lutris bricht ab mit `No path can be generated for DXVK
+because no version information is available` (oder VKD3D, DXVK-NVAPI,
+D3D Extras).
+
+**Ursache:** Eine frische Lutris-Installation hat noch keine ihrer
+Runtime-Komponenten; Lutris lädt sie beim ersten grafischen Start herunter.
+
+**Lösung:** Lutris einmal in einer Grafiksitzung starten und die Komponenten
+herunterladen lassen (oder manuell nach `~/.local/share/lutris/runtime/`
+legen), dann SWG Infinity erneut starten.
+
 ## Launcher meldet CDN-Fehler beim Spiel-Download
 
 **Beobachtung:** Der Launcher meldet wiederholt

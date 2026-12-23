@@ -34,6 +34,32 @@ corrupt cached archive in `~/.cache/swg-infinity-linux/`, then run setup again.
 A manual installation is described in the README. The RPMs from the UMU
 release do not install on Fedora 45 (they target an older Python ABI).
 
+## Wine prefix creation fails with a container runtime error
+
+**Observation:** `setup` stops while creating the Wine prefix and the log
+contains `Failed to match ... with a container runtime`.
+
+**Cause:** An outdated system-wide UMU launcher is used instead of the pinned
+version this project is tested with (UMU 1.4.4).
+
+**Solution:** Use the pinned UMU: set `SWG_UMU_RUN` to
+`${HOME}/.local/share/lutris/runtime/umu/umu-run` in `config/local.env` and
+run `setup` again. The setup installs the pinned UMU there when no UMU is
+found; an already working system UMU is kept, which can be the outdated one.
+
+## Launcher does not start: Lutris reports missing DXVK, VKD3D, NVAPI or D3D Extras
+
+**Observation:** Lutris aborts with `No path can be generated for DXVK
+because no version information is available` (or VKD3D, DXVK-NVAPI or
+D3D Extras).
+
+**Cause:** A fresh Lutris installation has none of its runtime components
+yet; Lutris downloads them on its first graphical start.
+
+**Solution:** Start Lutris once in a graphical session and let it download
+the components (or place them manually in `~/.local/share/lutris/runtime/`),
+then start SWG Infinity again.
+
 ## Launcher reports CDN errors when downloading the game
 
 **Observation:** The launcher repeatedly reports `CDN_UNAVAILABLE` or
