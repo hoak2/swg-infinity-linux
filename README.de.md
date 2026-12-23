@@ -27,7 +27,7 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-Unterstützt auf x86_64 in allen großen Linux-Distributionsfamilien:
+Erfolgreich getestet auf x86_64 in allen großen Linux-Distributionsfamilien:
 
 - **Debian/Ubuntu (`apt`)**: Ubuntu 26.04 LTS, Pop!_OS
 - **Fedora/RHEL (`dnf`/`rpm-ostree`)**: Fedora 45 (GNOME und KDE Plasma), Nobara, Bazzite

@@ -27,7 +27,7 @@ launcher needs and registers the game in Lutris.
 
 ## Supported systems and requirements
 
-Supported on x86_64 across all major Linux distribution families:
+Successfully tested on x86_64 across all major Linux distribution families:
 
 - **Debian/Ubuntu (`apt`)**: Ubuntu 26.04 LTS, Pop!_OS
 - **Fedora/RHEL (`dnf`/`rpm-ostree`)**: Fedora 45 (GNOME and KDE Plasma), Nobara, Bazzite
