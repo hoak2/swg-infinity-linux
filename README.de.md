@@ -9,9 +9,7 @@ aktivsten Pre-Combat-Upgrade-(Pre-CU-)Star-Wars-Galaxies-Emulator-Server auf
 der Open-Source-Plattform SWGEmu. Ein Befehl installiert alles, was der
 Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 
-![Infinity Launcher unter Fedora 45](docs/launcher.png)
-
-*Der Infinity Launcher unter Fedora 45 (Wayland).*
+![SWG Infinity unter Linux](docs/designer.png)
 
 ## Funktionen
 

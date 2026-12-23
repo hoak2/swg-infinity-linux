@@ -9,9 +9,7 @@ Pre-Combat Upgrade (Pre-CU) Star Wars Galaxies emulator server, running on the
 open-source SWGEmu platform. One command installs everything the Windows
 launcher needs and registers the game in Lutris.
 
-![Infinity Launcher on Fedora 45](docs/launcher.png)
-
-*The Infinity Launcher on Fedora 45 (Wayland).*
+![SWG Infinity on Linux](docs/designer.png)
 
 ## Features
 
