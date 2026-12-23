@@ -7,8 +7,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- README lists CachyOS (KDE Plasma) as tested up to the launcher UI, with a
-  screenshot.
+- README lists CachyOS, Manjaro (both KDE Plasma) and Pop!_OS (COSMIC) as
+  tested, with screenshots.
 - Troubleshooting documents the Wine/WebView2 cursor bug (WineHQ #58922):
   wrong or invisible pointer, stuck double arrow, and workarounds.
 - Troubleshooting documentation explains the launcher Network Test's
