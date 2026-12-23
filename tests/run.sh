@@ -293,6 +293,24 @@ sandbox bash -c '
   cmp "$HOME/downloads/source" "$HOME/downloads/dynamic"
 '
 
+# The Lutris runtime helper downloads nothing when all components exist.
+sandbox python3 - <<'PY'
+import subprocess
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as temporary:
+    runtime = Path(temporary) / "runtime"
+    for name in ("dxvk", "vkd3d", "dxvk-nvapi", "d3d_extras"):
+        for arch in ("x64", "x32"):
+            (runtime / name / "v1" / arch).mkdir(parents=True)
+    result = subprocess.run(
+        ["python3", "scripts/lutris-runtime.py", "--runtime-dir", str(runtime)],
+        capture_output=True, text=True, check=True,
+    )
+    assert result.stdout.count("already present") == 4, result.stdout
+PY
+
 # Lutris reads game configs from ~/.config/lutris when it exists, else from
 # the XDG data directory.
 sandbox bash -c '
