@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## v2.2.0 - 2026-12-24
+
 ### Added
 
 - README: tested systems now include CachyOS, Manjaro (KDE Plasma),
