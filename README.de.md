@@ -34,8 +34,10 @@ Debian/Ubuntu und Arch.
 - Fedora-basierte, Debian-basierte und Arch-basierte Distributionen sollten
   funktionieren, da sie dieselben Paketmanager verwenden. Sie sind nicht
   offiziell getestet.
-- Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite) werden noch nicht
-  unterstützt (wer weiß).
+- Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite): Bazzite (KDE
+  Plasma) wurde in einer VM bis zur Launcher-UI getestet. Fehlende Pakete
+  werden per `rpm-ostree` gelayert, was einen Neustart erfordern kann.
+  Silverblue und Kinoite sind nicht getestet.
 - Steam Deck wird ebenfalls nicht unterstützt. Für den Deck gibt es das
   unabhängige Projekt [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
   (Steam-basierter Installer mit eigenem gepatchten Proton-Runner), das Teile

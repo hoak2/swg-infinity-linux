@@ -74,6 +74,11 @@ find_umu_run() {
   command -v umu-run 2>/dev/null
 }
 
+# True on immutable/atomic systems (Fedora Atomic, Bazzite, Silverblue, ...).
+is_ostree() {
+  [[ -e /run/ostree-booted ]]
+}
+
 # Lutris keeps game configs in ~/.config/lutris if that directory exists and
 # in ~/.local/share/lutris otherwise (lutris/settings.py).
 lutris_config_games_dir() {

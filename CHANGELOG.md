@@ -5,6 +5,22 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- Immutable Fedora support (Bazzite, Silverblue, Kinoite): ostree systems are
+  detected and missing packages are layered with `rpm-ostree`; setup stops
+  and asks for a reboot when layers were added. Tested on Bazzite with KDE
+  Plasma in a VM up to the launcher UI.
+
+### Fixed
+
+- Lutris game configs are written to `~/.config/lutris` when that directory
+  exists (Lutris switches to it after the first GUI start). Previously Lutris
+  then reported "This game has no executable set".
+- A wine runner is ensured on immutable systems (`wine-core`), so Lutris can
+  start the game.
+- `p7zip` is accepted as `7zip` on immutable Fedora.
+
 ## v2.0.1 - 2026-12-22
 
 ### Added
