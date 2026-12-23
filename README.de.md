@@ -7,8 +7,8 @@ WebView2-Runtime installieren und nutzen, um auf
 [SWG Infinity](https://www.swginfinity.com/) zu spielen – dem größten und
 aktivsten Pre-Combat-Upgrade-(Pre-CU-)Star-Wars-Galaxies-Emulator-Server auf
 der Open-Source-Plattform SWGEmu. Ein Befehl installiert alles, was der
-Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedora,
-Debian/Ubuntu und Arch.
+Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedora
+(inklusive immutabler Varianten wie Bazzite), Debian/Ubuntu und Arch.
 
 ![Infinity Launcher unter Fedora 45](docs/launcher.png)
 
@@ -32,9 +32,9 @@ Debian/Ubuntu und Arch.
 - Auf x86_64 getestet: Fedora 45 (GNOME und KDE Plasma), Ubuntu 26.04 LTS und
   Arch Linux (KDE Plasma) sind voll funktionsfähig; Bazzite (KDE Plasma) wurde
   bis zur Launcher-UI getestet.
-- Fedora-basierte, Debian-basierte und Arch-basierte Distributionen sollten
-  funktionieren, da sie dieselben Paketmanager verwenden. Sie sind nicht
-  offiziell getestet.
+- Alle anderen Fedora-basierten, Debian-basierten und Arch-basierten
+  Distributionen sollten funktionieren, da sie dieselben Paketmanager
+  verwenden. Sie sind nicht offiziell getestet.
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite): Bazzite (KDE
   Plasma) wurde in einer VM bis zur Launcher-UI getestet. Fehlende Pakete
   werden per `rpm-ostree` gelayert, was einen Neustart erfordern kann.
