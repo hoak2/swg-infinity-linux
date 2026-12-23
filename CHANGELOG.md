@@ -5,12 +5,17 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## v2.1.0 - 2026-12-23
+
 ### Added
 
-- Immutable Fedora support (Bazzite, Silverblue, Kinoite): ostree systems are
-  detected and missing packages are layered with `rpm-ostree`; setup stops
-  and asks for a reboot when layers were added. Tested on Bazzite with KDE
-  Plasma in a VM up to the launcher UI.
+- **Immutable Fedora support** (Bazzite, Silverblue, Kinoite): ostree
+  systems are detected and missing packages are layered with `rpm-ostree`;
+  setup stops and asks for a reboot when layers were added. Tested on
+  Bazzite with KDE Plasma in a VM up to the launcher UI.
+- `scripts/lutris-runtime.py` installs the Lutris runtime components (DXVK,
+  VKD3D-Proton, DXVK-NVAPI, D3D Extras) without the graphical Lutris
+  interface.
 
 ### Fixed
 
