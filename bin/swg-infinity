@@ -561,6 +561,8 @@ wait_for_launcher_exit() {
 
 start() {
   check_for_update
+  prefix_is_initialized \
+    || die "Wine prefix is missing or incomplete: ${SWG_PREFIX}. Run './bin/swg-infinity setup' first."
   require_command lutris
   require_command openssl
   require_command python3

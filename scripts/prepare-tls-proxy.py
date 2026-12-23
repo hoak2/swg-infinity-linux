@@ -4,8 +4,10 @@ import argparse
 import hashlib
 import os
 import re
+import stat
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -19,6 +21,22 @@ def parse_args() -> argparse.Namespace:
 
 def run(command: list[str], env: dict[str, str]) -> None:
     subprocess.run(command, check=True, env=env, stdout=sys.stderr)
+
+
+def atomic_write_text(path: Path, text: str, errors: str = "strict") -> None:
+    mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o600
+    fd, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", errors=errors) as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 def format_hex_blob(data: bytes) -> str:
@@ -44,6 +62,7 @@ def certificate_blob(der_certificate: bytes, thumbprint: bytes) -> bytes:
 
 
 def main() -> None:
+    os.umask(0o077)
     args = parse_args()
     args.state_dir.mkdir(parents=True, exist_ok=True)
     os.chmod(args.state_dir, 0o700)
@@ -213,14 +232,17 @@ def main() -> None:
         "[Software\\\\Microsoft\\\\SystemCertificates\\\\ROOT"
         f"\\\\Certificates\\\\{thumbprint_hex}]"
     )
-    if key not in system_reg.read_text(encoding="utf-8", errors="replace"):
+    system_text = system_reg.read_text(encoding="utf-8", errors="surrogateescape")
+    if key not in system_text:
         timestamp = int(time.time())
         blob = certificate_blob(der_bytes, thumbprint)
-        with system_reg.open("a", encoding="utf-8") as registry:
-            registry.write(
-                f"\n#time={timestamp:x}\n\n{key} {timestamp}\n"
-                f'#time={timestamp:x}\n"Blob"=hex:{format_hex_blob(blob)}\n'
-            )
+        atomic_write_text(
+            system_reg,
+            system_text
+            + f"\n#time={timestamp:x}\n\n{key} {timestamp}\n"
+            f'#time={timestamp:x}\n"Blob"=hex:{format_hex_blob(blob)}\n',
+            errors="surrogateescape",
+        )
 
     user_reg = args.prefix / "user.reg"
     proxy_key = "[Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Internet Settings]"
@@ -239,7 +261,7 @@ def main() -> None:
     )
     text = section.sub("", text).rstrip("\n") + "\n"
     text += f"\n#time={timestamp:x}\n\n{proxy_block}"
-    user_reg.write_text(text, encoding="utf-8", errors="surrogateescape")
+    atomic_write_text(user_reg, text, errors="surrogateescape")
 
     print(ca_cert)
     print(server_cert)

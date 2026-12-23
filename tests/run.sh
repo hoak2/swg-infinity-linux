@@ -53,6 +53,21 @@ printf 'existing\n' > "${test_home}/.local/bin/swg-infinity"
 sandbox bash -c 'source bin/swg-infinity help >/dev/null; install_user_command'
 grep -Fxq existing "${test_home}/.local/bin/swg-infinity"
 
+# Starting without a complete Wine prefix must stop with a clear message
+# before prepare-tls-proxy.py touches the prefix.
+if sandbox bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  check_for_update() { :; }
+  require_command() { :; }
+  prefix_is_initialized() { return 1; }
+  start
+' > /dev/null 2> "${test_home}/start-prefix.err"; then
+  echo "start accepted a missing Wine prefix." >&2
+  exit 1
+fi
+grep -Fq "Wine prefix is missing or incomplete" "${test_home}/start-prefix.err"
+
 # Exercise the real package selection without running dnf or requiring Fedora.
 sandbox bash -c '
   set -Eeuo pipefail
@@ -357,6 +372,7 @@ sandbox bash -c '
 '
 
 sandbox python3 - <<'PY'
+import os
 import sqlite3
 import subprocess
 import tempfile
@@ -469,7 +485,9 @@ with tempfile.TemporaryDirectory() as temporary:
     proxy_prefix = temporary_path / "proxy-prefix"
     proxy_prefix.mkdir()
     (proxy_prefix / "user.reg").write_text('#arch=win64\n\n[Software\\\\Foo] 1\n"a"="b"\n', encoding="utf-8")
-    (proxy_prefix / "system.reg").write_text("", encoding="utf-8")
+    os.chmod(proxy_prefix / "user.reg", 0o640)
+    (proxy_prefix / "system.reg").write_bytes(b"#arch=win64\n\xff\n")
+    os.chmod(proxy_prefix / "system.reg", 0o644)
     for _ in range(2):
         subprocess.run(
             ["python3", "scripts/prepare-tls-proxy.py", str(temporary_path / "tls"), str(proxy_prefix)],
@@ -479,6 +497,15 @@ with tempfile.TemporaryDirectory() as temporary:
         )
     proxy_text = (proxy_prefix / "user.reg").read_text(encoding="utf-8")
     assert proxy_text.count("Internet Settings]") == 1 and '"a"="b"' in proxy_text
+    # Atomic writes preserve the original registry bytes and permissions.
+    assert b"\xff\n" in (proxy_prefix / "system.reg").read_bytes()
+    assert (proxy_prefix / "user.reg").stat().st_mode & 0o777 == 0o640
+    assert (proxy_prefix / "system.reg").stat().st_mode & 0o777 == 0o644
+    assert not list(proxy_prefix.glob(".*.reg.*")), "temporary registry file left behind"
+    # umask 0o077 protects the state directory and private keys from the start.
+    assert (temporary_path / "tls").stat().st_mode & 0o777 == 0o700
+    for name in ("ca.key", "server.key"):
+        assert (temporary_path / "tls" / name).stat().st_mode & 0o777 == 0o600
 PY
 
 sandbox python3 - "${ROOT}" <<'PY'

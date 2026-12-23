@@ -5,6 +5,14 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Fixed
+
+- `start` stops with a clear error when the Wine prefix is missing or
+  incomplete instead of failing inside `prepare-tls-proxy.py`.
+- `prepare-tls-proxy.py` writes `user.reg` and `system.reg` atomically and
+  preserves their permissions, and creates its state directory and private
+  keys with owner-only permissions from the start.
+
 ## v2.1.0 - 2026-12-23
 
 ### Added
