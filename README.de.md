@@ -91,6 +91,13 @@ Anschließend das Spiel starten:
 cd ~/swg-infinity-linux && ./bin/swg-infinity start
 ```
 
+Im Launcher anmelden, die Galaxie **SWG Infinity** auswählen und den Charakter
+wählen:
+
+| Galaxie auswählen | Charakter auswählen |
+| --- | --- |
+| ![Galaxie SWG Infinity auswählen](docs/game-galaxy-selection.png) | ![Charakter auswählen](docs/game-character-selection.png) |
+
 ### Manuelle Installation
 
 ```bash
