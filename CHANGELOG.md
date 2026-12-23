@@ -8,9 +8,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - README: the intro no longer repeats the support claim; the supported
-  systems are listed plainly in one section (Fedora 45, Ubuntu 26.04 LTS,
-  Arch Linux, CachyOS, Manjaro, Pop!_OS, Bazzite and other Fedora-, Debian-
-  and Arch-based distributions).
+  systems are listed by distribution family (Debian/Ubuntu with `apt`,
+  Fedora/RHEL with `dnf`/`rpm-ostree`, Arch with `pacman`).
 - Troubleshooting documents the Wine/WebView2 cursor bug (WineHQ #58922):
   wrong or invisible pointer, stuck double arrow, and workarounds.
 - Troubleshooting documentation explains the launcher Network Test's

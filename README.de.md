@@ -27,9 +27,13 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-Unterstützt auf x86_64: Fedora 45 (GNOME und KDE Plasma), Ubuntu 26.04 LTS,
-Arch Linux, CachyOS, Manjaro, Pop!_OS und Bazzite (KDE Plasma) sowie weitere
-Fedora-, Debian- und Arch-basierte Distributionen.
+Unterstützt auf x86_64 in allen großen Linux-Distributionsfamilien:
+
+- **Debian/Ubuntu (`apt`)**: Ubuntu 26.04 LTS, Pop!_OS
+- **Fedora/RHEL (`dnf`/`rpm-ostree`)**: Fedora 45 (GNOME und KDE Plasma), Nobara, Bazzite
+- **Arch (`pacman`)**: Arch Linux, CachyOS, Manjaro
+
+Andere Distributionen dieser Familien funktionieren möglicherweise ebenfalls.
 
 - Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite): Fehlende Pakete
   werden per `rpm-ostree` gelayert, was einen Neustart erfordern kann.
