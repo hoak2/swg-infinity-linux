@@ -29,8 +29,9 @@ Debian/Ubuntu und Arch.
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Auf x86_64 getestet und voll funktionsfähig: Fedora 45 (GNOME und KDE
-  Plasma), Ubuntu 26.04 LTS und Arch Linux (KDE Plasma).
+- Auf x86_64 getestet: Fedora 45 (GNOME und KDE Plasma), Ubuntu 26.04 LTS und
+  Arch Linux (KDE Plasma) sind voll funktionsfähig; Bazzite (KDE Plasma) wurde
+  bis zur Launcher-UI getestet.
 - Fedora-basierte, Debian-basierte und Arch-basierte Distributionen sollten
   funktionieren, da sie dieselben Paketmanager verwenden. Sie sind nicht
   offiziell getestet.
@@ -426,5 +427,6 @@ Sie behalten ihre eigenen Lizenzen. Die Lizenztexte und Hinweise stehen in
 Dieses inoffizielle Community-Projekt installiert und startet den
 SWG-Infinity-Launcher unter Linux. Es steht in keiner Verbindung zu SWG
 Infinity oder SWGEmu. Es ist voll funktionsfähig und wurde auf Fedora 45
-(GNOME und KDE Plasma), Ubuntu 26.04 LTS und Arch Linux (KDE Plasma) getestet.
+(GNOME und KDE Plasma), Ubuntu 26.04 LTS, Arch Linux (KDE Plasma) und Bazzite
+(bis zur Launcher-UI) getestet.
 Entwickelt mit Hilfe von GitHub Copilot.

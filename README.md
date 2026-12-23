@@ -28,8 +28,9 @@ Lutris. Runs on Fedora, Debian/Ubuntu and Arch.
 
 ## Supported systems and requirements
 
-- Tested and fully working on x86_64: Fedora 45 (GNOME and KDE Plasma),
-  Ubuntu 26.04 LTS and Arch Linux (KDE Plasma).
+- Tested on x86_64: Fedora 45 (GNOME and KDE Plasma), Ubuntu 26.04 LTS and
+  Arch Linux (KDE Plasma) are fully working; Bazzite (KDE Plasma) was tested
+  up to the launcher UI.
 - Fedora-based, Debian-based and Arch-based distributions are expected to
   work, because they use the same package managers. They are not officially
   tested.
@@ -409,5 +410,5 @@ their own licenses. The license texts and notices are in
 This is an unofficial community project that installs and runs the SWG
 Infinity launcher on Linux. It is not affiliated with SWG Infinity or SWGEmu.
 It is fully functional and was tested on Fedora 45 (GNOME and KDE Plasma),
-Ubuntu 26.04 LTS and Arch Linux (KDE Plasma). Created with the help of GitHub
-Copilot.
+Ubuntu 26.04 LTS, Arch Linux (KDE Plasma) and Bazzite (up to the launcher UI).
+Created with the help of GitHub Copilot.
