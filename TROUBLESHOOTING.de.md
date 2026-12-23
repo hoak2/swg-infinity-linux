@@ -60,8 +60,13 @@ D3D Extras).
 Runtime-Komponenten; Lutris lädt sie beim ersten grafischen Start herunter.
 
 **Lösung:** Lutris einmal in einer Grafiksitzung starten und die Komponenten
-herunterladen lassen (oder manuell nach `~/.local/share/lutris/runtime/`
-legen), dann SWG Infinity erneut starten.
+herunterladen lassen – oder ohne GUI installieren:
+
+```bash
+python3 scripts/lutris-runtime.py
+```
+
+Danach SWG Infinity erneut starten.
 
 ## Launcher meldet CDN-Fehler beim Spiel-Download
 

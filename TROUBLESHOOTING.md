@@ -57,8 +57,13 @@ D3D Extras).
 yet; Lutris downloads them on its first graphical start.
 
 **Solution:** Start Lutris once in a graphical session and let it download
-the components (or place them manually in `~/.local/share/lutris/runtime/`),
-then start SWG Infinity again.
+the components, or install them without a GUI:
+
+```bash
+python3 scripts/lutris-runtime.py
+```
+
+Then start SWG Infinity again.
 
 ## Launcher reports CDN errors when downloading the game
 
