@@ -182,6 +182,23 @@ the desktop scaling first (GNOME: Settings → Displays → Scale). The launcher
 scaling is described above. The Lutris game profile already sets
 `MouseWarpOverride: disable`, so no manual change is needed there.
 
+If the launcher shows the wrong mouse pointer – invisible, or stuck as a
+vertical double arrow – that is Wine bug
+[#58922](https://bugs.winehq.org/show_bug.cgi?id=58922): the launcher UI runs in
+`msedgewebview2.exe`, and WebView2 sets the cursor from a different process
+than the one owning the window. Wine cannot apply that pointer and keeps
+showing the last one set – often the window frame's resize cursor.
+
+Workarounds:
+
+- Open another Wine program in the same prefix (e.g. `notepad`), click into it
+  once and keep it open until the launcher window appears. It can be closed
+  afterwards.
+- Do not use a Wine virtual desktop – the resize cursor sticks there in
+  particular.
+- Long term only a patched Wine/Proton runner helps, falling back to the
+  standard arrow (patch in the Wine bug).
+
 ## Game too small or too large (zoom in game)
 
 ![Launcher: Settings, Quality of Life, Display & Scaling](docs/launcher-display-settings.png)

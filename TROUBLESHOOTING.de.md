@@ -181,12 +181,30 @@ Skalierung eingeführt und getestet wurde, wurden 1.8 bis 2.0 als gut lesbar get
 Fenster sehr groß. Läuft der Launcher beim Ändern noch, gilt der Wert erst
 nach dem nächsten Start.
 
-## Mauszeiger im Launcher versetzt
+## Mauszeiger im Launcher falsch (versetzt, unsichtbar oder Doppelpfeil)
 
 Liegt der Mauszeiger abseits der Stelle, auf die der Launcher reagiert, zuerst
 die Desktop-Skalierung prüfen (GNOME: Einstellungen → Anzeigen → Skalierung).
 Die Skalierung des Launchers ist oben beschrieben. Das Lutris-Spielprofil setzt
 `MouseWarpOverride: disable` bereits, dort ist keine manuelle Änderung nötig.
+
+Zeigt der Launcher einen falschen Mauszeiger – unsichtbar oder dauerhaft ein
+senkrechter Doppelpfeil –, ist das der Wine-Bug
+[#58922](https://bugs.winehq.org/show_bug.cgi?id=58922): Die
+Launcher-Oberfläche läuft in `msedgewebview2.exe`, und WebView2 setzt den
+Mauszeiger aus einem anderen Prozess, als dem das Fenster gehört. Wine kann
+diesen Zeiger nicht anwenden und zeigt stattdessen weiter den zuletzt
+gesetzten – oft den Resize-Zeiger des Fensterrahmens.
+
+Abhilfe:
+
+- Ein anderes Wine-Programm im selben Prefix öffnen (z. B. `notepad`), einmal
+  hineinklicken und offen lassen, bis das Launcher-Fenster erscheint. Danach
+  kann es geschlossen werden.
+- Keinen virtuellen Wine-Desktop verwenden – dort bleibt der Resize-Zeiger
+  besonders hartnäckig hängen.
+- Langfristig hilft nur ein gepatchter Wine-/Proton-Runner, der auf den
+  Standard-Pfeil zurückfällt (Patch im Wine-Bug).
 
 ## Spiel zu klein oder zu groß (Zoom im Spiel)
 

@@ -345,7 +345,7 @@ liegen in den jeweiligen Programmdaten.
 | Der Launcher meldet `CDN_UNAVAILABLE` oder abgebrochene Downloads | Das Spiel mit `./bin/swg-infinity start` starten, damit der Launcher den lokalen Proxy verwendet, oder `./bin/swg-infinity sync` ausführen. Siehe [Launcher meldet CDN-Fehler](TROUBLESHOOTING.de.md#launcher-meldet-cdn-fehler-beim-spiel-download) |
 | Die UMU-Installation schlägt fehl | Siehe [UMU-Installation schlägt fehl](TROUBLESHOOTING.de.md#umu-installation-schlägt-fehl) |
 | Launcher oder Spiel haben die falsche Größe | Siehe [Launcher-Skalierung](#launcher-skalierung) und [Spiel zu klein oder zu groß](TROUBLESHOOTING.de.md#spiel-zu-klein-oder-zu-groß-zoom-im-spiel) |
-| Der Mauszeiger ist im Launcher versetzt | Zuerst die Desktop-Skalierung prüfen. Das Lutris-Profil deaktiviert das Mouse-Warping bereits. |
+| Der Mauszeiger ist im Launcher versetzt oder falsch (z. B. Doppelpfeil) | Siehe [Mauszeiger im Launcher falsch](TROUBLESHOOTING.de.md#mauszeiger-im-launcher-falsch-versetzt-unsichtbar-oder-doppelpfeil) |
 | Netzwerktest meldet `Request timed out` für den Game Login Server | Fehlalarm, wenn der Server kein ICMP-Ping beantwortet; siehe [Netzwerktest: Game Login Server meldet Request timed out](TROUBLESHOOTING.de.md#netzwerktest-game-login-server-meldet-request-timed-out) |
 
 ## Bekannte Einschränkungen

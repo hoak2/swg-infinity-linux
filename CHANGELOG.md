@@ -7,6 +7,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Troubleshooting documents the Wine/WebView2 cursor bug (WineHQ #58922):
+  wrong or invisible pointer, stuck double arrow, and workarounds.
 - Troubleshooting documentation explains the launcher Network Test's
   `Game Login Server: Request timed out` message as an upstream ICMP-only
   false alarm on hosts that do not answer ping.
