@@ -197,7 +197,8 @@ Workarounds:
 - Do not use a Wine virtual desktop – the resize cursor sticks there in
   particular.
 - Long term only a patched Wine/Proton runner helps, falling back to the
-  standard arrow (patch in the Wine bug).
+  standard arrow (patch in the Wine bug). Hand, text and resize pointers then
+  stay the normal arrow, because Wine cannot read the other process's cursor.
 
 ## Game too small or too large (zoom in game)
 

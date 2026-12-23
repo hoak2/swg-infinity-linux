@@ -204,7 +204,9 @@ Abhilfe:
 - Keinen virtuellen Wine-Desktop verwenden – dort bleibt der Resize-Zeiger
   besonders hartnäckig hängen.
 - Langfristig hilft nur ein gepatchter Wine-/Proton-Runner, der auf den
-  Standard-Pfeil zurückfällt (Patch im Wine-Bug).
+  Standard-Pfeil zurückfällt (Patch im Wine-Bug). Hand-, Text- und
+  Resize-Zeiger bleiben dabei der normale Pfeil, weil Wine den Zeiger des
+  anderen Prozesses nicht lesen kann.
 
 ## Spiel zu klein oder zu groß (Zoom im Spiel)
 
