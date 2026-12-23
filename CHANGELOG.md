@@ -7,8 +7,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- README lists CachyOS, Manjaro (both KDE Plasma) and Pop!_OS (COSMIC) as
-  tested, with screenshots.
+- README: the intro no longer claims Fedora/Debian/Arch support; the tested
+  systems are listed in a table (Fedora, Ubuntu, Arch, CachyOS, Manjaro,
+  Pop!_OS, Bazzite) with screenshots.
 - Troubleshooting documents the Wine/WebView2 cursor bug (WineHQ #58922):
   wrong or invisible pointer, stuck double arrow, and workarounds.
 - Troubleshooting documentation explains the launcher Network Test's

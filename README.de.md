@@ -7,8 +7,7 @@ gepinnten WebView2 Fixed Version Runtime installieren und nutzen, um auf
 [SWG Infinity](https://www.swginfinity.com/) zu spielen – dem größten und
 aktivsten Pre-Combat-Upgrade-(Pre-CU-)Star-Wars-Galaxies-Emulator-Server auf
 der Open-Source-Plattform SWGEmu. Ein Befehl installiert alles, was der
-Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedora
-(inklusive immutabler Varianten wie Bazzite), Debian/Ubuntu und Arch.
+Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 
 ![Infinity Launcher unter Fedora 45](docs/launcher.png)
 
@@ -30,13 +29,22 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein. Läuft auf Fedor
 
 ## Unterstützte Systeme und Voraussetzungen
 
-- Voll funktionsfähig und auf x86_64 getestet: Fedora 45 (GNOME und KDE
-  Plasma), Ubuntu 26.04 LTS und Arch Linux (KDE Plasma).
+Auf x86_64 getestet:
+
+| Distribution | Desktop | Getestet |
+| --- | --- | --- |
+| Fedora 45 | GNOME, KDE Plasma | Setup, Launcher und Spielstart (echte Hardware) |
+| Ubuntu 26.04 LTS | GNOME | Setup, Launcher und Spielstart (VM) |
+| Arch Linux | KDE Plasma | Setup, Launcher und Spielstart (VM) |
+| CachyOS | KDE Plasma | Setup und Launcher (VM) |
+| Manjaro | KDE Plasma | Setup und Launcher (VM) |
+| Pop!_OS 26.04 | COSMIC | Setup und Launcher (VM) |
+| Bazzite | KDE Plasma | Setup und Launcher (VM) |
+
 - Andere Fedora-, Debian- und Arch-basierte Distributionen funktionieren
   möglicherweise, aber Paketnamen und -versionen unterscheiden sich; sie sind
   nicht offiziell getestet.
-- Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite): Bazzite (KDE
-  Plasma) wurde in einer VM bis zur Launcher-UI getestet. Fehlende Pakete
+- Immutable Fedora-Varianten (Bazzite, Silverblue, Kinoite): Fehlende Pakete
   werden per `rpm-ostree` gelayert, was einen Neustart erfordern kann.
   Silverblue und Kinoite sind nicht getestet.
 - Das Steam Deck wird nicht unterstützt. Für den Deck gibt es das unabhängige
@@ -65,7 +73,7 @@ nötig. Alle Befehle als normaler Benutzer ausführen, nicht als root.
 | Fedora 45 | KDE Plasma | ![Launcher unter Fedora 45 KDE Plasma](docs/launcher-fedora-kde.png) |
 | Ubuntu 26.04 LTS | GNOME | ![Launcher unter Ubuntu 26.04 LTS GNOME](docs/launcher-ubuntu-gnome.png) |
 | Arch Linux | KDE Plasma | ![Launcher unter Arch Linux KDE Plasma](docs/launcher-arch-kde.png) |
-| Bazzite (bis zur Launcher-UI) | KDE Plasma | ![Launcher unter Bazzite KDE Plasma](docs/launcher-bazzite-kde.png) |
+| Bazzite | KDE Plasma | ![Launcher unter Bazzite KDE Plasma](docs/launcher-bazzite-kde.png) |
 
 </details>
 

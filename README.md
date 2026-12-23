@@ -7,8 +7,7 @@ a pinned WebView2 Fixed Version Runtime, to play on
 [SWG Infinity](https://www.swginfinity.com/) – the largest and most active
 Pre-Combat Upgrade (Pre-CU) Star Wars Galaxies emulator server, running on the
 open-source SWGEmu platform. One command installs everything the Windows
-launcher needs and registers the game in Lutris. Runs on Fedora (including
-immutable variants such as Bazzite), Debian/Ubuntu and Arch.
+launcher needs and registers the game in Lutris.
 
 ![Infinity Launcher on Fedora 45](docs/launcher.png)
 
@@ -30,13 +29,22 @@ immutable variants such as Bazzite), Debian/Ubuntu and Arch.
 
 ## Supported systems and requirements
 
-- Fully working and tested on x86_64: Fedora 45 (GNOME and KDE Plasma),
-  Ubuntu 26.04 LTS and Arch Linux (KDE Plasma).
+Tested on x86_64:
+
+| Distribution | Desktop | Tested |
+| --- | --- | --- |
+| Fedora 45 | GNOME, KDE Plasma | setup, launcher and game start (real hardware) |
+| Ubuntu 26.04 LTS | GNOME | setup, launcher and game start (VM) |
+| Arch Linux | KDE Plasma | setup, launcher and game start (VM) |
+| CachyOS | KDE Plasma | setup and launcher (VM) |
+| Manjaro | KDE Plasma | setup and launcher (VM) |
+| Pop!_OS 26.04 | COSMIC | setup and launcher (VM) |
+| Bazzite | KDE Plasma | setup and launcher (VM) |
+
 - Other Fedora-based, Debian-based and Arch-based distributions may work, but
   package names and versions differ, so they are not officially tested.
-- Immutable Fedora variants (Bazzite, Silverblue, Kinoite): Bazzite (KDE
-  Plasma) was tested in a VM up to the launcher UI. Missing packages are
-  layered with `rpm-ostree`, which can require a reboot. Silverblue and
+- Immutable Fedora variants (Bazzite, Silverblue, Kinoite): missing packages
+  are layered with `rpm-ostree`, which can require a reboot. Silverblue and
   Kinoite are not tested.
 - The Steam Deck is not supported. For the Deck, use the independent project
   [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
@@ -65,7 +73,7 @@ Run all commands as a regular user, not as root.
 | CachyOS | KDE Plasma | ![Launcher on CachyOS KDE Plasma](docs/launcher-cachyos-kde.png) |
 | Manjaro | KDE Plasma | ![Launcher on Manjaro KDE Plasma](docs/launcher-manjaro-kde.png) |
 | Pop!_OS | COSMIC | ![Launcher on Pop!_OS COSMIC](docs/launcher-popos-cosmic.png) |
-| Bazzite (up to the launcher UI) | KDE Plasma | ![Launcher on Bazzite KDE Plasma](docs/launcher-bazzite-kde.png) |
+| Bazzite | KDE Plasma | ![Launcher on Bazzite KDE Plasma](docs/launcher-bazzite-kde.png) |
 
 </details>
 
