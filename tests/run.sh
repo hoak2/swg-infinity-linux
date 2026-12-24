@@ -174,6 +174,28 @@ sandbox bash -c '
   install_packages
 '
 
+# Same for the openSUSE package selection (zypper).
+sandbox bash -c '
+  set -Eeuo pipefail
+  source bin/swg-infinity help >/dev/null
+  detect_distro() { echo suse; }
+  check_distro() { :; }
+  require_command() { :; }
+  run_as_root() {
+    if [[ "$1" == zypper ]]; then
+      shift
+      [[ "$1" == --non-interactive && "$2" == install ]] || return 1
+      shift 2
+      for package in glibc-32bit libgnutls30-32bit Mesa-libGL1-32bit Mesa-dri-32bit libvulkan1-32bit; do
+        printf "%s\n" "$@" | grep -Fxq "$package" || return 1
+      done
+    else
+      return 1
+    fi
+  }
+  install_packages
+'
+
 # Prefix creation requires UMU and never falls back to plain Wine.
 sandbox bash -c '
   set -Eeuo pipefail

@@ -49,6 +49,7 @@ detect_distro() {
     *" fedora "*|*" rhel "*|*" centos "*) printf 'fedora' ;;
     *" ubuntu "*|*" debian "*|*" linuxmint "*) printf 'debian' ;;
     *" arch "*|*" cachyos "*|*" endeavouros "*|*" manjaro "*) printf 'arch' ;;
+    *" suse "*|*" opensuse "*) printf 'suse' ;;
     *) printf 'unknown' ;;
   esac
 }
@@ -74,11 +75,16 @@ check_distro() {
         warn "Detected ${os_id:-unknown}; tested on Arch Linux, other Arch-based distributions may work."
       fi
       ;;
+    suse)
+      if [[ "${os_id}" != "opensuse-tumbleweed" ]]; then
+        warn "Detected ${os_id:-unknown}; tested on openSUSE Tumbleweed, other SUSE distributions may work."
+      fi
+      ;;
     *)
-      die "Unsupported distribution: ${os_id:-unknown}. Supported are Fedora-based, Debian/Ubuntu-based and Arch-based distributions."
+      die "Unsupported distribution: ${os_id:-unknown}. Supported are Fedora-based, Debian/Ubuntu-based, Arch-based and SUSE-based distributions."
       ;;
   esac
-  if [[ "${os_id}" != "fedora" && "${os_id}" != "ubuntu" ]]; then
+  if [[ "${os_id}" != "fedora" && "${os_id}" != "ubuntu" && "${os_id}" != "arch" && "${os_id}" != "opensuse-tumbleweed" ]]; then
     warn "Detected ${os_id:-unknown}; this is not officially tested but may work."
   fi
 }
@@ -220,12 +226,43 @@ install_packages_arch() {
   run_as_root pacman -S --needed --noconfirm "${packages[@]}"
 }
 
+install_packages_suse() {
+  require_command zypper
+  local packages=(
+    lutris
+    curl
+    jq
+    python3
+    python3-Pillow
+    coreutils
+    file
+    tar
+    xz
+    7zip
+    openssl
+    unzip
+    glibc-32bit
+    libgnutls30-32bit
+    Mesa-libGL1-32bit
+    Mesa-dri
+    Mesa-dri-32bit
+    Mesa
+    libvulkan1
+    libvulkan1-32bit
+    libvulkan_lvp
+    Mesa-vulkan-device-select
+  )
+  log "Installing system packages ..."
+  run_as_root zypper --non-interactive install "${packages[@]}"
+}
+
 install_packages() {
   check_distro
   case "$(detect_distro)" in
     fedora) install_packages_fedora ;;
     debian) install_packages_debian ;;
     arch) install_packages_arch ;;
+    suse) install_packages_suse ;;
     *) die "Unsupported distribution." ;;
   esac
 }
