@@ -92,10 +92,12 @@ lutris_config_games_dir() {
 run_as_root() {
   if [[ "${EUID}" -eq 0 ]]; then
     "$@"
+  elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    sudo "$@"
   elif command -v pkexec >/dev/null 2>&1; then
     pkexec "$@"
   else
-    die "pkexec is required to install packages."
+    die "pkexec or passwordless sudo is required to install packages."
   fi
 }
 
