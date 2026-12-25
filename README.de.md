@@ -64,7 +64,7 @@ nötig. Alle Befehle als normaler Benutzer ausführen, nicht als root.
 | Fedora 45 | KDE Plasma | ![Launcher unter Fedora 45 KDE Plasma](docs/launcher-fedora-kde.png) |
 | Ubuntu 26.04 LTS | GNOME | ![Launcher unter Ubuntu 26.04 LTS GNOME](docs/launcher-ubuntu-gnome.png) |
 | Arch Linux | KDE Plasma | ![Launcher unter Arch Linux KDE Plasma](docs/launcher-arch-kde.png) |
-| openSUSE Tumbleweed | GNOME | ![Launcher unter openSUSE Tumbleweed GNOME](docs/launcher-suse-gnome.png) |
+| openSUSE Tumbleweed | GNOME | ![Launcher unter openSUSE Tumbleweed GNOME](docs/launcher-suse-gnome.png?v=2) |
 | Bazzite | KDE Plasma | ![Launcher unter Bazzite KDE Plasma](docs/launcher-bazzite-kde.png) |
 
 </details>

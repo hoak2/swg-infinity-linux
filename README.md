@@ -62,7 +62,7 @@ Run all commands as a regular user, not as root.
 | Fedora 45 | KDE Plasma | ![Launcher on Fedora 45 KDE Plasma](docs/launcher-fedora-kde.png) |
 | Ubuntu 26.04 LTS | GNOME | ![Launcher on Ubuntu 26.04 LTS GNOME](docs/launcher-ubuntu-gnome.png) |
 | Arch Linux | KDE Plasma | ![Launcher on Arch Linux KDE Plasma](docs/launcher-arch-kde.png) |
-| openSUSE Tumbleweed | GNOME | ![Launcher on openSUSE Tumbleweed GNOME](docs/launcher-suse-gnome.png) |
+| openSUSE Tumbleweed | GNOME | ![Launcher on openSUSE Tumbleweed GNOME](docs/launcher-suse-gnome.png?v=2) |
 | CachyOS | KDE Plasma | ![Launcher on CachyOS KDE Plasma](docs/launcher-cachyos-kde.png) |
 | Manjaro | KDE Plasma | ![Launcher on Manjaro KDE Plasma](docs/launcher-manjaro-kde.png) |
 | Pop!_OS | COSMIC | ![Launcher on Pop!_OS COSMIC](docs/launcher-popos-cosmic.png) |
