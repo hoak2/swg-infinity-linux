@@ -381,8 +381,8 @@ icon (only with `steam-add`) and to check this repository for updates. They do
 not collect or send usage data.
 
 **Changes to the system.** Besides the files in your home directory, the setup
-installs the system packages with `dnf` (Fedora), `apt` (Debian/Ubuntu) or
-`pacman` (Arch), adds the 32-bit i386 architecture on Debian/Ubuntu
+installs the system packages with `dnf` (Fedora), `apt` (Debian/Ubuntu),
+`pacman` (Arch) or `zypper` (openSUSE/SUSE), adds the 32-bit i386 architecture on Debian/Ubuntu
 (`dpkg --add-architecture i386`), enables the `multilib` repository in
 `/etc/pacman.conf` on Arch if needed, and adds an entry to the Lutris
 database. Only `steam-add` changes Steam's `shortcuts.vdf`, after creating a

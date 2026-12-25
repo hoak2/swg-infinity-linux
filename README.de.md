@@ -396,8 +396,9 @@ Laden des Steam-Icons (nur bei `steam-add`) und zum Prüfen, ob es Updates für
 dieses Repository gibt. Es werden keine Nutzungsdaten gesammelt oder gesendet.
 
 **Änderungen am System.** Neben den Dateien im Home-Verzeichnis installiert das
-Setup die Systempakete mit `dnf` (Fedora), `apt` (Debian/Ubuntu) bzw. `pacman`
-(Arch), aktiviert auf Debian/Ubuntu die 32-Bit-Architektur i386
+Setup die Systempakete mit `dnf` (Fedora), `apt` (Debian/Ubuntu), `pacman`
+(Arch) oder `zypper` (openSUSE/SUSE), aktiviert auf Debian/Ubuntu die
+32-Bit-Architektur i386
 (`dpkg --add-architecture i386`), aktiviert auf Arch bei Bedarf das
 `multilib`-Repository in `/etc/pacman.conf` und trägt das Spiel in die
 Lutris-Datenbank ein. Nur `steam-add` verändert die Datei `shortcuts.vdf` von
