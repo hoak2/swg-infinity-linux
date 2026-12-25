@@ -65,6 +65,10 @@ nötig. Alle Befehle als normaler Benutzer ausführen, nicht als root.
 | Ubuntu 26.04 LTS | GNOME | ![Launcher unter Ubuntu 26.04 LTS GNOME](docs/launcher-ubuntu-gnome.png) |
 | Arch Linux | KDE Plasma | ![Launcher unter Arch Linux KDE Plasma](docs/launcher-arch-kde.png) |
 | openSUSE Tumbleweed | GNOME | ![Launcher unter openSUSE Tumbleweed GNOME](docs/launcher-suse-gnome.png?v=2) |
+| CachyOS | KDE Plasma | ![Launcher unter CachyOS KDE Plasma](docs/launcher-cachyos-kde.png) |
+| Manjaro | KDE Plasma | ![Launcher unter Manjaro KDE Plasma](docs/launcher-manjaro-kde.png) |
+| Pop!_OS | COSMIC | ![Launcher unter Pop!_OS COSMIC](docs/launcher-popos-cosmic.png) |
+| Nobara | KDE Plasma | ![Launcher unter Nobara KDE Plasma](docs/launcher-nobara-kde.png) |
 | Bazzite | KDE Plasma | ![Launcher unter Bazzite KDE Plasma](docs/launcher-bazzite-kde.png) |
 
 </details>
