@@ -7,10 +7,14 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- openSUSE Tumbleweed support: package installation via `zypper`,
-  distribution detection, and a passwordless sudo fallback in `run_as_root`
-  for headless/SSH environments. README lists openSUSE Tumbleweed as
-  successfully tested, with a launcher screenshot.
+- openSUSE Tumbleweed support: the SUSE family is detected from
+  `/etc/os-release` and system packages are installed with `zypper` (Lutris,
+  curl, jq, Pillow, 7zip, openssl, 32-bit Mesa and Vulkan libraries, and
+  more).
+- Distribution detection recognizes openSUSE Tumbleweed; other SUSE-based
+  distributions are detected and shown a warning.
+- README: openSUSE Tumbleweed is listed as successfully tested, with a
+  launcher screenshot.
 
 ## v2.2.0 - 2026-12-24
 
