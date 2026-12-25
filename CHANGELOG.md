@@ -13,6 +13,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   more).
 - Distribution detection recognizes openSUSE Tumbleweed; other SUSE-based
   distributions are detected and shown a warning.
+- `install.sh` accepts SUSE-based distributions too.
 - README: openSUSE Tumbleweed is listed as successfully tested, with a
   launcher screenshot.
 
