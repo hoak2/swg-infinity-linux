@@ -5,6 +5,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- openSUSE Tumbleweed support: package installation via `zypper`,
+  distribution detection, and a passwordless sudo fallback in `run_as_root`
+  for headless/SSH environments. README lists openSUSE Tumbleweed as
+  successfully tested, with a launcher screenshot.
+
 ## v2.2.0 - 2026-12-24
 
 ### Added

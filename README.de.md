@@ -32,6 +32,7 @@ Erfolgreich getestet auf x86_64 in allen großen Linux-Distributionsfamilien:
 - **Debian/Ubuntu (`apt`)**: Ubuntu 26.04 LTS, Pop!_OS
 - **Fedora/RHEL (`dnf`/`rpm-ostree`)**: Fedora 45 (GNOME und KDE Plasma), Nobara, Bazzite
 - **Arch (`pacman`)**: Arch Linux, CachyOS, Manjaro
+- **openSUSE/SUSE (`zypper`)**: openSUSE Tumbleweed
 
 Andere Distributionen dieser Familien funktionieren möglicherweise ebenfalls.
 
