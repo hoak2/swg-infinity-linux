@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## v2.5.0 - 2026-12-26
+
 ### Added
 
 - New command `version` (and `make version`) prints the project version from
