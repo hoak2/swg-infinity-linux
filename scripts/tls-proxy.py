@@ -5,6 +5,7 @@ import hashlib
 import http.client
 import json
 import os
+import shutil
 import socket
 import socketserver
 import ssl
@@ -227,6 +228,45 @@ class ProxyHandler(socketserver.StreamRequestHandler):
 
         # Cache hit: serve immediately without downloading.
         if destination.is_file() and self.server.md5sum(destination) == expected_md5:
+            if head:
+                self._respond_head(destination.stat().st_size)
+                return
+            self._respond_file(destination, headers)
+            return
+
+        # Local copy: if the same file (matching checksum) already exists in a
+        # sibling branch's cache (e.g. live <-> tc), copy it locally instead of
+        # downloading it again. This saves bandwidth and time when switching
+        # between the Live and Test Center branches.
+        sibling_copied = False
+        for other_branch in MANIFESTS:
+            if other_branch == branch:
+                continue
+            try:
+                other_destination = self.server.safe_destination(name, other_branch)
+            except (RuntimeError, ValueError):
+                continue
+            if not other_destination.is_file():
+                continue
+            try:
+                if self.server.md5sum(other_destination) != expected_md5:
+                    continue
+            except OSError:
+                continue
+            try:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if destination.exists() or destination.is_symlink():
+                    destination.unlink()
+                try:
+                    os.link(other_destination, destination)
+                except OSError:
+                    shutil.copyfile(other_destination, destination)
+                sibling_copied = True
+                break
+            except OSError:
+                continue
+
+        if sibling_copied:
             if head:
                 self._respond_head(destination.stat().st_size)
                 return

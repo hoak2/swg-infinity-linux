@@ -21,6 +21,10 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   trusted when its bytes still match the pinned `SWG_UMU_RUN_SHA256`; a
   tampered or half-written copy is reinstalled automatically. Installation
   is now atomic (temporary file + rename) and re-verified after install.
+- Local TLS proxy: when switching between the Live and Test Center branches,
+  a game file that already exists in the sibling branch's cache with a
+  matching checksum is copied (hard-linked) locally instead of being
+  downloaded again, saving bandwidth and time.
 
 ## v2.3.0 - 2026-12-26
 
