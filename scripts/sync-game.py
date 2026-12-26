@@ -103,10 +103,14 @@ def candidate_roots(target: Path, cache: Path) -> list[Path]:
     # Proxy cache (files/live, files/tc) - same cache root as this sync.
     roots.append(cache / "files" / "live")
     roots.append(cache / "files" / "tc")
-    # De-duplicate while preserving order.
+    # Only keep roots that actually exist as directories: there is nothing
+    # to find in a missing or non-directory path, and stat-ing them later
+    # would only waste time or raise avoidable errors.
     seen: set[Path] = set()
     unique: list[Path] = []
     for root in roots:
+        if not root.is_dir():
+            continue
         try:
             resolved = root.resolve()
         except (OSError, RuntimeError):
@@ -125,6 +129,8 @@ def locate_local_copy(name: str, expected_md5: str, roots: list[Path]) -> Path |
     stays fast even on large home directories.
     """
     for root in roots:
+        if not root.is_dir():
+            continue
         for candidate in (
             root / name,
             root / "Live" / name,
