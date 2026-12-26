@@ -744,6 +744,7 @@ check_prerequisites() {
       ;;
     debian) package_manager=apt-get; install_hint="sudo apt install libc6:i386" ;;
     arch) package_manager=pacman; install_hint="sudo pacman -S lib32-glibc (multilib)" ;;
+    suse) package_manager=zypper; install_hint="sudo zypper install glibc-32bit" ;;
     *) package_manager=; install_hint="" ;;
   esac
   local missing=0
