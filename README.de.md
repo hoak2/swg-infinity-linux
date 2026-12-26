@@ -1,5 +1,7 @@
 [English](README.md) | **Deutsch**
 
+[![CI](https://github.com/hoak2/swg-infinity-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/hoak2/swg-infinity-linux/actions/workflows/ci.yml) [![Neuestes Release](https://img.shields.io/github/v/release/hoak2/swg-infinity-linux)](https://github.com/hoak2/swg-infinity-linux/releases/latest) [![Lizenz: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 # SWG Infinity Launcher unter Linux
 
 Den **SWG Infinity**-Launcher unter Linux mit Lutris, Proton und einer
@@ -9,7 +11,24 @@ aktivsten Pre-Combat-Upgrade-(Pre-CU-)Star-Wars-Galaxies-Emulator-Server auf
 der Open-Source-Plattform SWGEmu. Ein Befehl installiert alles, was der
 Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 
-![SWG Infinity unter Linux](docs/designer.png)
+![SWG Infinity unter Linux](docs/designer.webp)
+
+## Inhalt
+
+- [Funktionen](#funktionen)
+- [Unterstützte Systeme und Voraussetzungen](#unterstützte-systeme-und-voraussetzungen)
+- [Installation](#installation)
+- [Bedienung](#bedienung)
+- [Launcher-Skalierung](#launcher-skalierung)
+- [Updates und Deinstallation](#updates-und-deinstallation)
+- [Fehlerbehebung](#fehlerbehebung)
+- [Bekannte Einschränkungen](#bekannte-einschränkungen)
+- [Sicherheit und Datenschutz](#sicherheit-und-datenschutz)
+- [Sicherheit](#sicherheit)
+- [Support und Feedback](#support-und-feedback)
+- [Mitwirken](#mitwirken)
+- [Entwicklung und Tests](#entwicklung-und-tests)
+- [Lizenz und Drittanbieter-Komponenten](#lizenz-und-drittanbieter-komponenten)
 
 ## Funktionen
 
@@ -22,6 +41,8 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
   lokalen Proxy.
 - Optionale Steam-Verknüpfung, einstellbare Launcher-Skalierung und eine
   Installationsprüfung (`doctor`).
+- Trägt SWG Infinity mit einem Desktop-Eintrag in das Anwendungsmenü ein und
+  kann mit `hide-clutter` die eingebauten Wine-Hilfseinträge ausblenden.
 - Wieder entfernbar: `uninstall` entfernt Prefix, Runner, WebView2-Runtime,
   Proxy-Zertifikate und den Download-Cache.
 
@@ -194,6 +215,8 @@ Datei existiert; damit funktionieren die Befehle aus jedem Verzeichnis, sofern
 | `./bin/swg-infinity doctor` | Prüft die Installation und listet Fehler |
 | `./bin/swg-infinity check` | Prüft die Voraussetzungen, ohne etwas zu ändern |
 | `./bin/swg-infinity scale` | Zeigt oder ändert die Launcher-Skalierung |
+| `./bin/swg-infinity hide-clutter` | Blendet Wine-Hilfseinträge (WordPad, Minesweeper, ...) im Anwendungsmenü aus |
+| `./bin/swg-infinity version` | Zeigt die installierte Version |
 | `./bin/swg-infinity self-update` | Aktualisiert dieses Werkzeug per `git pull` |
 | `./bin/swg-infinity steam-add` | Trägt das Spiel in Steam als Nicht-Steam-Spiel ein |
 | `./bin/swg-infinity uninstall` | Entfernt die Installation |
@@ -202,7 +225,7 @@ Vor dem ersten Setup meldet `check` auch Programme als fehlend, die das Setup
 selbst installiert.
 
 `make` stellt diese Ziele bereit: `setup`, `update`, `start`, `sync`,
-`doctor`, `check` und `test`.
+`doctor`, `check`, `version`, `hide-clutter` und `test`.
 
 ### Steam-Verknüpfung
 
@@ -412,6 +435,41 @@ Steam, zuvor wird eine Sicherung angelegt.
 
 Siehe [SECURITY.de.md](SECURITY.de.md) für die Verifikation von Downloads,
 Speicherorte für Daten und Schlüssel sowie Meldung von Schwachstellen.
+
+## Support und Feedback
+
+Fehlerberichte und Fragen sind in den
+[GitHub-Issues](https://github.com/hoak2/swg-infinity-linux/issues) willkommen.
+Für vermutete Sicherheitslücken bitte kein öffentliches Issue öffnen, sondern
+privat melden, wie in [SECURITY.de.md](SECURITY.de.md#sicherheitsproblem-melden)
+beschrieben.
+
+Bei einem Fehlerbericht bitte die Ausgabe von `./bin/swg-infinity version` und
+`./bin/swg-infinity doctor`, die Distribution und den Desktop sowie die
+relevanten Log-Zeilen angeben.
+
+## Mitwirken
+
+Siehe [CONTRIBUTING.md](CONTRIBUTING.md) (englisch) für Entwicklungsumgebung,
+Konventionen und Release-Checkliste. Kurzfassung: auf einem `feature/*`-Branch
+von `develop` entwickeln, englische und deutsche Doku synchron halten, einen
+Changelog-Eintrag unter `## Unreleased` ergänzen und die Tests laufen lassen.
+
+## Entwicklung und Tests
+
+- [CHANGELOG.md](CHANGELOG.md) listet alle Änderungen pro Release.
+- [docs/TESTPLAN.de.md](docs/TESTPLAN.de.md) beschreibt den Testplan und die
+  Test-VMs.
+- [TROUBLESHOOTING.de.md](TROUBLESHOOTING.de.md) behandelt bekannte Probleme
+  und Lösungen.
+
+Die lokalen Prüfungen im Repository-Verzeichnis ausführen:
+
+```bash
+bash tests/run.sh
+python3 tests/proxy_loopback.py
+python3 tests/check_docs.py
+```
 
 ## Lizenz und Drittanbieter-Komponenten
 

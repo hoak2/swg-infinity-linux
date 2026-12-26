@@ -5,6 +5,35 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- New command `version` (and `make version`) prints the project version from
+  `CHANGELOG.md`; `doctor` also shows it.
+- New `make` target `hide-clutter`.
+- `CONTRIBUTING.md`, GitHub issue templates (bug report, feature request) and
+  "Support and feedback" / "Contributing" / "Development and testing" sections
+  in both READMEs.
+- `tests/check_docs.py` (run in CI and by `make test`) checks relative Markdown
+  links and anchors, CLI/README and Makefile/README parity, and unused
+  documentation images.
+- README: CI, release and license badges plus a table of contents; links to
+  `CHANGELOG.md` and the test plan.
+
+### Changed
+
+- README (English and German): documented `hide-clutter`, the desktop entry
+  and the `version` command.
+- `SECURITY.md` / `SECURITY.de.md`: aligned the list of contacted hosts and
+  proxy allowlist with README and `config/default.env`; vulnerability reporting
+  now points to GitHub private vulnerability reporting.
+- `docs/TESTPLAN.md` / `docs/TESTPLAN.de.md`: updated to v2.4.2 and added
+  openSUSE Tumbleweed.
+- `tests/run.sh` now also checks Python syntax and runs `tests/check_docs.py`,
+  so CI covers both without extra steps.
+- Reduced documentation image size: the header image is WebP instead of PNG;
+  optimized `steam-artwork.png` and `launcher-display-settings.png`; removed
+  the unused `docs/launcher.png`.
+
 ## v2.4.2 - 2026-12-26
 
 ### Added

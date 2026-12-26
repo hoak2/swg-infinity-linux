@@ -1,5 +1,7 @@
 **English** | [Deutsch](README.de.md)
 
+[![CI](https://github.com/hoak2/swg-infinity-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/hoak2/swg-infinity-linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/hoak2/swg-infinity-linux)](https://github.com/hoak2/swg-infinity-linux/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 # SWG Infinity Launcher on Linux
 
 Install and use the **SWG Infinity** launcher on Linux with Lutris, Proton and
@@ -9,7 +11,24 @@ Pre-Combat Upgrade (Pre-CU) Star Wars Galaxies emulator server, running on the
 open-source SWGEmu platform. One command installs everything the Windows
 launcher needs and registers the game in Lutris.
 
-![SWG Infinity on Linux](docs/designer.png)
+![SWG Infinity on Linux](docs/designer.webp)
+
+## Contents
+
+- [Features](#features)
+- [Supported systems and requirements](#supported-systems-and-requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Launcher scaling](#launcher-scaling)
+- [Updates and uninstallation](#updates-and-uninstallation)
+- [Troubleshooting](#troubleshooting)
+- [Known limitations](#known-limitations)
+- [Security and privacy](#security-and-privacy)
+- [Security](#security)
+- [Support and feedback](#support-and-feedback)
+- [Contributing](#contributing)
+- [Development and testing](#development-and-testing)
+- [License and third-party components](#license-and-third-party-components)
 
 ## Features
 
@@ -22,6 +41,8 @@ launcher needs and registers the game in Lutris.
   local proxy.
 - Optional Steam shortcut, adjustable launcher scaling and an installation
   check (`doctor`).
+- Adds SWG Infinity to the application menu with a desktop entry and can hide
+  Wine's built-in helper entries with `hide-clutter`.
 - Removable: `uninstall` removes the prefix, runner, WebView2 runtime, proxy
   certificates and the download cache.
 
@@ -187,6 +208,8 @@ any directory as long as `~/.local/bin` is in your `PATH`.
 | `./bin/swg-infinity doctor` | Checks the installation and lists errors |
 | `./bin/swg-infinity check` | Checks the prerequisites without changing anything |
 | `./bin/swg-infinity scale` | Shows or changes the launcher scaling |
+| `./bin/swg-infinity hide-clutter` | Hides Wine's built-in helper entries (WordPad, Minesweeper, ...) from the application menu |
+| `./bin/swg-infinity version` | Shows the installed version |
 | `./bin/swg-infinity self-update` | Updates this tool with `git pull` |
 | `./bin/swg-infinity steam-add` | Adds the game to Steam as a non-Steam game |
 | `./bin/swg-infinity uninstall` | Removes the installation |
@@ -195,7 +218,7 @@ Before the first setup, `check` also reports programs as missing that the
 setup installs itself.
 
 `make` provides these targets: `setup`, `update`, `start`, `sync`, `doctor`,
-`check` and `test`.
+`check`, `version`, `hide-clutter` and `test`.
 
 ### Steam shortcut
 
@@ -392,6 +415,39 @@ backup.
 
 See [SECURITY.md](SECURITY.md) for how downloads are verified, where data and
 keys are stored, and how to report a vulnerability.
+
+## Support and feedback
+
+Bug reports and questions are welcome in the
+[GitHub issues](https://github.com/hoak2/swg-infinity-linux/issues). Please do
+not open a public issue for a suspected security vulnerability; report it
+privately as described in [SECURITY.md](SECURITY.md#reporting-a-security-issue).
+
+When reporting a problem, include the output of `./bin/swg-infinity version`
+and `./bin/swg-infinity doctor`, your distribution and desktop, and the
+relevant log lines.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, coding
+conventions and release checklist. In short: develop on a `feature/*` branch
+from `develop`, keep the English and German documentation in sync, add a
+changelog entry under `## Unreleased` and make sure the tests pass.
+
+## Development and testing
+
+- [CHANGELOG.md](CHANGELOG.md) lists all changes per release.
+- [docs/TESTPLAN.md](docs/TESTPLAN.md) describes the test plan and the test
+  VMs.
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) covers known problems and fixes.
+
+Run the local checks from the repository directory:
+
+```bash
+bash tests/run.sh
+python3 tests/proxy_loopback.py
+python3 tests/check_docs.py
+```
 
 ## License and third-party components
 

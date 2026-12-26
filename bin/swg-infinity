@@ -30,6 +30,7 @@ Commands:
   scale      Show or change launcher scaling (e.g. scale 1.5, scale reset)
   hide-clutter  Hide Wine's built-in helper entries (WordPad, Minesweeper, ...)
                  from the application menu
+  version    Show the installed version
   self-update Update this tool using git pull
   uninstall  Remove everything (options: --yes, --keep-prefix, --keep-cache)
   steam-add  Add SWG Infinity to Steam as a non-Steam game (offers to close and restart Steam)
@@ -804,9 +805,15 @@ start() {
   fi
 }
 
+version() {
+  printf 'swg-infinity-linux %s\n' "$(swg_version)"
+}
+
 doctor() {
   local failures=0
   local status
+
+  log "Version: $(swg_version)"
 
   status=ok
   for command in curl file jq lutris openssl 7z sha256sum unzip python3 tar; do
@@ -1141,6 +1148,9 @@ case "${1:-help}" in
     ;;
   hide-clutter)
     hide_clutter
+    ;;
+  version|--version|-V)
+    version
     ;;
   help|-h|--help)
     usage

@@ -1,0 +1,75 @@
+name: Bug report
+description: Report a problem with setup, start, update, sync or another command.
+title: ""
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please do not use this form for security
+        vulnerabilities — report those privately as described in SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+      placeholder: The launcher stays white after start ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Which commands did you run?
+      placeholder: |
+        1. ./bin/swg-infinity setup
+        2. ./bin/swg-infinity start
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and version
+      placeholder: Fedora 45, Ubuntu 26.04, Arch Linux, openSUSE Tumbleweed ...
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop and session
+      placeholder: GNOME/Wayland, KDE Plasma/X11 ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `./bin/swg-infinity version`
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `./bin/swg-infinity doctor`
+      description: Paste the complete output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        Logs from the launcher or Lutris (for example from `lutris -d`).
+        Remove credentials and tokens before pasting.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and did not find a matching report.
+          required: true
+        - label: I removed passwords, tokens and private keys from the logs.
+          required: true

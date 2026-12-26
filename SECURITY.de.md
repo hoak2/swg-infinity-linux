@@ -14,11 +14,14 @@ Rechte nötig sind und wie sich ein Release überprüfen lässt.
   (`pkexec` / passwortloses `sudo`) werden nur zur Installation von
   Systempaketen verwendet.
 - Es sammelt oder überträgt keine Telemetrie. Netzwerkzugriffe sind begrenzt auf:
-  - `updater.swginfinity.com` (Manifest + Spieldateien, über den lokalen
-    TLS-Proxy)
-  - GitHub-Releases (`github.com/hoak2/swg-infinity-linux`, Runner- und
-    WebView2-Assets)
-  - Steam (nur bei Nutzung von `steam-add`)
+  - `updater.swginfinity.com`, `api2.swginfinity.com` und
+    `cdn.swginfinity.com` (Manifest, Launcher-Updates und Spieldateien, über
+    den lokalen TLS-Proxy)
+  - `repo.steampowered.com` (vom Launcher über den lokalen TLS-Proxy
+    angefragt) und die von UMU geladene Steam Linux Runtime
+  - GitHub-Releases (`github.com/hoak2/swg-infinity-linux`, Runner-, WebView2-
+    und UMU-Assets), der Git-Fetch für den Update-Hinweis und das Steam-Icon
+    (nur bei Nutzung von `steam-add`)
 
 ## Lokaler TLS-Proxy
 
@@ -26,8 +29,9 @@ Rechte nötig sind und wie sich ein Release überprüfen lässt.
 einer selbstsignierten Zertifizierungsstelle, die im State-Verzeichnis liegt
 (`$SWG_XDG_STATE_HOME/swg-infinity-linux/tls/`, Modus `0700`). CA-Schlüssel und
 Server-Schlüssel werden mit Modus `0600` geschrieben. Der Proxy leitet nur
-Anfragen an den konfigurierten Upstream-Host weiter; er fungiert nicht als
-allgemeines Relay.
+Anfragen an die erlaubten Upstream-Hosts weiter (`updater.swginfinity.com`,
+`api2.swginfinity.com`, `repo.steampowered.com` und für Spiel-Datei-URLs aus
+dem Manifest `cdn.swginfinity.com`); er fungiert nicht als allgemeines Relay.
 
 Das Wine-Prefix wird (über `prepare-tls-proxy.py`) so konfiguriert, dass es
 dieser CA vertraut, damit die HTTPS-Anfragen des Infinity-Launchers lokal für
@@ -95,9 +99,10 @@ Release-Notes abgleichen.
 
 ## Sicherheitsproblem melden
 
-Bitte keine öffentlichen Issues für vermutete Schwachstellen erstellen. Den
-Maintainer privat kontaktieren (über den Reiter "Security" auf GitHub oder die
-in der README angegebene Kontaktadresse). Die Ausgabe von
-`./bin/swg-infinity doctor` und relevante Zeilen aus
-`${SWG_XDG_STATE_HOME}/swg-infinity-linux/` beifügen. Die TLS-Privatschlüssel
-(`*.key`) und das Wine-Prefix nicht anhängen.
+Bitte keine öffentlichen Issues für vermutete Schwachstellen erstellen. Das
+private Melden von Schwachstellen auf GitHub im Reiter "Security" ("Report a
+vulnerability") nutzen; für Nicht-Sicherheitsfragen siehe den
+[Support-Abschnitt](README.de.md#support-und-feedback). Die Ausgabe von
+`./bin/swg-infinity version` und `./bin/swg-infinity doctor` sowie relevante
+Zeilen aus `${SWG_XDG_STATE_HOME}/swg-infinity-linux/` beifügen. Die
+TLS-Privatschlüssel (`*.key`) und das Wine-Prefix nicht anhängen.

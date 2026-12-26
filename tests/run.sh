@@ -803,5 +803,8 @@ if grep -RIn '/home/ano/' . --exclude-dir=.git --exclude='*.log' --exclude='run.
   exit 1
 fi
 
+PYTHONPYCACHEPREFIX="${test_home}/pycache" python3 -m py_compile scripts/*.py tests/*.py
+python3 tests/check_docs.py
+
 sandbox ./bin/swg-infinity --help >/dev/null
 echo "All tests passed."

@@ -79,6 +79,15 @@ is_ostree() {
   [[ -e /run/ostree-booted ]]
 }
 
+# Print the project version from the newest released CHANGELOG heading.
+swg_version() {
+  local version=""
+  if [[ -r "${SWG_PROJECT_DIR}/CHANGELOG.md" ]]; then
+    version="$(awk '/^## v/ { sub(/^## v/, ""); sub(/[[:space:]].*/, ""); print; exit }' "${SWG_PROJECT_DIR}/CHANGELOG.md")"
+  fi
+  printf '%s\n' "${version:-unknown}"
+}
+
 # Lutris keeps game configs in ~/.config/lutris if that directory exists and
 # in ~/.local/share/lutris otherwise (lutris/settings.py).
 lutris_config_games_dir() {

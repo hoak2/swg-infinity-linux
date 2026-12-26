@@ -12,17 +12,24 @@ how to verify a release.
 - It **never runs the game or the launcher as root**. Elevated privileges
   (`pkexec` / passwordless `sudo`) are used only to install system packages.
 - It does not collect or transmit telemetry. Network access is limited to:
-  - `updater.swginfinity.com` (manifest + game files, via the local TLS proxy)
-  - GitHub releases (`github.com/hoak2/swg-infinity-linux`, runner + WebView2 assets)
-  - Steam (only when you use `steam-add`)
+  - `updater.swginfinity.com`, `api2.swginfinity.com` and
+    `cdn.swginfinity.com` (manifest, launcher updates and game files, via the
+    local TLS proxy)
+  - `repo.steampowered.com` (requested by the launcher through the local TLS
+    proxy) and the Steam Linux Runtime downloaded by UMU
+  - GitHub releases (`github.com/hoak2/swg-infinity-linux`, runner, WebView2
+    and UMU assets), the Git fetch for the update prompt and the Steam icon
+    (only when you use `steam-add`)
 
 ## Local TLS proxy
 
 `scripts/tls-proxy.py` listens on `127.0.0.1:18080` only and terminates TLS
 with a self-signed certificate authority generated into the state directory
 (`$SWG_XDG_STATE_HOME/swg-infinity-linux/tls/`, mode `0700`). The CA key and
-server key are written with mode `0600`. The proxy only forwards requests for
-the upstream host it was configured for; it does not relay arbitrary traffic.
+server key are written with mode `0600`. The proxy only forwards requests to
+the allowed upstream hosts (`updater.swginfinity.com`,
+`api2.swginfinity.com`, `repo.steampowered.com` and, for game file URLs from
+the manifest, `cdn.swginfinity.com`); it does not relay arbitrary traffic.
 
 The Wine prefix is configured (via `prepare-tls-proxy.py`) to trust that CA, so
 the Infinity launcher's HTTPS requests are intercepted locally for caching and
@@ -91,9 +98,10 @@ new machine.
 
 ## Reporting a security issue
 
-Please do not open a public issue for a suspected vulnerability. Contact the
-maintainer privately (see the repository's "Security" tab on GitHub, or the
-contact listed in the README). Include the output of
-`./bin/swg-infinity doctor` and the relevant lines from
-`${SWG_XDG_STATE_HOME}/swg-infinity-linux/` if applicable. Do not attach the
-TLS private keys (`*.key`) or the Wine prefix.
+Please do not open a public issue for a suspected vulnerability. Use GitHub's
+private vulnerability reporting on the repository's "Security" tab
+("Report a vulnerability") or the [support section](README.md#support-and-feedback)
+for non-security questions. Include the output of
+`./bin/swg-infinity version` and `./bin/swg-infinity doctor`, and the relevant
+lines from `${SWG_XDG_STATE_HOME}/swg-infinity-linux/` if applicable. Do not
+attach the TLS private keys (`*.key`) or the Wine prefix.
