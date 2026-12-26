@@ -24,7 +24,6 @@ launcher needs and registers the game in Lutris.
 - [Troubleshooting](#troubleshooting)
 - [Known limitations](#known-limitations)
 - [Security and privacy](#security-and-privacy)
-- [Security](#security)
 - [Support and feedback](#support-and-feedback)
 - [Contributing](#contributing)
 - [Development and testing](#development-and-testing)
@@ -41,8 +40,8 @@ launcher needs and registers the game in Lutris.
   local proxy.
 - Optional Steam shortcut, adjustable launcher scaling and an installation
   check (`doctor`).
-- Adds SWG Infinity to the application menu with a desktop entry and can hide
-  Wine's built-in helper entries with `hide-clutter`.
+- Creates a desktop entry for the application menu and hides Wine's built-in
+  helper entries with `hide-clutter`.
 - Removable: `uninstall` removes the prefix, runner, WebView2 runtime, proxy
   certificates and the download cache.
 
@@ -139,7 +138,7 @@ directory:
    SHA-256 checksum.
 3. Installs UMU if needed and verifies its SHA-256 checksum.
 4. Creates a 64-bit Wine prefix at `~/Games/swg-infinity` through UMU and
-   Proton. On this first use, UMU downloads the Steam runtime (about 700 MB).
+   Proton. On first use, UMU downloads the Steam runtime (about 700 MB).
 5. Downloads the Infinity Launcher.
 6. Extracts the launcher and anti-cheat files into the prefix.
 7. Downloads the pinned WebView2 Fixed Version Runtime, verifies its SHA-256
@@ -178,7 +177,7 @@ skipped.
 ### Installing UMU manually
 
 The setup installs UMU automatically if needed. To install UMU manually,
-download the release, verify both SHA-256 checksums and install the launcher:
+download the release, verify both SHA-256 checksums and install `umu-run`:
 
 ```bash
 curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
@@ -196,8 +195,8 @@ set with `SWG_UMU_RUN`.
 ## Usage
 
 Run the commands from the repository directory. The setup also creates the
-symlink `~/.local/bin/swg-infinity` if no file exists there, so they work from
-any directory as long as `~/.local/bin` is in your `PATH`.
+symlink `~/.local/bin/swg-infinity` if no file exists there, so the commands
+work from any directory as long as `~/.local/bin` is in your `PATH`.
 
 | Command | Description |
 | --- | --- |
@@ -242,8 +241,8 @@ changes to it are overwritten.
 - fsync is disabled (`fsync: false`, `PROTON_NO_FSYNC=1`, `WINEFSYNC=0`).
 - `MouseWarpOverride` is set to `disable`.
 - The launcher interface uses the pinned WebView2 runtime; no extra WebView2
-  arguments are set. See [Launcher too small /
-  scaling](TROUBLESHOOTING.md#launcher-too-small--scaling).
+  arguments are set. See
+  [Launcher too small / scaling](TROUBLESHOOTING.md#launcher-too-small--scaling).
 - HTTP and HTTPS requests are sent to the local proxy (`127.0.0.1:18080`).
 - `WAYLAND_DISPLAY` is cleared, so Wine uses XWayland instead of its native
   Wayland driver.
@@ -358,7 +357,7 @@ launcher and of Lutris are stored in their respective program data folders.
 | The launcher reports `CDN_UNAVAILABLE` or interrupted downloads | Start the game with `./bin/swg-infinity start` so that the launcher uses the local proxy, or run `./bin/swg-infinity sync`. See [Launcher reports CDN errors](TROUBLESHOOTING.md#launcher-reports-cdn-errors-when-downloading-the-game) |
 | The UMU installation fails | See [UMU installation fails](TROUBLESHOOTING.md#umu-installation-fails) |
 | The launcher or the game has the wrong size | See [Launcher scaling](#launcher-scaling) and [Game too small or too large](TROUBLESHOOTING.md#game-too-small-or-too-large-zoom-in-game) |
-| The mouse pointer is offset in the launcher | Check the desktop scaling first. The Lutris profile already disables mouse warping. |
+| The mouse pointer is offset or wrong in the launcher (for example a double arrow) | Check the desktop scaling first; see [Mouse pointer offset in the launcher](TROUBLESHOOTING.md#mouse-pointer-offset-in-the-launcher). The Lutris profile already disables mouse warping. |
 | Network Test shows `Request timed out` for Game Login Server | False alarm when the server does not answer ICMP ping; see [Network Test: Game Login Server reports Request timed out](TROUBLESHOOTING.md#network-test-game-login-server-reports-request-timed-out) |
 
 ## Known limitations
@@ -389,8 +388,8 @@ launcher is configured to use this proxy for its manifest, update and game
 file requests.
 
 **Local certificate.** The proxy uses a certificate authority that is created
-on your machine. It is trusted only inside the game's Wine prefix, not in
-the system or in your browser. The keys are stored with restricted permissions in
+on your machine. It is trusted only inside the game's Wine prefix, not in the
+system or in your browser. The keys are stored with restricted permissions in
 `~/.local/state/swg-infinity-linux/tls` and are removed by `uninstall`.
 
 **Downloads.** The runner, UMU and the WebView2 runtime are checked against
@@ -405,13 +404,11 @@ not collect or send usage data.
 
 **Changes to the system.** Besides the files in your home directory, the setup
 installs the system packages with `dnf` (Fedora), `apt` (Debian/Ubuntu),
-`pacman` (Arch) or `zypper` (openSUSE/SUSE), adds the 32-bit i386 architecture on Debian/Ubuntu
-(`dpkg --add-architecture i386`), enables the `multilib` repository in
-`/etc/pacman.conf` on Arch if needed, and adds an entry to the Lutris
-database. Only `steam-add` changes Steam's `shortcuts.vdf`, after creating a
-backup.
-
-## Security
+`pacman` (Arch) or `zypper` (openSUSE/SUSE), adds the 32-bit i386 architecture
+on Debian/Ubuntu (`dpkg --add-architecture i386`), enables the `multilib`
+repository in `/etc/pacman.conf` on Arch if needed, and adds an entry to the
+Lutris database. Only `steam-add` and `uninstall` change Steam's
+`shortcuts.vdf`, and a backup is created before every change.
 
 See [SECURITY.md](SECURITY.md) for how downloads are verified, where data and
 keys are stored, and how to report a vulnerability.

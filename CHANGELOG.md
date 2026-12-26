@@ -32,6 +32,10 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   openSUSE Tumbleweed.
 - `tests/run.sh` now also checks Python syntax and runs `tests/check_docs.py`,
   so CI covers both without extra steps.
+- README (English and German): wording and formatting pass, merged the
+  redundant "Security" section into "Security and privacy", aligned the
+  troubleshooting rows and noted that `uninstall` also changes Steam's
+  `shortcuts.vdf` (with backup).
 - Reduced documentation image size: the header image is WebP instead of PNG;
   optimized `steam-artwork.png` and `launcher-display-settings.png`; removed
   the unused `docs/launcher.png`.

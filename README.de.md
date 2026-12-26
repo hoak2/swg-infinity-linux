@@ -7,7 +7,7 @@
 Den **SWG Infinity**-Launcher unter Linux mit Lutris, Proton und einer
 gepinnten WebView2 Fixed Version Runtime installieren und nutzen, um auf
 [SWG Infinity](https://www.swginfinity.com/) zu spielen – dem größten und
-aktivsten Pre-Combat-Upgrade-(Pre-CU-)Star-Wars-Galaxies-Emulator-Server auf
+aktivsten Star-Wars-Galaxies-Emulator-Server (Pre-Combat Upgrade, Pre-CU) auf
 der Open-Source-Plattform SWGEmu. Ein Befehl installiert alles, was der
 Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 
@@ -24,7 +24,6 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
 - [Fehlerbehebung](#fehlerbehebung)
 - [Bekannte Einschränkungen](#bekannte-einschränkungen)
 - [Sicherheit und Datenschutz](#sicherheit-und-datenschutz)
-- [Sicherheit](#sicherheit)
 - [Support und Feedback](#support-und-feedback)
 - [Mitwirken](#mitwirken)
 - [Entwicklung und Tests](#entwicklung-und-tests)
@@ -41,8 +40,8 @@ Windows-Launcher benötigt, und trägt das Spiel in Lutris ein.
   lokalen Proxy.
 - Optionale Steam-Verknüpfung, einstellbare Launcher-Skalierung und eine
   Installationsprüfung (`doctor`).
-- Trägt SWG Infinity mit einem Desktop-Eintrag in das Anwendungsmenü ein und
-  kann mit `hide-clutter` die eingebauten Wine-Hilfseinträge ausblenden.
+- Legt einen Desktop-Eintrag für das Anwendungsmenü an und blendet mit
+  `hide-clutter` die eingebauten Wine-Hilfseinträge aus.
 - Wieder entfernbar: `uninstall` entfernt Prefix, Runner, WebView2-Runtime,
   Proxy-Zertifikate und den Download-Cache.
 
@@ -104,9 +103,9 @@ Auf einem frischen System genügt ein Befehl:
 curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
 ```
 
-Er klont das Repository nach `~/swg-infinity-linux` (oder aktualisiert einen
-vorhandenen Klon) und startet das Setup. Beim Installieren der Systempakete
-erscheint eine Passwortabfrage. Das Skript kann vorab als
+Das Skript klont das Repository nach `~/swg-infinity-linux` (oder aktualisiert
+einen vorhandenen Klon) und startet das Setup. Beim Installieren der
+Systempakete erscheint eine Passwortabfrage. Das Skript kann vorab als
 [install.sh](install.sh) nachgelesen werden; ein anderes Zielverzeichnis wird
 mit `SWG_INSTALL_DIR` festgelegt.
 
@@ -133,7 +132,7 @@ cd swg-infinity-linux
 
 ### Was das Setup macht
 
-Das Setup installiert alles außer den Systempaketen im Home-Verzeichnis:
+Bis auf die Systempakete installiert das Setup alles im Home-Verzeichnis:
 
 1. Installiert Lutris und die benötigten Pakete, einschließlich 32-Bit-
    Bibliotheken für Grafik, Vulkan, GnuTLS und glibc.
@@ -141,7 +140,7 @@ Das Setup installiert alles außer den Systempaketen im Home-Verzeichnis:
    seine SHA-256-Summe.
 3. Installiert UMU, falls nötig, und prüft seine SHA-256-Summe.
 4. Erstellt einen 64-Bit-Wine-Prefix unter `~/Games/swg-infinity` über UMU
-   und Proton. Bei diesem ersten Einsatz lädt UMU die Steam-Runtime herunter
+   und Proton. Bei der ersten Einrichtung lädt UMU die Steam-Runtime herunter
    (rund 700 MB).
 5. Lädt den Infinity Launcher herunter.
 6. Entpackt die Launcher- und Anti-Cheat-Dateien in den Prefix.
@@ -183,8 +182,8 @@ Das Setup kann wiederholt werden; bereits installierte Komponenten werden
 ### UMU von Hand installieren
 
 Das Setup installiert UMU automatisch, falls nötig. Um UMU von Hand zu
-installieren, das Release herunterladen, beide SHA-256-Summen prüfen und den
-Launcher installieren:
+installieren, das Release herunterladen, beide SHA-256-Summen prüfen und
+`umu-run` installieren:
 
 ```bash
 curl -fLO https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
@@ -425,13 +424,11 @@ dieses Repository gibt. Es werden keine Nutzungsdaten gesammelt oder gesendet.
 **Änderungen am System.** Neben den Dateien im Home-Verzeichnis installiert das
 Setup die Systempakete mit `dnf` (Fedora), `apt` (Debian/Ubuntu), `pacman`
 (Arch) oder `zypper` (openSUSE/SUSE), aktiviert auf Debian/Ubuntu die
-32-Bit-Architektur i386
-(`dpkg --add-architecture i386`), aktiviert auf Arch bei Bedarf das
-`multilib`-Repository in `/etc/pacman.conf` und trägt das Spiel in die
-Lutris-Datenbank ein. Nur `steam-add` verändert die Datei `shortcuts.vdf` von
-Steam, zuvor wird eine Sicherung angelegt.
-
-## Sicherheit
+32-Bit-Architektur i386 (`dpkg --add-architecture i386`), aktiviert auf Arch
+bei Bedarf das `multilib`-Repository in `/etc/pacman.conf` und trägt das Spiel
+in die Lutris-Datenbank ein. Nur `steam-add` und `uninstall` verändern die
+Datei `shortcuts.vdf` von Steam, und vor jeder Änderung wird eine Sicherung
+angelegt.
 
 Siehe [SECURITY.de.md](SECURITY.de.md) für die Verifikation von Downloads,
 Speicherorte für Daten und Schlüssel sowie Meldung von Schwachstellen.
@@ -450,10 +447,11 @@ relevanten Log-Zeilen angeben.
 
 ## Mitwirken
 
-Siehe [CONTRIBUTING.md](CONTRIBUTING.md) (englisch) für Entwicklungsumgebung,
-Konventionen und Release-Checkliste. Kurzfassung: auf einem `feature/*`-Branch
-von `develop` entwickeln, englische und deutsche Doku synchron halten, einen
-Changelog-Eintrag unter `## Unreleased` ergänzen und die Tests laufen lassen.
+Siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch) für
+Entwicklungsumgebung, Konventionen und Release-Checkliste. Kurzfassung: auf
+einem `feature/*`-Branch von `develop` entwickeln, englische und deutsche Doku
+synchron halten, einen Changelog-Eintrag unter `## Unreleased` ergänzen und die
+Tests laufen lassen.
 
 ## Entwicklung und Tests
 
