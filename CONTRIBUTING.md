@@ -80,3 +80,6 @@ runs ShellCheck with `-S warning` and a Python syntax check.
 
 5. Fast-forward `main` to the release tag so the quick-install URL serves the
    current version.
+6. Optional: update the repository's social preview card under **Settings →
+   Social preview** with [`docs/social-preview.png`](docs/social-preview.png)
+   (1280×640) so shared links show the launcher screenshot.

@@ -18,6 +18,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   documentation images.
 - README: CI, release and license badges plus a table of contents; links to
   `CHANGELOG.md` and the test plan.
+- `docs/social-preview.png`: 1280×640 social preview card for GitHub (see
+  `CONTRIBUTING.md` for how to upload it).
 
 ### Changed
 
