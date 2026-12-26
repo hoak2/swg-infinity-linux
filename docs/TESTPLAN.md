@@ -96,6 +96,7 @@ The full package list and order are in `bin/swg-infinity`
 - Fedora: `dnf`, RPM package names with `i686` suffixes.
   Debian/Ubuntu: `apt-get`, i386 multiarch is enabled when needed.
   Arch: `pacman`, multilib is enabled when needed.
+  SUSE: `zypper`, the 32-bit libraries are in the main repositories.
 - `./bin/swg-infinity doctor` reports 0 errors.
 - The Lutris entry `swg-infinity` exists in `lutris --list-games --json`
   (needs a graphical session; otherwise `doctor` wrongly reports "not registered").
