@@ -12,23 +12,25 @@ created through UMU/Proton.
 
 ## Test environment
 
-> **Local test configuration:** The addresses, the user name and the key file
-> name in this table and in the defaults of `scripts/transfer-to-vms.sh`
-> describe only the maintainer's local test VMs. They contain no credentials
-> (no passwords or keys), are not part of the project configuration and are
-> not needed to use SWG Infinity. For your own VMs set `SWG_VM_GNOME`,
-> `SWG_VM_KDE`, `SWG_SSH_USER` and `SWG_SSH_KEY`.
+The test setup uses the following VM profiles. Addresses, SSH user names and
+key paths are machine-specific and are not stored in the repository; each
+tester uses their own values.
 
-| VM | Access | Desktop | Host |
-| --- | --- | --- | --- |
-| `swg-test-gnome` | `swgtest@192.168.122.63` | Fedora 45 Workstation, GNOME/Wayland | `.63` |
-| `swg-test-kde` | `swgtest@192.168.122.118` | Fedora 45 KDE Plasma, Wayland | `.118` |
-| `swg-test-ubuntu` | `swgtest@127.0.0.1` (port 2223) | Ubuntu 26.04 LTS, GNOME/Wayland | local (QEMU) |
-| `swg-test-arch` | `swgtest@127.0.0.1` (port 2224) | Arch Linux, KDE Plasma/Wayland | local (QEMU) |
-| `swg-test-suse` | `swgtest@127.0.0.1` (port 2228) | openSUSE Tumbleweed, GNOME/Wayland | local (QEMU) |
+| VM | Desktop | Host |
+| --- | --- | --- |
+| `swg-test-gnome` | Fedora 45 Workstation, GNOME/Wayland | VM |
+| `swg-test-kde` | Fedora 45 KDE Plasma, Wayland | VM |
+| `swg-test-ubuntu` | Ubuntu 26.04 LTS, GNOME/Wayland | local (QEMU) |
+| `swg-test-arch` | Arch Linux, KDE Plasma/Wayland | local (QEMU) |
+| `swg-test-suse` | openSUSE Tumbleweed, GNOME/Wayland | local (QEMU) |
 
-All VMs are reachable over SSH with `~/.ssh/swg-test_ed25519`. Before GUI
-tests an unlocked graphical session for `swgtest` must be running.
+For `scripts/transfer-to-vms.sh`, copy
+[`config/local-test.env.example`](../config/local-test.env.example) to
+`config/local-test.env` (not checked in) and fill in your VMs, or set
+`SWG_VM_GNOME`, `SWG_VM_KDE`, `SWG_SSH_USER` and `SWG_SSH_KEY`. The file
+contains no passwords or keys. The VMs are reachable over SSH with the key in
+`SWG_SSH_KEY`; before GUI tests an unlocked graphical session for the SSH user
+must be running.
 
 Important notes:
 
@@ -54,13 +56,13 @@ bundle over SSH/SCP and verifies the SHA-256 sum on the VM.
 are not transferred. Host requirements: clean working tree and a known SSH
 host key in `~/.ssh/known_hosts`.
 
-The script connects on port 22; the Ubuntu VM runs on port 2223. Transfer
-the bundle manually there:
+The script connects on port 22. If a VM uses a different SSH port (for
+example a locally started QEMU VM), transfer the bundle manually:
 
 ```bash
 git bundle create /tmp/swg.bundle HEAD
-scp -P 2223 /tmp/swg.bundle swgtest@127.0.0.1:~/
-ssh -p 2223 swgtest@127.0.0.1 \
+scp -P <port> /tmp/swg.bundle <user>@<vm-host>:~/
+ssh -p <port> <user>@<vm-host> \
   "cd ~/swg-infinity-linux && git fetch ~/swg.bundle 'refs/heads/*:refs/remotes/transfer/*' && git checkout -B <branch> refs/remotes/transfer/<branch>"
 ```
 

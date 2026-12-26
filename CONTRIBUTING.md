@@ -57,6 +57,9 @@ runs ShellCheck with `-S warning` and a Python syntax check.
   using the Keep a Changelog categories (`Added`, `Changed`, `Fixed`,
   `Removed`).
 - Do not add binary assets that are not used by the documentation or the tool.
+- Do not commit machine-specific test VM addresses, user names or key paths.
+  Use `config/local-test.env` (ignored, template
+  `config/local-test.env.example`) or environment variables.
 
 ## Release checklist (maintainers)
 

@@ -36,6 +36,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   redundant "Security" section into "Security and privacy", aligned the
   troubleshooting rows and noted that `uninstall` also changes Steam's
   `shortcuts.vdf` (with backup).
+- Local test VM configuration moved out of the repository:
+  `scripts/transfer-to-vms.sh` reads `config/local-test.env` (not tracked,
+  template `config/local-test.env.example`) or environment variables, which
+  take precedence. `docs/TESTPLAN.md` / `docs/TESTPLAN.de.md` use placeholders
+  instead of maintainer VM addresses, user and key names.
 - Reduced documentation image size: the header image is WebP instead of PNG;
   optimized `steam-artwork.png` and `launcher-display-settings.png`; removed
   the unused `docs/launcher.png`.

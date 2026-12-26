@@ -1,17 +1,35 @@
 #!/usr/bin/env bash
-# Transfer only committed project files to both Fedora test VMs as a Git bundle.
+# Transfer only committed project files to two test VMs as a Git bundle.
 # No credentials, config/local.env, logs, caches or untracked files are copied.
-# The default addresses, user and key name are the maintainer's local test
-# configuration, not part of the project configuration. Override them with the
-# environment variables listed in the usage text.
+# VM addresses, user and key come from config/local-test.env (not tracked) or
+# from environment variables, which take precedence.
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SSH_KEY="${SWG_SSH_KEY:-${HOME}/.ssh/swg-test_ed25519}"
-SSH_USER="${SWG_SSH_USER:-swgtest}"
+
+# Remember variables set in the environment so config/local-test.env does not
+# overwrite them.
+_ENV_OVERRIDES=()
+for _var in SWG_VM_GNOME SWG_VM_KDE SWG_SSH_USER SWG_SSH_KEY SWG_REMOTE_DIR SWG_REMOTE_STAGE_DIR; do
+  if [[ -n "${!_var:-}" ]]; then
+    _ENV_OVERRIDES+=("${_var}=${!_var}")
+  fi
+done
+CONFIG_FILE="${ROOT}/config/local-test.env"
+if [[ -r "${CONFIG_FILE}" ]]; then
+  # shellcheck source=/dev/null
+  source "${CONFIG_FILE}"
+fi
+if ((${#_ENV_OVERRIDES[@]})); then
+  for _pair in "${_ENV_OVERRIDES[@]}"; do
+    printf -v "${_pair%%=*}" '%s' "${_pair#*=}"
+  done
+fi
+
+SSH_KEY="${SWG_SSH_KEY:-${HOME}/.ssh/id_ed25519}"
+SSH_USER="${SWG_SSH_USER:-$(id -un)}"
 REMOTE_DIR="${SWG_REMOTE_DIR:-swg-infinity-linux}"
 REMOTE_STAGE_DIR="${SWG_REMOTE_STAGE_DIR:-.cache/swg-test-transfer}"
-VMS=("${SWG_VM_GNOME:-192.168.122.63}" "${SWG_VM_KDE:-192.168.122.118}")
 DRY_RUN=false
 
 usage() {
@@ -19,17 +37,20 @@ usage() {
 Usage: scripts/transfer-to-vms.sh [--dry-run]
 
 Erstellt ein Git-Bundle des aktuellen, sauberen Branches und überträgt es per
-SSH/SCP auf swg-test-gnome und swg-test-kde. Zugangsdaten, config/local.env,
-Logs, Caches und nicht committete Dateien werden nicht übertragen.
+SSH/SCP auf zwei Test-VMs. Zugangsdaten, config/local.env, Logs, Caches und
+nicht committete Dateien werden nicht übertragen.
 
-Die Standardwerte für Adressen, Benutzer und Schlüssel sind die lokale
-Testkonfiguration des Maintainers. Für eigene VMs die Variablen unten setzen.
+Die VM-Adressen stehen nicht im Repository. Werte kommen aus
+config/local-test.env (nicht eingecheckt; Vorlage:
+config/local-test.env.example) oder aus Umgebungsvariablen, die Vorrang haben.
 
 Umgebungsvariablen:
-  SWG_VM_GNOME, SWG_VM_KDE   IP-Adressen der VMs
-  SWG_SSH_USER               SSH-Benutzer (Standard: swgtest)
-  SWG_SSH_KEY                SSH-Schlüssel (Standard: ~/.ssh/swg-test_ed25519)
+  SWG_VM_GNOME, SWG_VM_KDE   Hostnamen oder IP-Adressen der beiden VMs (Pflicht)
+  SWG_SSH_USER               SSH-Benutzer (Standard: aktueller Benutzer)
+  SWG_SSH_KEY                SSH-Schlüssel (Standard: ~/.ssh/id_ed25519)
   SWG_REMOTE_DIR             Zielordner im Home (Standard: swg-infinity-linux)
+  SWG_REMOTE_STAGE_DIR       Temporärer Ordner auf der VM
+                             (Standard: .cache/swg-test-transfer)
 EOF
 }
 
@@ -47,6 +68,9 @@ while (($#)); do
   shift
 done
 
+[[ -n "${SWG_VM_GNOME:-}" && -n "${SWG_VM_KDE:-}" ]] \
+  || die "SWG_VM_GNOME und SWG_VM_KDE fehlen. config/local-test.env anlegen (Vorlage: config/local-test.env.example) oder Umgebungsvariablen setzen."
+VMS=("${SWG_VM_GNOME}" "${SWG_VM_KDE}")
 [[ -r "$SSH_KEY" ]] || die "SSH-Schlüssel nicht lesbar: $SSH_KEY"
 for command in git ssh scp sha256sum; do
   command -v "$command" >/dev/null 2>&1 || die "Benötigtes Programm fehlt: $command"

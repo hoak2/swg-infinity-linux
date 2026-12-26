@@ -1,4 +1,5 @@
 /config/local.env
+/config/local-test.env
 /logs/
 /tmp/
 *.log
