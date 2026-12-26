@@ -5,6 +5,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## v2.4.2 - 2026-12-26
+
+### Added
+
+- New command `hide-clutter` (and `./bin/swg-infinity hide-clutter`) hides Wine's built-in helper entries (WordPad, Minesweeper, Help, Regedit, Notepad, ...) from the application menu by setting `NoDisplay=true`. User-level Wine-generated entries are edited in place; system-wide entries get a shadowing override in `~/.local/share/applications/`. Nothing is deleted.
+
 ## v2.4.1 - 2026-12-26
 
 ### Changed
