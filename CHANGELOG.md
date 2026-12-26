@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## v2.4.0 - 2026-12-26
+
 ### Added
 
 - Desktop entry: setup and update now create (or refresh)
