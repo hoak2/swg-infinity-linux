@@ -5,6 +5,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## v2.4.1 - 2026-12-26
+
+### Changed
+
+- Desktop entry: refresh the GTK icon cache (`gtk-update-icon-cache`) so the new icon shows up under GNOME without a session restart.
+
 ## v2.4.0 - 2026-12-26
 
 ### Added

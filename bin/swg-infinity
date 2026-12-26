@@ -553,6 +553,11 @@ EOF
   if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "${apps_dir}" >/dev/null 2>&1 || true
   fi
+  # Refresh the icon cache so GNOME (and other GTK-based desktops) pick up
+  # the new icon without a session restart.
+  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "${data_home}/icons/hicolor" >/dev/null 2>&1 || true
+  fi
   log "Desktop entry created: ${desktop_file}"
 }
 
