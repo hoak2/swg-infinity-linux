@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -70,6 +72,74 @@ def md5sum(path: Path) -> str:
     return digest.hexdigest()
 
 
+def candidate_roots(target: Path, cache: Path) -> list[Path]:
+    """Directories that may already hold a copy of a game file.
+
+    Kept small and explicit on purpose: a full recursive scan of the home
+    directory would be slow and unpredictable. Users can extend the list with
+    the colon-separated SWG_LOCATE_DIRS environment variable.
+    """
+    roots: list[Path] = []
+    env = os.environ.get("SWG_LOCATE_DIRS", "")
+    for part in env.split(os.pathsep):
+        part = part.strip()
+        if part:
+            roots.append(Path(part).expanduser())
+    # Common install locations.
+    home = Path.home()
+    roots.extend(
+        [
+            home / "Games" / "swg-infinity",
+            home / "Games" / "SWG Infinity",
+            home / ".wine" / "drive_c" / "SWG Infinity",
+            home / ".local" / "share" / "swg-infinity",
+        ]
+    )
+    # Sibling branch directory of the target (Live <-> TC): the target
+    # itself may be the Live/TC directory.
+    if target.name in {"Live", "TC"}:
+        sibling = "TC" if target.name == "Live" else "Live"
+        roots.append(target.parent / sibling)
+    # Proxy cache (files/live, files/tc) - same cache root as this sync.
+    roots.append(cache / "files" / "live")
+    roots.append(cache / "files" / "tc")
+    # De-duplicate while preserving order.
+    seen: set[Path] = set()
+    unique: list[Path] = []
+    for root in roots:
+        try:
+            resolved = root.resolve()
+        except (OSError, RuntimeError):
+            resolved = root
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        unique.append(root)
+    return unique
+
+
+def locate_local_copy(name: str, expected_md5: str, roots: list[Path]) -> Path | None:
+    """Return a path to an existing copy of *name* with matching md5, or None.
+
+    Only direct, well-known locations are checked (no recursive scan), so this
+    stays fast even on large home directories.
+    """
+    for root in roots:
+        for candidate in (
+            root / name,
+            root / "Live" / name,
+            root / "TC" / name,
+            root / "files" / "live" / name,
+            root / "files" / "tc" / name,
+        ):
+            try:
+                if candidate.is_file() and md5sum(candidate) == expected_md5:
+                    return candidate
+            except (OSError, ValueError):
+                continue
+    return None
+
+
 def safe_destination(root: Path, name: str) -> Path:
     relative = Path(name)
     if relative.is_absolute() or ".." in relative.parts:
@@ -119,6 +189,28 @@ def main() -> None:
 
         if args.check_only:
             raise SystemExit(f"SWG Live is out of date: {name}")
+
+        # Try to reuse a copy that already exists locally instead of downloading.
+        roots = candidate_roots(args.target, args.cache)
+        local_copy = locate_local_copy(name, expected_md5, roots)
+        if local_copy is not None:
+            print(f"[{index}/{len(entries)}] Reusing local copy: {name} ({local_copy})")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.link(local_copy, destination)
+            except OSError:
+                shutil.copyfile(local_copy, destination)
+            actual_md5 = md5sum(destination)
+            if actual_md5 != expected_md5:
+                destination.unlink(missing_ok=True)
+                raise SystemExit(
+                    f"MD5 verification failed for {name}: "
+                    f"expected {expected_md5}, got {actual_md5}"
+                )
+            downloaded += int(entry["size"])
+            percent = round(100 * downloaded / total) if total else 100
+            print(f"  verified – Total {percent} % ({megabytes(downloaded)} of {megabytes(total)})")
+            continue
 
         print(f"[{index}/{len(entries)}] Downloading: {name}")
         download(url, destination)

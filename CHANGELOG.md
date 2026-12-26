@@ -25,6 +25,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   a game file that already exists in the sibling branch's cache with a
   matching checksum is copied (hard-linked) locally instead of being
   downloaded again, saving bandwidth and time.
+- `sync-game.py`: before downloading, reuse a matching copy found in common
+  install locations, the sibling branch directory (Live <-> TC) or the proxy
+  cache. Extend the search roots with the colon-separated `SWG_LOCATE_DIRS`.
 
 ## v2.3.0 - 2026-12-26
 
