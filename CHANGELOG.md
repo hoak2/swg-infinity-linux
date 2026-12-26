@@ -5,6 +5,23 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- Desktop entry: setup and update now create (or refresh)
+  `~/.local/share/applications/swg-infinity.desktop` and install the launcher
+  icon, so SWG Infinity appears in the application menu. Icon download is
+  best-effort and never fails setup.
+- Security documentation: new `SECURITY.md` / `SECURITY.de.md` describing the
+  local TLS proxy, download verification, data and key locations, immutable
+  distributions and vulnerability reporting. README links to it.
+
+### Changed
+
+- UMU installation is hardened: an already installed, managed copy is only
+  trusted when its bytes still match the pinned `SWG_UMU_RUN_SHA256`; a
+  tampered or half-written copy is reinstalled automatically. Installation
+  is now atomic (temporary file + rename) and re-verified after install.
+
 ## v2.3.0 - 2026-12-26
 
 ### Added

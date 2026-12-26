@@ -388,6 +388,11 @@ installs the system packages with `dnf` (Fedora), `apt` (Debian/Ubuntu),
 database. Only `steam-add` changes Steam's `shortcuts.vdf`, after creating a
 backup.
 
+## Security
+
+See [SECURITY.md](SECURITY.md) for how downloads are verified, where data and
+keys are stored, and how to report a vulnerability.
+
 ## License and third-party components
 
 Release assets (runner, WebView2 package) are passed on as-is, without

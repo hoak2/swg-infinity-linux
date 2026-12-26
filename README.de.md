@@ -408,6 +408,11 @@ Setup die Systempakete mit `dnf` (Fedora), `apt` (Debian/Ubuntu), `pacman`
 Lutris-Datenbank ein. Nur `steam-add` verändert die Datei `shortcuts.vdf` von
 Steam, zuvor wird eine Sicherung angelegt.
 
+## Sicherheit
+
+Siehe [SECURITY.de.md](SECURITY.de.md) für die Verifikation von Downloads,
+Speicherorte für Daten und Schlüssel sowie Meldung von Schwachstellen.
+
 ## Lizenz und Drittanbieter-Komponenten
 
 Release-Assets (Runner, WebView2-Paket) werden unverändert und ohne Gewähr

@@ -308,12 +308,29 @@ or select a complete Proton runner in config/local.env (SWG_WINE_VERSION / SWG_L
 install_umu() {
   local umu_run
   umu_run="$(find_umu_run || true)"
-  if [[ -n "${umu_run}" ]] && "${umu_run}" --version >/dev/null 2>&1; then
-    log "UMU is already installed: ${umu_run}"
-    return
-  fi
+
+  # Prefer an already working UMU. A managed install (our own path) is only
+  # trusted when its bytes still match the pinned checksum; otherwise it is
+  # reinstalled, so a tampered or half-written copy cannot linger.
   if [[ -n "${umu_run}" ]]; then
-    warn "UMU at ${umu_run} is not working; installing a verified copy."
+    if "${umu_run}" --version >/dev/null 2>&1; then
+      if [[ "${umu_run}" == "${SWG_UMU_RUN}" && -n "${SWG_UMU_RUN_SHA256:-}" ]]; then
+        local installed_sha
+        installed_sha="$(sha256sum "${umu_run}" 2>/dev/null | awk '{ print $1 }')"
+        if [[ "${installed_sha}" != "${SWG_UMU_RUN_SHA256}" ]]; then
+          warn "UMU at ${umu_run} does not match the expected version; reinstalling."
+          umu_run=""
+        else
+          log "UMU is already installed: ${umu_run}"
+          return
+        fi
+      else
+        log "UMU is already installed: ${umu_run}"
+        return
+      fi
+    else
+      warn "UMU at ${umu_run} is not working; installing a verified copy."
+    fi
   fi
 
   case "${SWG_UMU_RUN}" in
@@ -339,10 +356,27 @@ install_umu() {
     || die "The UMU launcher failed its checksum verification."
 
   mkdir -p "$(dirname "${SWG_UMU_RUN}")"
-  install -m 0755 "${extraction}/umu/umu-run" "${SWG_UMU_RUN}" \
-    || die "Could not install UMU to ${SWG_UMU_RUN}."
+  # Install atomically: write to a temporary file in the same directory and
+  # rename, so a crash or permission failure can never leave a half-written
+  # umu-run behind.
+  local install_tmp="${SWG_UMU_RUN}.tmp.$$"
+  rm -f -- "${install_tmp}"
+  if ! install -m 0755 "${extraction}/umu/umu-run" "${install_tmp}"; then
+    rm -f -- "${install_tmp}"
+    die "Could not install UMU to ${SWG_UMU_RUN}."
+  fi
+  if ! mv -f -- "${install_tmp}" "${SWG_UMU_RUN}"; then
+    rm -f -- "${install_tmp}"
+    die "Could not install UMU to ${SWG_UMU_RUN}."
+  fi
   "${SWG_UMU_RUN}" --version >/dev/null 2>&1 \
     || die "The installed UMU launcher does not run: ${SWG_UMU_RUN}"
+  if [[ -n "${SWG_UMU_RUN_SHA256:-}" ]]; then
+    local verified_sha
+    verified_sha="$(sha256sum "${SWG_UMU_RUN}" | awk '{ print $1 }')"
+    [[ "${verified_sha}" == "${SWG_UMU_RUN_SHA256}" ]] \
+      || die "The installed UMU launcher failed its post-install checksum verification."
+  fi
   log "UMU installed: ${SWG_UMU_RUN}"
 }
 
@@ -482,8 +516,48 @@ install_user_command() {
   log "Start from any directory with: ${command_path} start"
 }
 
+# Create (or refresh) a desktop entry so SWG Infinity shows up in the
+# application menu. Best-effort: a missing icon or desktop database never
+# fails setup.
+install_desktop_entry() {
+  local data_home="${XDG_DATA_HOME:-${HOME}/.local/share}"
+  local apps_dir="${data_home}/applications"
+  local icons_dir="${data_home}/icons/hicolor/256x256/apps"
+  local desktop_file="${apps_dir}/swg-infinity.desktop"
+  local icon_path="${icons_dir}/swg-infinity.png"
+
+  mkdir -p "${apps_dir}" "${icons_dir}"
+
+  if [[ ! -f "${icon_path}" ]] && command -v curl >/dev/null 2>&1; then
+    curl --fail --location --silent --show-error --connect-timeout 5 --max-time 15 \
+      "${SWG_STEAM_ICON_URL:-https://avatars.githubusercontent.com/u/71623378?s=256}" \
+      -o "${icon_path}" 2>/dev/null || rm -f -- "${icon_path}"
+  fi
+
+  local icon_name="applications-games"
+  [[ -f "${icon_path}" ]] && icon_name="swg-infinity"
+
+  local exec_path="${SWG_PROJECT_DIR}/bin/swg-infinity"
+  cat > "${desktop_file}" <<EOF
+[Desktop Entry]
+Type=Application
+Name=SWG Infinity
+Comment=Launch SWG Infinity on Linux
+Exec=${exec_path} start
+Icon=${icon_name}
+Terminal=false
+Categories=Game;
+EOF
+  chmod 0644 "${desktop_file}"
+
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "${apps_dir}" >/dev/null 2>&1 || true
+  fi
+  log "Desktop entry created: ${desktop_file}"
+}
+
 setup() {
-  STEP_TOTAL=10
+  STEP_TOTAL=11
   ensure_dirs
   run_step "Install system packages" install_packages
   run_step "Set up the Proton runner" install_proton
@@ -494,12 +568,13 @@ setup() {
   run_step "Set up WebView2 runtime" install_webview2
   run_step "Synchronize SWG game files" sync_game
   run_step "Create Lutris entry" configure_lutris
+  run_step "Create desktop entry" install_desktop_entry
   run_step "Check installation" doctor
   install_user_command
 }
 
 update() {
-  STEP_TOTAL=8
+  STEP_TOTAL=9
   ensure_dirs
   run_step "Check Proton runner" install_proton
   run_step "Install UMU" install_umu
